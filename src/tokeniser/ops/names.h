@@ -84,15 +84,21 @@ static const char* cth_tokeniser_op__name(
   ){
     const cth_nameT compound = cth_tokeniser_op__make_compound_qualifier(
       tokeniser,
-      id_prev, var_prev,
-      name,
+      id_prev, var_prev, name,
       path, err
     );
     cth_tokeniser_scope_values_push(&tokeniser->scope, compound);
     return code + len;
   }
-  if(cth_tokeniser_scope_state_test(&tokeniser->scope, CTH_TOKENISER__DECLARATION))     // redefinition error handled somewhere else.
-    cth_error_report(CTH_ERROR__TOKENISER_ADJACENT_OPERANDS, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+// if code reaches this point, both current & prev variables exist, but:
+//  !(both are types)
+//  !(both are qualifs)
+//  !(one is a qualif && the other is a type)
+// therefore, the two names are:
+//  defined variables.
+//  adjacent.
+// both of which are invalid.
+  cth_error_report(CTH_ERROR__TOKENISER_ADJACENT_OPERANDS, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
   return code + len;
 }
 

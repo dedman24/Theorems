@@ -21,7 +21,7 @@ typedef struct{
   cth_astT* init;
   cth_astT* condition;
   cth_astT* update;
-  cth_astT** code;                    // vfastarr.
+  cth_astT* code;
 } cth_ast__forT;
 
 typedef struct{
@@ -124,9 +124,6 @@ static cth_astT* cth_ast_init(
   cth_astT* const restrict node = cth_ast_init__weak(op, line, offset, type);
 
   switch(type){
-    case CTH_AST__FOR:
-      node->data._for.code = vfastarr_init(sizeof(*node->data._for.code));
-      break;
     case CTH_AST__DEFER:
       node->data._defer.code = vfastarr_init(sizeof(*node->data._defer.code));
       break;
@@ -153,14 +150,17 @@ static cth_astT* cth_ast_init(
   return node;
 }
 
+static cth_astT* cth_ast_init_id(const cth_nameT id, const cth_fposT line, const cth_fposT offset){
+  cth_astT* const restrict node = cth_ast_init__weak(CTH_TOK__NAME, line, offset, CTH_AST__ID);
+  node->data.id = id;
+  return node;
+}
+
 // id id & 1, makes id ast node out of it.
 // otherwise returns id casted to astT.
 static cth_astT* cth_ast_make_id(const cth_nameT id, const cth_fposT line, const cth_fposT offset){
   if(!(id & 1)) return (cth_astT*)id;
-  cth_astT* const restrict node = cth_ast_init__weak(CTH_TOK__NAME, line, offset, CTH_AST__ID);
-  node->data.id = id;
-
-  return node;
+  return cth_ast_init_id(id, line, offset);
 }
 
 static cth_astT* cth_ast_clone__recursive(cth_astT* const restrict src);
@@ -198,7 +198,7 @@ static cth_astT* cth_ast_clone__recursive(cth_astT* const restrict src){
       node->data._for.init = cth_ast_clone__recursive(src->data._for.init);
       node->data._for.condition = cth_ast_clone__recursive(src->data._for.condition);
       node->data._for.update = cth_ast_clone__recursive(src->data._for.update);
-      node->data._for.code = cth_ast_clone__array(src->data._for.code);
+      node->data._for.code = cth_ast_clone__recursive(src->data._for.code);
       break;
     case CTH_AST__DEFER:
       node->data._defer.code = cth_ast_clone__array(src->data._defer.code);
@@ -266,7 +266,7 @@ static void cth_ast_destroy(cth_astT* const restrict node){
       cth_ast_destroy(node->data._for.init);
       cth_ast_destroy(node->data._for.condition);
       cth_ast_destroy(node->data._for.update);
-      cth_ast_destroy__array(node->data._for.code);
+      cth_ast_destroy(node->data._for.code);
       break;
     case CTH_AST__DEFER:
       cth_ast_destroy__array(node->data._defer.code);
@@ -329,7 +329,7 @@ static void cth_ast_destroy_section(cth_astT* const node, const cth_astT* const 
       cth_ast_destroy_section(node->data._for.init, target);
       cth_ast_destroy_section(node->data._for.condition, target);
       cth_ast_destroy_section(node->data._for.update, target);
-      cth_ast_destroy_section__array(node->data._for.code, target);
+      cth_ast_destroy_section(node->data._for.code, target);
       break;
     case CTH_AST__DEFER:
       cth_ast_destroy_section__array(node->data._defer.code, target);

@@ -61,13 +61,10 @@ static struct cth_tokeniser_op__qualifierS cth_tokeniser_op__qualifier(
 }
 
 static cth_astT* cth_tokeniser_op__make_compound_qualifier__funcall(const cth_nameT id_qualif, cth_astT* const restrict arg, const cth_fposT line, const cth_fposT offset){
-  cth_astT* const restrict node = cth_ast_init(CTH_TOK__FUNCALL, line, offset, CTH_AST__FUNCALL);
+  cth_astT* const restrict node = cth_ast_init__weak(CTH_TOK__FUNCALL, line, offset, CTH_AST__FUNCALL);
 
-  cth_astT* const restrict fun = cth_ast_init(CTH_TOK__NAME, line, offset, CTH_AST__ID);
-  fun->data.id = id_qualif;
-
-  node->data._funcall.fun = fun;
-  node->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof(*node->data._funcall.args));
+  node->data._funcall.fun = cth_ast_init_id(id_qualif, line, offset);
+  node->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof *node->data._funcall.args);
   node->data._funcall.args[0] = arg;
 
   return node;

@@ -230,18 +230,25 @@ static void cth_type__internal_destroy(cth_type__internalT* const restrict t){
   free(t);
 }
 
-// adds funcall to type ast.
+// adds type ast to funcall, returns said funcall.
 static cth_astT* cth_type__ast_init(cth_variableT* const restrict qualified, const cth_nameT qualifier){
   cth_astT* const restrict type = qualified->internal.type->tree;
   cth_astT* const restrict funcall = cth_ast_init__weak(CTH_TOK__FUNCALL, 0, 0, CTH_AST__FUNCALL);
   qualified->internal.type->tree = funcall;
-  cth_astT* const restrict fun = cth_ast_init(CTH_TOK__NAME, 0, 0, CTH_AST__ID);
-  funcall->data._funcall.fun = fun;
-  fun->data.id = qualifier;
+  funcall->data._funcall.fun = cth_ast_init_id(qualifier, 0, 0);
   funcall->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof(*funcall->data._funcall.args));
   funcall->data._funcall.args[0] = type;
 
   return funcall;
+}
+
+// adds funcall to type ast, returns said funcall.
+static cth_astT* cth_type__ast_init_lower(cth_astT* const restrict upper, const cth_nameT id_lower){
+  cth_astT* const restrict lower = cth_ast_init__weak(CTH_TOK__FUNCALL, 0, 0, CTH_AST__FUNCALL);
+  lower->data._funcall.fun = cth_ast_init_id(id_lower, 0, 0);
+  lower->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof *lower->data._funcall.args);
+  upper->data._funcall.args[0] = lower;
+  return lower;
 }
 
 #endif

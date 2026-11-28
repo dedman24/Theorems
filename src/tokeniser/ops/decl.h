@@ -37,14 +37,6 @@ static const char* cth_tokenise__declarations(
   cth_tokeniserT* const restrict tokeniser, const char* restrict code,
   rcT* const restrict path, cth_error_ctxT* const restrict err
 ){
-  if(
-    cth_tokeniser_scope_state_test(&tokeniser->scope, CTH_TOKENISER__DECLARATION) ||
-    cth_tokeniser_scope_state_test(&tokeniser->scope, CTH_TOKENISER__TYPEDEF)
-  ){
-    cth_error_report(CTH_ERROR__DECLARATION_RECURSIVE, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
-    return code + strcspn(code, ";");
-  }
-
 // parse type:
 //  push low-prio token.
 //  check that there's only 1tok & 0ops, error out otherwise.
@@ -76,7 +68,7 @@ static const char* cth_tokenise__declarations(
 //   ^------------------- CTH_TOK__COMMA -----------------+-|
   enum{ NAME, ASSIGN, EXPR } state = NAME;
 // clears PREV_WAS_NAME bit, sets DECLARATION bit.
-  cth_tokeniser_scope_state_andor(&tokeniser->scope, ~CTH_TOKENISER__PREV_WAS_NAME, CTH_TOKENISER__DECLARATION);
+  cth_tokeniser_scope_state_and(&tokeniser->scope, ~CTH_TOKENISER__PREV_WAS_NAME);
 // parse everything until comma
   while(1){
     size_t len;
@@ -167,7 +159,7 @@ static const char* cth_tokenise__declarations(
       decl->data._declaration.expr = vfastarr_append(decl->data._declaration.expr, &expr, sizeof expr);
 
       if(tok == CTH_TOK__COMMA){
-        cth_tokeniser_scope_state_andor(&tokeniser->scope, ~CTH_TOKENISER__PREV_WAS_NAME, CTH_TOKENISER__DECLARATION);
+        cth_tokeniser_scope_state_and(&tokeniser->scope, ~CTH_TOKENISER__PREV_WAS_NAME);
         code += len;
         state = NAME;
         continue;
@@ -177,7 +169,6 @@ static const char* cth_tokenise__declarations(
   }
 
   cth_tokeniser_scope_values_push(&tokeniser->scope, (cth_nameT)decl);
-  cth_tokeniser_scope_state_and(&tokeniser->scope, ~CTH_TOKENISER__DECLARATION);
   return code;
 }
 
@@ -185,14 +176,6 @@ static const char* cth_tokenise__typedefs(
   cth_tokeniserT* const restrict tokeniser, const char* restrict code,
   rcT* const restrict path, cth_error_ctxT* const restrict err
 ){
-  if(
-    cth_tokeniser_scope_state_test(&tokeniser->scope, CTH_TOKENISER__DECLARATION) ||
-    cth_tokeniser_scope_state_test(&tokeniser->scope, CTH_TOKENISER__TYPEDEF)
-  ){
-    cth_error_report(CTH_ERROR__DECLARATION_RECURSIVE, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
-    return code + strcspn(code, ";");
-  }
-  cth_tokeniser_scope_state_test(&tokeniser->scope, CTH_TOKENISER__TYPEDEF);
 // typedefs have the following structure:
 //  typedef type new-name;
 // they can be handled in a similar manner as declarations, only using the NAME and ASSIGN state.
@@ -299,7 +282,7 @@ static const char* cth_tokenise__typedefs(
     }
   }
 
-  cth_tokeniser_scope_state_and(&tokeniser->scope, ~(CTH_TOKENISER__PREV_WAS_NAME | CTH_TOKENISER__TYPEDEF));
+  cth_tokeniser_scope_state_and(&tokeniser->scope, ~CTH_TOKENISER__PREV_WAS_NAME);
   return code;
 }
 

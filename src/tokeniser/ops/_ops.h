@@ -7,6 +7,7 @@
 #include "misc.h"
 #include "arity.h"
 #include "names.h"
+#include "types.h"
 #include "qualifs.h"
 
 // generates AST node holding 'tok'.

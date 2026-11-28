@@ -13,8 +13,6 @@ typedef enum{
   CTH_TOKENISER__UNARY_ALLOWED  = (1<<1),
   CTH_TOKENISER__FOR            = (1<<2),
   CTH_TOKENISER__WHILE          = (1<<3),
-  CTH_TOKENISER__DECLARATION    = (1<<4),
-  CTH_TOKENISER__TYPEDEF        = (1<<5),
 
   CTH_TOKENISER_STATE_INIT      = CTH_TOKENISER__UNARY_ALLOWED
 } cth_tokeniser_stateE;

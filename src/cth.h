@@ -47,6 +47,7 @@ bool cth_compile(const int argc, const char* const restrict argv[]){
       break;
     case CTH_OPTIONS__CHECK:
     case CTH_OPTIONS__COMPILE:
+    case CTH_OPTIONS__CONVERT:
     case CTH_OPTIONS__TOKENISE:
       cth_variable_ctxT* variables;
       success = cth_tokenise(file.code, options->path_src, &variables, err);

@@ -8,10 +8,11 @@ To build cth, one just has to execute `./build/buildall.sh cth`, which handles e
 To compile a program, one writes `cth [options] file.cth`. All output is written to stdout, save for errors which are written to stderr.
 
 The following mutually exclusive options can be used:
-* `help` ~ prints help string to stdout.
-* `version` ~ prints current version & copyright info to stdout.
-* `check` ~ type-checks code.
-* `repl` ~ starts command-line REPL, useful for debugging programs.
+ * `help` ~ prints help string to stdout.
+ * `version` ~ prints current version & copyright info to stdout.
+ * `check` ~ type-checks code.
+ * `repl` ~ starts command-line REPL, useful for debugging programs.
+ * `convert` ~ converts program from cth to C.
 
 If none of these options are explicited, all code is type-checked & compiled.
 

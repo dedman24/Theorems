@@ -15,6 +15,7 @@ static void cth_parse__help(const char* const restrict invoke_cmd){
         "  help       ~ prints out help information.\n"
         "  version    ~ prints out version & copyright.\n"
         "  check      ~ checks program type validity, doesn't execute it.\n"
+        "  convert    ~ converts cth program to equivalent C program.\n"
         "  tokenise   ~ tokenises file, used for debugging.\n"
         "  detokenise ~ takes tokenised file & prints out original source code, used for debugging.\n",
         stdout
