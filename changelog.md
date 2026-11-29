@@ -1,14 +1,5 @@
 ### Changelog 2026/11/29.
-I've given up on cth; now it's just th, or _theorems_.\
-why? because cth would've been oh so ugly I already dislike somewhat working on it.\
-the straw that broke the camel's back was type handling. I should've realised however much sooner how bad of an idea this was.
-
-I am somewhat saddened by this; they say that it's better to cut one's losses early, but here I am doing it late.\
-better late than never rofl.
-
-I want the new direction of the _theorems_ programming language to be much more focused on formalisms.
-
-LORD help us. I know this is the right choice.
+ - 
 
 ### pending changes.
  - `**` pow operator.
@@ -30,6 +21,8 @@ LORD help us. I know this is the right choice.
  - no leading 0 making values octal.
 
 ### Things to add (in no particular order):
+ - `let` statements.
+ - no more combined types.
  - support for user-defined functions-as-qualifiers (like `i32 list(10)` being equal to `list(i32, 10)` for `list: type, int -> type`).
  - full typechecking.
  - formalised typechecker.

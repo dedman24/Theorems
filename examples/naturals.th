@@ -1,0 +1,8 @@
+let nat_t : type = union(
+  z,
+  succ : nat_t -> nat_t
+);
+
+let add : (a: nat_t, b: nat_t) -> nat_t = {
+  
+}
