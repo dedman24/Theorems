@@ -1,5 +1,5 @@
-#ifndef CTH_COMMON_H_INCLUDED
-#define CTH_COMMON_H_INCLUDED
+#ifndef TH_COMMON_H_INCLUDED
+#define TH_COMMON_H_INCLUDED
 
 // this file includes all files in common.
 

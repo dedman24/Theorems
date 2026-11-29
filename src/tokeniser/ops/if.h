@@ -1,89 +1,89 @@
-#ifndef CTH_TOKENISER_OPS_IF_H_INCLUDED
-#define CTH_TOKENISER_OPS_IF_H_INCLUDED
+#ifndef TH_TOKENISER_OPS_IF_H_INCLUDED
+#define TH_TOKENISER_OPS_IF_H_INCLUDED
 
 // handles if, ternary-if operators & statements.
 
 #include "_includes.h"
 
 // invoked possibly due to an invalid construction of an if or of a ternary if statemet.
-static void cth_tokeniser_op__if_error(
-  const cth_tokT tok, cth_tokeniserT* const restrict tokeniser,
-  rcT* const restrict path, cth_error_ctxT* const restrict err
+static void th_tokeniser_op__if_error(
+  const th_tokT tok, th_tokeniserT* const restrict tokeniser,
+  rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  cth_error_report(
-    tok == CTH_TOK__IF? CTH_ERROR__IF_WRONG: CTH_ERROR__IF_TERNARY_WRONG,
-    CTH_ERROR__COMPILER,
+  th_error_report(
+    tok == TH_TOK__IF? TH_ERROR__IF_WRONG: TH_ERROR__IF_TERNARY_WRONG,
+    TH_ERROR__COMPILER,
     path, tokeniser->line, tokeniser->offset, err
   );
 }
 
 // handles if in its operator form & ternary ifs. 
-static void cth_tokeniser_op__if(
-  const cth_tokT tok, cth_tokeniserT* const restrict tokeniser, 
-  rcT* const restrict path, cth_error_ctxT* const restrict err
+static void th_tokeniser_op__if(
+  const th_tokT tok, th_tokeniserT* const restrict tokeniser, 
+  rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  const cth_tokT required_prev = tok == CTH_TOK__ELSE? CTH_TOK__IF: CTH_TOK__QUESTION;
-  const cth_tokT top = cth_tokeniser_scope_ops_pull(&tokeniser->scope);
-  if(top == CTH_TOK__NONE || top != required_prev){
-    const cth_error_typeT err_type = tok == CTH_TOK__ELSE? CTH_ERROR__IF_ELSE_NO_PREV: CTH_ERROR__IF_TERNARY_ELSE_NO_PREV;
-    cth_error_report(err_type, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+  const th_tokT required_prev = tok == TH_TOK__ELSE? TH_TOK__IF: TH_TOK__QUESTION;
+  const th_tokT top = th_tokeniser_scope_ops_pull(&tokeniser->scope);
+  if(top == TH_TOK__NONE || top != required_prev){
+    const th_error_typeT err_type = tok == TH_TOK__ELSE? TH_ERROR__IF_ELSE_NO_PREV: TH_ERROR__IF_TERNARY_ELSE_NO_PREV;
+    th_error_report(err_type, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return;
   }
-// CTH_TOK__IF, CTH_TOK__QUESTION behave the exact same in operations. we use CTH_TOK__IF for both in the AST node.
-  cth_astT* const restrict node = cth_ast_init(CTH_TOK__IF, tokeniser->line, tokeniser->offset, CTH_AST__IF);
-  cth_nameT id_failure, id_success, id_condition;
+// TH_TOK__IF, TH_TOK__QUESTION behave the exact same in operations. we use TH_TOK__IF for both in the AST node.
+  th_astT* const restrict node = th_ast_init(TH_TOK__IF, tokeniser->line, tokeniser->offset, TH_AST__IF);
+  th_nameT id_failure, id_success, id_condition;
   if(
-    !(id_failure = cth_tokeniser_scope_values_pull(&tokeniser->scope)) ||
-    !(id_success = cth_tokeniser_scope_values_pull(&tokeniser->scope)) ||
-    !(id_condition = cth_tokeniser_scope_values_pull(&tokeniser->scope))
+    !(id_failure = th_tokeniser_scope_values_pull(&tokeniser->scope)) ||
+    !(id_success = th_tokeniser_scope_values_pull(&tokeniser->scope)) ||
+    !(id_condition = th_tokeniser_scope_values_pull(&tokeniser->scope))
   ){
-    cth_error_report(CTH_ERROR__EXPECTED_EXPRESSION, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+    th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return;
   }
 
-  node->data._if.failure   = cth_ast_make_id(id_failure,   tokeniser->line, tokeniser->offset);
-  node->data._if.success   = cth_ast_make_id(id_success,   tokeniser->line, tokeniser->offset);
-  node->data._if.condition = cth_ast_make_id(id_condition, tokeniser->line, tokeniser->offset);
+  node->data._if.failure   = th_ast_make_id(id_failure,   tokeniser->line, tokeniser->offset);
+  node->data._if.success   = th_ast_make_id(id_success,   tokeniser->line, tokeniser->offset);
+  node->data._if.condition = th_ast_make_id(id_condition, tokeniser->line, tokeniser->offset);
 
-  cth_tokeniser_scope_values_push(&tokeniser->scope, (cth_nameT)node);
+  th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
 }
 
 // tokenises if statement/code correctly.
-static const char* cth_tokenise__if(
-  cth_tokeniserT* const restrict tokeniser, const char* restrict code,
-  rcT* const restrict path, cth_error_ctxT* const restrict err
+static const char* th_tokenise__if(
+  th_tokeniserT* const restrict tokeniser, const char* restrict code,
+  rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   {                 // reaches first opened round bracket, processes it.
-    cth_tokT tok;
+    th_tokT tok;
     do{
       size_t len;
-      tok = cth_tok(code, &len);
+      tok = th_tok(code, &len);
       if(
-        tok == CTH_TOK__OPENED_SINGLE_LINE_COMMENT ||
-        tok == CTH_TOK__OPENED_MULTI_LINE_COMMENT ||
-        tok == CTH_TOK__OPENED_ROUND_BRACKET ||
-        tok == CTH_TOK__WHITESPACE ||
-        tok == CTH_TOK__NEWLINE
+        tok == TH_TOK__OPENED_SINGLE_LINE_COMMENT ||
+        tok == TH_TOK__OPENED_MULTI_LINE_COMMENT ||
+        tok == TH_TOK__OPENED_ROUND_BRACKET ||
+        tok == TH_TOK__WHITESPACE ||
+        tok == TH_TOK__NEWLINE
       )
-        code = cth_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
+        code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
       else{
-        cth_error_report(CTH_ERROR__IF_NO_ROUND_BRACKET, CTH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+        th_error_report(TH_ERROR__IF_NO_ROUND_BRACKET, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
         return code + len;
       }
-    } while(tok != CTH_TOK__OPENED_ROUND_BRACKET);
+    } while(tok != TH_TOK__OPENED_ROUND_BRACKET);
   }
   {               // processes expression inside round bracket.
     signed depth = 1;
     do{
       size_t len;
-      const cth_tokT tok = cth_tok(code, &len);
-      if(tok == CTH_TOK__OPENED_ROUND_BRACKET) depth++; else
-      if(tok == CTH_TOK__CLOSED_ROUND_BRACKET) depth--;
-      code = cth_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
+      const th_tokT tok = th_tok(code, &len);
+      if(tok == TH_TOK__OPENED_ROUND_BRACKET) depth++; else
+      if(tok == TH_TOK__CLOSED_ROUND_BRACKET) depth--;
+      code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
     } while(depth);
   }
-  cth_tokeniser_scope_ops_push(&tokeniser->scope, CTH_TOK__IF);
-  cth_tokeniser_scope_state_andor(&tokeniser->scope, ~CTH_TOKENISER__PREV_WAS_NAME, CTH_TOKENISER__UNARY_ALLOWED);
+  th_tokeniser_scope_ops_push(&tokeniser->scope, TH_TOK__IF);
+  th_tokeniser_scope_state_andor(&tokeniser->scope, ~TH_TOKENISER__PREV_WAS_NAME, TH_TOKENISER__UNARY_ALLOWED);
 
   return code;
 }

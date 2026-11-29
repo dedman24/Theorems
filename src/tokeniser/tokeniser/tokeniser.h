@@ -1,5 +1,5 @@
-#ifndef CTH_TOKENISER_TOKENISER_H_INCLUDED
-#define CTH_TOKENISER_TOKENISER_H_INCLUDED
+#ifndef TH_TOKENISER_TOKENISER_H_INCLUDED
+#define TH_TOKENISER_TOKENISER_H_INCLUDED
 
 // all data about the tokeniser ctx & ops.
 
@@ -8,9 +8,9 @@
 #include "scope.h"
 #include "ctx_full.h"
 
-static void cth_tokeniser_init(cth_tokeniserT* const restrict tokeniser){
-  cth_tokeniser_scope_init(&tokeniser->scope);
-  tokeniser->variables = cth_variable_ctx_init(NULL);
+static void th_tokeniser_init(th_tokeniserT* const restrict tokeniser){
+  th_tokeniser_scope_init(&tokeniser->scope);
+  tokeniser->variables = th_variable_ctx_init(NULL);
   tokeniser->immed = VFASTBST_STR_INIT;
   tokeniser->files = VFASTBST_RC_INIT;
 
@@ -23,16 +23,16 @@ static void cth_tokeniser_init(cth_tokeniserT* const restrict tokeniser){
 // variables ~ may be NULL.
 // err ~ may be NULL.
 // path ~ may be NULL.
-static cth_outputT cth_tokeniser_destroy(
-  cth_tokeniserT* const restrict tokeniser,  cth_variable_ctxT** variables,
-  cth_error_ctxT* const restrict err, rcT* const restrict path
+static th_outputT th_tokeniser_destroy(
+  th_tokeniserT* const restrict tokeniser,  th_variable_ctxT** variables,
+  th_error_ctxT* const restrict err, rcT* const restrict path
 ){
   if(variables) *variables = tokeniser->variables;
-  else cth_variable_ctx_destroy(tokeniser->variables, true);
+  else th_variable_ctx_destroy(tokeniser->variables, true);
 
   vfastbst_str_destroy(&tokeniser->immed);
   vfastbst_rc_destroy(&tokeniser->files);
-  return cth_tokeniser_scope_destroy(&tokeniser->scope);
+  return th_tokeniser_scope_destroy(&tokeniser->scope);
 }
 
 #endif

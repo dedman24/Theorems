@@ -22,7 +22,7 @@ else
       src/common/linking/vfastrht/vfastrht.c      \
       src/common/linking/vfastpath/vfastpath.c    \
       src/common/linking/vfasttask/vfasttask.c    \
-      src/cth.c
+      src/th.c
   elif [[ $# == 2 && "$2" == "small" ]]; then
     gcc -Os -o $1                                 \
       src/common/linking/vfastbst/vfastbst.c      \
@@ -30,7 +30,7 @@ else
       src/common/linking/vfastrht/vfastrht.c      \
       src/common/linking/vfastpath/vfastpath.c    \
       src/common/linking/vfasttask/vfasttask.c    \
-      src/cth.c
+      src/th.c
   elif [[ $# == 2 && "$2" == "debug" ]]; then
     gcc -fsanitize=address -g -std=c23 -o $1      \
       src/common/linking/vfastbst/vfastbst.c      \
@@ -38,7 +38,7 @@ else
       src/common/linking/vfastrht/vfastrht.c      \
       src/common/linking/vfastpath/vfastpath.c    \
       src/common/linking/vfasttask/vfasttask.c    \
-      src/cth.c
+      src/th.c
   elif [[ $# == 1 || "$2" == "release" ]]; then
     gcc -flto -O3 -std=c23 -o $1                  \
       src/common/linking/vfastbst/vfastbst.c      \
@@ -46,7 +46,7 @@ else
       src/common/linking/vfastrht/vfastrht.c      \
       src/common/linking/vfastpath/vfastpath.c    \
       src/common/linking/vfasttask/vfasttask.c    \
-      src/cth.c
+      src/th.c
   else
     echo "ERROR: unknown build option."
   fi

@@ -1,5 +1,5 @@
-#ifndef CTH_COMMON_WARN_H_INCLUDED
-#define CTH_COMMON_WARN_H_INCLUDED
+#ifndef TH_COMMON_WARN_H_INCLUDED
+#define TH_COMMON_WARN_H_INCLUDED
 
 // this library handles warnings.
 
@@ -7,7 +7,7 @@
 #include "../linking/rc.h"              // reference-counted strings.
 #include "../ansi_colours.h"            // terminal colours.
 #include "../linking/vfastarr.h"        // array type & ops.
-#include "../../parse/version.h"        // CTH_VERSION_STR.
+#include "../../parse/version.h"        // TH_VERSION_STR.
 
 // stdlib includes.
 #include "stdio.h"                      // puts, printf.
@@ -15,34 +15,34 @@
 #include "stdbool.h"                    // bool.
 
 typedef enum{
-  CTH_WARNING__NONE,
-} cth_warning_typeT;
+  TH_WARNING__NONE,
+} th_warning_typeT;
 
 typedef enum{
-  CTH_WARNING__COMPILER,
-  CTH_WARNING__TYPECHECKER,
-  CTH_WARNING__PARSE
-} cth_warning_categoryT;
+  TH_WARNING__COMPILER,
+  TH_WARNING__TYPECHECKER,
+  TH_WARNING__PARSE
+} th_warning_categoryT;
 
-const char* const restrict cth_warning_strings[] = {
-  [CTH_WARNING__NONE]                         = "no warning, you shouldn't be seeing this. contact devs.\n",
+const char* const restrict th_warning_strings[] = {
+  [TH_WARNING__NONE]                         = "no warning, you shouldn't be seeing this. contact devs.\n",
 };
 
 typedef struct{
   char* message;
-  cth_warning_categoryT category;
+  th_warning_categoryT category;
   rcT* path;
-  cth_fposT line;
-  cth_fposT offset;
-} cth_warningT;
+  th_fposT line;
+  th_fposT offset;
+} th_warningT;
 
-static void cth_warning_init(
-  cth_warningT* const restrict warning,
+static void th_warning_init(
+  th_warningT* const restrict warning,
   char* const restrict message,
-  const cth_warning_categoryT category,
+  const th_warning_categoryT category,
   rcT* const restrict path,
-  const cth_fposT line,
-  const cth_fposT offset
+  const th_fposT line,
+  const th_fposT offset
 ){
   warning->message = message;
   warning->category = category;
@@ -53,16 +53,16 @@ static void cth_warning_init(
 }
 
 typedef struct{
-  cth_warningT* warnings;
-} cth_warning_ctxT;
+  th_warningT* warnings;
+} th_warning_ctxT;
 
-static cth_warning_ctxT* cth_warning_ctx_init(cth_warning_ctxT* restrict ctx){
+static th_warning_ctxT* th_warning_ctx_init(th_warning_ctxT* restrict ctx){
   if(!ctx) ctx = malloc(sizeof(*ctx));
   ctx->warnings = vfastarr_init(sizeof(*ctx->warnings));
   return ctx;
 }
 
-static void cth_warning_ctx_destroy(cth_warning_ctxT* restrict ctx, const bool freectx){
+static void th_warning_ctx_destroy(th_warning_ctxT* restrict ctx, const bool freectx){
   const size_t cnt_err = vfastarr_elcnt(ctx->warnings, sizeof(*ctx->warnings));
   for(size_t i = 0; i < cnt_err; i++){
     free(ctx->warnings[i].message);
@@ -73,65 +73,65 @@ static void cth_warning_ctx_destroy(cth_warning_ctxT* restrict ctx, const bool f
   free(ctx);
 }
 
-static void cth_warning_print(cth_warning_ctxT* const restrict ctx, const bool freectx){
+static void th_warning_print(th_warning_ctxT* const restrict ctx, const bool freectx){
   const size_t cnt_err = vfastarr_elcnt(ctx->warnings, sizeof(*ctx->warnings));
 
   for(size_t i = 0; i < cnt_err; i++){
     if(ctx->warnings[i].path){
       fputs(ANSI_COLOUR_CYAN, stderr);
       fputs(ctx->warnings[i].path->str, stderr);
-      if(ctx->warnings[i].category == CTH_WARNING__COMPILER)
+      if(ctx->warnings[i].category == TH_WARNING__COMPILER)
         fprintf(stderr, ":%u:%u" ANSI_COLOUR_RESET, ctx->warnings[i].line, ctx->warnings[i].offset);
     }
     fputs(ANSI_COLOUR_RED "WARNING: " ANSI_COLOUR_RESET, stderr);    
     fputs(ctx->warnings[i].message, stderr);
   }
 
-  cth_warning_ctx_destroy(ctx, freectx);
+  th_warning_ctx_destroy(ctx, freectx);
 }
 
-static void cth_warning_report(
-  const cth_warning_typeT type, const cth_warning_categoryT category, rcT* const restrict path,
-  const cth_fposT line, const cth_fposT offset,
-  cth_warning_ctxT* const restrict ctx
+static void th_warning_report(
+  const th_warning_typeT type, const th_warning_categoryT category, rcT* const restrict path,
+  const th_fposT line, const th_fposT offset,
+  th_warning_ctxT* const restrict ctx
 ){
-  const size_t len_message = strlen(cth_warning_strings[type]);
+  const size_t len_message = strlen(th_warning_strings[type]);
   char* const restrict message = malloc(len_message + 1);
-  strcpy(message, cth_warning_strings[type]);
+  strcpy(message, th_warning_strings[type]);
 
   const size_t idx_final = vfastarr_elcnt(ctx->warnings, sizeof(*ctx->warnings));
   ctx->warnings = vfastarr_extend(ctx->warnings, 1, sizeof(*ctx->warnings));
-  cth_warning_init(ctx->warnings + idx_final, message, category, path, line, offset);
+  th_warning_init(ctx->warnings + idx_final, message, category, path, line, offset);
 }
 
-static void cth_warning_report__u32(
-  const cth_warning_typeT type, const cth_warning_categoryT category, rcT* const restrict path,
-  const cth_fposT line, const cth_fposT offset,
-  cth_warning_ctxT* const restrict ctx,
+static void th_warning_report__u32(
+  const th_warning_typeT type, const th_warning_categoryT category, rcT* const restrict path,
+  const th_fposT line, const th_fposT offset,
+  th_warning_ctxT* const restrict ctx,
   const uint32_t value
 ){
-  const size_t len_message = strlen(cth_warning_strings[type]) + 2*sizeof(value);
+  const size_t len_message = strlen(th_warning_strings[type]) + 2*sizeof(value);
   char* const restrict message = malloc(len_message + 1);
-  sprintf(message, cth_warning_strings[type], value);
+  sprintf(message, th_warning_strings[type], value);
 
   const size_t idx_final = vfastarr_elcnt(ctx->warnings, sizeof(*ctx->warnings));
   ctx->warnings = vfastarr_extend(ctx->warnings, 1, sizeof(*ctx->warnings));
-  cth_warning_init(ctx->warnings + idx_final, message, category, path, line, offset);
+  th_warning_init(ctx->warnings + idx_final, message, category, path, line, offset);
 }
 
-static void cth_warning_report__str(
-  const cth_warning_typeT type, const cth_warning_categoryT category, rcT* const restrict path,
-  const cth_fposT line, const cth_fposT offset,
-  cth_warning_ctxT* const restrict ctx,
+static void th_warning_report__str(
+  const th_warning_typeT type, const th_warning_categoryT category, rcT* const restrict path,
+  const th_fposT line, const th_fposT offset,
+  th_warning_ctxT* const restrict ctx,
   const char* const restrict string
 ){
-  const size_t len_message = strlen(cth_warning_strings[type]) + strlen(string);
+  const size_t len_message = strlen(th_warning_strings[type]) + strlen(string);
   char* const restrict message = malloc(len_message + 1);
-  sprintf(message, cth_warning_strings[type], string);
+  sprintf(message, th_warning_strings[type], string);
 
   const size_t idx_final = vfastarr_elcnt(ctx->warnings, sizeof(*ctx->warnings));
   ctx->warnings = vfastarr_extend(ctx->warnings, 1, sizeof(*ctx->warnings));
-  cth_warning_init(ctx->warnings + idx_final, message, category, path, line, offset);
+  th_warning_init(ctx->warnings + idx_final, message, category, path, line, offset);
 }
 
 #endif

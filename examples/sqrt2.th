@@ -1,0 +1,20 @@
+let math : namespace = include std.math;
+
+let make_nat_is_make_rat : (x: rat_t) -> make_nat(x).num/make_nat(x).den == x;
+let make_rat_even_frac : (x: real_t, num_even: make_rat(x).num : even_t, den_even: make_rat(x).den : even_t) -> x !: rat_t;
+
+let sqrt2_irrational : void -> sqrt(2) !: rat_t = {
+// what is 'assert' here? why can't one just write 'assert math.sqrt(2) !: math.rat_t; return @refl;'?
+// when is 'assert' valid? ensure it doesn't lead to soundness holes.
+// needed otherwse make_rat doesn't typecheck.
+  assert math.sqrt(2) :: math.rat_t;
+
+  let a, b = math.make_rat(math.sqrt(2));
+  let equality = math.make_nat_is_make_rat(math.sqrt(2))**2 * b**2;               // : a**2 == 2*b**2.
+  let a_even = even(a, equality);                                                 // : a % 2 == 0.
+
+  let equality_even = equality~rewrite(express_even_as_odd(a_even))/2;            // : 2k^2 == b^2.
+  let b_even = even(b, equality_even);                                            // : a % 2 == 0.
+
+  return make_rat_even_frac(math.sqrt(2), a_even, b_even);
+}

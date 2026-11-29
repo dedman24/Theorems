@@ -1,5 +1,5 @@
-#ifndef CTH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
-#define CTH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
+#ifndef TH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
+#define TH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
 
 #include "ctx.h"                    // variable contexts.
 #include "../tok.h"                 // nameT & frens.
@@ -12,159 +12,159 @@
 // types defined when initialising value ctx.
 enum{
 // all must be odd.
-  CTH_TYPE_MIN            = 1,                  // all predefined CTH types are in the interval [CTH_TYPE_MIN, CTH_TYPE_MAX).
-  CTH_TYPE__CHAR8         = 1,                  // starts from 1 or otherwise encounters issues.
-  CTH_TYPE__CHAR16        = 3,
-  CTH_TYPE__CHAR32        = 7,
-  CTH_TYPE__STRING        = 5,
+  TH_TYPE_MIN            = 1,                  // all predefined TH types are in the interval [TH_TYPE_MIN, TH_TYPE_MAX).
+  TH_TYPE__CHAR8         = 1,                  // starts from 1 or otherwise encounters issues.
+  TH_TYPE__CHAR16        = 3,
+  TH_TYPE__CHAR32        = 7,
+  TH_TYPE__STRING        = 5,
 
-  CTH_TYPE__U8            = 9,
-  CTH_TYPE__U16           = 11,
-  CTH_TYPE__U32           = 13,
-  CTH_TYPE__U64           = 15,
+  TH_TYPE__U8            = 9,
+  TH_TYPE__U16           = 11,
+  TH_TYPE__U32           = 13,
+  TH_TYPE__U64           = 15,
 
-  CTH_TYPE__I8            = 17,
-  CTH_TYPE__I16           = 19,
-  CTH_TYPE__I32           = 21,
-  CTH_TYPE__I64           = 23,
+  TH_TYPE__I8            = 17,
+  TH_TYPE__I16           = 19,
+  TH_TYPE__I32           = 21,
+  TH_TYPE__I64           = 23,
 
-  CTH_TYPE__F8            = 25,
-  CTH_TYPE__F16           = 27,
-  CTH_TYPE__F32           = 29,
-  CTH_TYPE__F64           = 31,
+  TH_TYPE__F8            = 25,
+  TH_TYPE__F16           = 27,
+  TH_TYPE__F32           = 29,
+  TH_TYPE__F64           = 31,
 // simple C types.
-  CTH_TYPE__CHAR          = 33,
-  CTH_TYPE__SCHAR         = 35,
-  CTH_TYPE__UCHAR         = 37,
-  CTH_TYPE__SHORT         = 39,
-  CTH_TYPE__USHORT        = 41,
-  CTH_TYPE__INT           = 43,
-  CTH_TYPE__UINT          = 45,
-  CTH_TYPE__LONG          = 47,
-  CTH_TYPE__ULONG         = 49,
-  CTH_TYPE__LONG_LONG     = 51,
-  CTH_TYPE__ULONG_LONG    = 53,
-  CTH_TYPE__FLOAT         = 55,
-  CTH_TYPE__DOUBLE        = 57,
-  CTH_TYPE__LONG_DOUBLE   = 59,
+  TH_TYPE__CHAR          = 33,
+  TH_TYPE__SCHAR         = 35,
+  TH_TYPE__UCHAR         = 37,
+  TH_TYPE__SHORT         = 39,
+  TH_TYPE__USHORT        = 41,
+  TH_TYPE__INT           = 43,
+  TH_TYPE__UINT          = 45,
+  TH_TYPE__LONG          = 47,
+  TH_TYPE__ULONG         = 49,
+  TH_TYPE__LONG_LONG     = 51,
+  TH_TYPE__ULONG_LONG    = 53,
+  TH_TYPE__FLOAT         = 55,
+  TH_TYPE__DOUBLE        = 57,
+  TH_TYPE__LONG_DOUBLE   = 59,
 
-  CTH_TYPE__SSIZE         = 61,
-  CTH_TYPE__SIZE          = 63,
+  TH_TYPE__SSIZE         = 61,
+  TH_TYPE__SIZE          = 63,
 
-  CTH_TYPE__SIGNED        = 65,
-  CTH_TYPE__UNSIGNED      = 67,
+  TH_TYPE__SIGNED        = 65,
+  TH_TYPE__UNSIGNED      = 67,
 
-  CTH_TYPE__BOOLEAN       = 69,
-  CTH_TYPE__TYPE          = 71,
-  CTH_TYPE__QUALIFIER     = 73,
-  CTH_TYPE__NULLPTR       = 75,
+  TH_TYPE__BOOLEAN       = 69,
+  TH_TYPE__TYPE          = 71,
+  TH_TYPE__QUALIFIER     = 73,
+  TH_TYPE__NULLPTR       = 75,
 
-  CTH_TYPE__NONE          = 77,
+  TH_TYPE__NONE          = 77,
 
-  CTH_TYPE_MAX            = 79,
+  TH_TYPE_MAX            = 79,
 };
 
 // 'bool' considered integer type for C compatibility.
-static bool cth_type__isint(const cth_nameT type){
+static bool th_type__isint(const th_nameT type){
   return
-    type >= CTH_TYPE__CHAR8 && type <= CTH_TYPE__CHAR32 ||
-    type >= CTH_TYPE__U8    && type <= CTH_TYPE__I64    ||
-    type >= CTH_TYPE__CHAR  && type <= CTH_TYPE__BOOLEAN;
+    type >= TH_TYPE__CHAR8 && type <= TH_TYPE__CHAR32 ||
+    type >= TH_TYPE__U8    && type <= TH_TYPE__I64    ||
+    type >= TH_TYPE__CHAR  && type <= TH_TYPE__BOOLEAN;
     
 }
 
 // possibly avoid c-like type names?
-const char* const restrict cth_type__strings[] = {
-  [CTH_TYPE__CHAR8]         = "char8_t",
-  [CTH_TYPE__CHAR16]        = "char16_t",
-  [CTH_TYPE__CHAR32]        = "char32_t",
-  [CTH_TYPE__STRING]        = "string",
+const char* const restrict th_type__strings[] = {
+  [TH_TYPE__CHAR8]         = "char8_t",
+  [TH_TYPE__CHAR16]        = "char16_t",
+  [TH_TYPE__CHAR32]        = "char32_t",
+  [TH_TYPE__STRING]        = "string",
 
-  [CTH_TYPE__U8]            = "u8",
-  [CTH_TYPE__U16]           = "u16",
-  [CTH_TYPE__U32]           = "u32",
-  [CTH_TYPE__U64]           = "u64",
+  [TH_TYPE__U8]            = "u8",
+  [TH_TYPE__U16]           = "u16",
+  [TH_TYPE__U32]           = "u32",
+  [TH_TYPE__U64]           = "u64",
 
-  [CTH_TYPE__I8]            = "i8",
-  [CTH_TYPE__I16]           = "i16",
-  [CTH_TYPE__I32]           = "i32",
-  [CTH_TYPE__I64]           = "i64",
+  [TH_TYPE__I8]            = "i8",
+  [TH_TYPE__I16]           = "i16",
+  [TH_TYPE__I32]           = "i32",
+  [TH_TYPE__I64]           = "i64",
 
-  [CTH_TYPE__F8]            = "f8",
-  [CTH_TYPE__F16]           = "f16",
-  [CTH_TYPE__F32]           = "f32",
-  [CTH_TYPE__F64]           = "f64",
+  [TH_TYPE__F8]            = "f8",
+  [TH_TYPE__F16]           = "f16",
+  [TH_TYPE__F32]           = "f32",
+  [TH_TYPE__F64]           = "f64",
 
-  [CTH_TYPE__CHAR]          = "char",
-  [CTH_TYPE__SCHAR]         = "signed char",
-  [CTH_TYPE__UCHAR]         = "unsigned char",
-  [CTH_TYPE__SHORT]         = "short",
-  [CTH_TYPE__USHORT]        = "unsigned short",
-  [CTH_TYPE__INT]           = "int",
-  [CTH_TYPE__UINT]          = "unsigned int",
-  [CTH_TYPE__LONG]          = "long",
-  [CTH_TYPE__ULONG]         = "unsigned long",
-  [CTH_TYPE__LONG_LONG]     = "long long",
-  [CTH_TYPE__ULONG_LONG]    = "unsigned long long",
-  [CTH_TYPE__FLOAT]         = "float",
-  [CTH_TYPE__DOUBLE]        = "double",
-  [CTH_TYPE__LONG_DOUBLE]   = "long double",
+  [TH_TYPE__CHAR]          = "char",
+  [TH_TYPE__SCHAR]         = "signed char",
+  [TH_TYPE__UCHAR]         = "unsigned char",
+  [TH_TYPE__SHORT]         = "short",
+  [TH_TYPE__USHORT]        = "unsigned short",
+  [TH_TYPE__INT]           = "int",
+  [TH_TYPE__UINT]          = "unsigned int",
+  [TH_TYPE__LONG]          = "long",
+  [TH_TYPE__ULONG]         = "unsigned long",
+  [TH_TYPE__LONG_LONG]     = "long long",
+  [TH_TYPE__ULONG_LONG]    = "unsigned long long",
+  [TH_TYPE__FLOAT]         = "float",
+  [TH_TYPE__DOUBLE]        = "double",
+  [TH_TYPE__LONG_DOUBLE]   = "long double",
 
-  [CTH_TYPE__SSIZE]         = "ssize_t",
-  [CTH_TYPE__SIZE]          = "size_t",
+  [TH_TYPE__SSIZE]         = "ssize_t",
+  [TH_TYPE__SIZE]          = "size_t",
 
-  [CTH_TYPE__SIGNED]        = "signed",
-  [CTH_TYPE__UNSIGNED]      = "unsigned",
+  [TH_TYPE__SIGNED]        = "signed",
+  [TH_TYPE__UNSIGNED]      = "unsigned",
 
-  [CTH_TYPE__BOOLEAN]       = "bool",
-  [CTH_TYPE__TYPE]          = "type",
-  [CTH_TYPE__QUALIFIER]     = "_Qualifier_t",               // for internal use only.
-  [CTH_TYPE__NULLPTR]       = "nullptr_t",                  // idk why someone would use it, bring more in line with C's nullptr_t type l8r on.
+  [TH_TYPE__BOOLEAN]       = "bool",
+  [TH_TYPE__TYPE]          = "type",
+  [TH_TYPE__QUALIFIER]     = "_Qualifier_t",               // for internal use only.
+  [TH_TYPE__NULLPTR]       = "nullptr_t",                  // idk why someone would use it, bring more in line with C's nullptr_t type l8r on.
 
-  [CTH_TYPE__NONE]          = "ERROR",
+  [TH_TYPE__NONE]          = "ERROR",
 };
 
 // NEVER TOUCH THIS!!!
-cth_variableT* cth_type__var_arr[CTH_TYPE_MAX/2];
+th_variableT* th_type__var_arr[TH_TYPE_MAX/2];
 
-static cth_variableT* cth_typevar(const cth_nameT name){
-  if(name >= CTH_TYPE_MAX) return NULL;
-  return cth_type__var_arr[name/2];
+static th_variableT* th_typevar(const th_nameT name){
+  if(name >= TH_TYPE_MAX) return NULL;
+  return th_type__var_arr[name/2];
 }
 
 // technically supports user-defined qualifiers, but those are an abstract idea anyways.
 enum{
-  CTH_QUALIFIER_MIN         = CTH_TYPE_MAX,
+  TH_QUALIFIER_MIN         = TH_TYPE_MAX,
 
-  CTH_QUALIFIER__CONST      = CTH_QUALIFIER_MIN,
-  CTH_QUALIFIER__IMMUT      = CTH_QUALIFIER__CONST + 2,
-  CTH_QUALIFIER__CONSTEXPR  = CTH_QUALIFIER__IMMUT + 2,
+  TH_QUALIFIER__CONST      = TH_QUALIFIER_MIN,
+  TH_QUALIFIER__IMMUT      = TH_QUALIFIER__CONST + 2,
+  TH_QUALIFIER__CONSTEXPR  = TH_QUALIFIER__IMMUT + 2,
 
-  CTH_QUALIFIER__PTR        = CTH_QUALIFIER__CONSTEXPR + 2,
-  CTH_QUALIFIER__REF        = CTH_QUALIFIER__PTR + 2,
+  TH_QUALIFIER__PTR        = TH_QUALIFIER__CONSTEXPR + 2,
+  TH_QUALIFIER__REF        = TH_QUALIFIER__PTR + 2,
 
-  CTH_QUALIFIER_MAX         = CTH_QUALIFIER__REF + 2,
+  TH_QUALIFIER_MAX         = TH_QUALIFIER__REF + 2,
 };
 
-static bool cth_qualifier_is__id(const cth_nameT id){
-  return id < CTH_QUALIFIER_MIN || id > CTH_QUALIFIER_MAX;
+static bool th_qualifier_is__id(const th_nameT id){
+  return id < TH_QUALIFIER_MIN || id > TH_QUALIFIER_MAX;
 }
 
-static bool cth_qualifier__isdecl(const cth_nameT qualif){
-  return qualif >= CTH_QUALIFIER__CONST && qualif <= CTH_QUALIFIER__CONSTEXPR;
+static bool th_qualifier__isdecl(const th_nameT qualif){
+  return qualif >= TH_QUALIFIER__CONST && qualif <= TH_QUALIFIER__CONSTEXPR;
 }
 
 // only predefined types are _Qualifier_t-typed.
-const char* const restrict cth_qualifier__strings[] = {
-  [CTH_QUALIFIER__CONST]            = "const",
-  [CTH_QUALIFIER__IMMUT]            = "immut",
-  [CTH_QUALIFIER__CONSTEXPR]        = "constexpr",
-  [CTH_QUALIFIER__PTR]              = "*",
-  [CTH_QUALIFIER__REF]              = "&"
+const char* const restrict th_qualifier__strings[] = {
+  [TH_QUALIFIER__CONST]            = "const",
+  [TH_QUALIFIER__IMMUT]            = "immut",
+  [TH_QUALIFIER__CONSTEXPR]        = "constexpr",
+  [TH_QUALIFIER__PTR]              = "*",
+  [TH_QUALIFIER__REF]              = "&"
 };
 
-static cth_type__internalT* cth_type__internal_init(){
-  cth_type__internalT* const restrict t = malloc(sizeof(*t));
+static th_type__internalT* th_type__internal_init(){
+  th_type__internalT* const restrict t = malloc(sizeof(*t));
   
   t->tree = NULL;
   t->rc = 1;
@@ -172,10 +172,10 @@ static cth_type__internalT* cth_type__internal_init(){
   return t;
 }
 
-static cth_type__internalT* cth_type__internal_init__id(const cth_nameT id){
-  cth_type__internalT* const restrict t = malloc(sizeof(*t));
+static th_type__internalT* th_type__internal_init__id(const th_nameT id){
+  th_type__internalT* const restrict t = malloc(sizeof(*t));
 // sets t->tree to this node.
-  t->tree = cth_ast_init(CTH_TOK__NAME, 0, 0, CTH_AST__ID);
+  t->tree = th_ast_init(TH_TOK__NAME, 0, 0, TH_AST__ID);
   t->tree->data.id = id;
 
   t->rc = 1;
@@ -183,24 +183,24 @@ static cth_type__internalT* cth_type__internal_init__id(const cth_nameT id){
   return t;
 }
 
-static cth_type__internalT* cth_type__internal_clone(cth_type__internalT* const restrict src){
-  cth_type__internalT* const restrict dst = cth_type__internal_init();
+static th_type__internalT* th_type__internal_clone(th_type__internalT* const restrict src){
+  th_type__internalT* const restrict dst = th_type__internal_init();
 
-  dst->tree = cth_ast_clone(src->tree);
+  dst->tree = th_ast_clone(src->tree);
 
   return dst;
 }
 
 // clones internal type, makes it a 'master type'.
-static cth_type__internalT* cth_type__internal_make_master(cth_type__internalT* const restrict src){
-  cth_type__internalT* const restrict dst = cth_type__internal_init();
-  dst->tree = cth_ast_clone(src->tree);
-  cth_astT *node = dst->tree, *target = NULL, *const top = dst->tree;
+static th_type__internalT* th_type__internal_make_master(th_type__internalT* const restrict src){
+  th_type__internalT* const restrict dst = th_type__internal_init();
+  dst->tree = th_ast_clone(src->tree);
+  th_astT *node = dst->tree, *target = NULL, *const top = dst->tree;
 
-  while(node->type != CTH_AST__ID){
+  while(node->type != TH_AST__ID){
     if(
-      node->data._funcall.fun->data.id == CTH_QUALIFIER__PTR ||
-      node->data._funcall.fun->data.id == CTH_QUALIFIER__REF
+      node->data._funcall.fun->data.id == TH_QUALIFIER__PTR ||
+      node->data._funcall.fun->data.id == TH_QUALIFIER__REF
     ){
       target = node->data._funcall.args[0];
       break;
@@ -209,7 +209,7 @@ static cth_type__internalT* cth_type__internal_make_master(cth_type__internalT* 
   }
 EXIT_WHILE:
   if(target)
-    cth_ast_destroy_section(top, target);
+    th_ast_destroy_section(top, target);
   else
     target = top;
 
@@ -217,25 +217,25 @@ EXIT_WHILE:
   return dst;
 }
 
-static cth_type__internalT* cth_type__internal_acquire(cth_type__internalT* const restrict t){
+static th_type__internalT* th_type__internal_acquire(th_type__internalT* const restrict t){
   t->rc++;
   return t;
 }
 
-static void cth_type__internal_destroy(cth_type__internalT* const restrict t){
+static void th_type__internal_destroy(th_type__internalT* const restrict t){
   if(--t->rc) return;
 
   if(t->tree)
-    cth_ast_destroy(t->tree);
+    th_ast_destroy(t->tree);
   free(t);
 }
 
 // adds type ast to funcall, returns said funcall.
-static cth_astT* cth_type__ast_init(cth_variableT* const restrict qualified, const cth_nameT qualifier){
-  cth_astT* const restrict type = qualified->internal.type->tree;
-  cth_astT* const restrict funcall = cth_ast_init__weak(CTH_TOK__FUNCALL, 0, 0, CTH_AST__FUNCALL);
+static th_astT* th_type__ast_init(th_variableT* const restrict qualified, const th_nameT qualifier){
+  th_astT* const restrict type = qualified->internal.type->tree;
+  th_astT* const restrict funcall = th_ast_init__weak(TH_TOK__FUNCALL, 0, 0, TH_AST__FUNCALL);
   qualified->internal.type->tree = funcall;
-  funcall->data._funcall.fun = cth_ast_init_id(qualifier, 0, 0);
+  funcall->data._funcall.fun = th_ast_init_id(qualifier, 0, 0);
   funcall->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof(*funcall->data._funcall.args));
   funcall->data._funcall.args[0] = type;
 
@@ -243,9 +243,9 @@ static cth_astT* cth_type__ast_init(cth_variableT* const restrict qualified, con
 }
 
 // adds funcall to type ast, returns said funcall.
-static cth_astT* cth_type__ast_init_lower(cth_astT* const restrict upper, const cth_nameT id_lower){
-  cth_astT* const restrict lower = cth_ast_init__weak(CTH_TOK__FUNCALL, 0, 0, CTH_AST__FUNCALL);
-  lower->data._funcall.fun = cth_ast_init_id(id_lower, 0, 0);
+static th_astT* th_type__ast_init_lower(th_astT* const restrict upper, const th_nameT id_lower){
+  th_astT* const restrict lower = th_ast_init__weak(TH_TOK__FUNCALL, 0, 0, TH_AST__FUNCALL);
+  lower->data._funcall.fun = th_ast_init_id(id_lower, 0, 0);
   lower->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof *lower->data._funcall.args);
   upper->data._funcall.args[0] = lower;
   return lower;

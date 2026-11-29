@@ -1,19 +1,19 @@
-#ifndef CTH_TOKENISER_CTX_FULL_H_INCLUDED
-#define CTH_TOKENISER_CTX_FULL_H_INCLUDED
+#ifndef TH_TOKENISER_CTX_FULL_H_INCLUDED
+#define TH_TOKENISER_CTX_FULL_H_INCLUDED
 
 // ughhh I hate C so much I love it.
 
 #include "ctx.h"
 #include "scope.h"
 
-struct cth_tokeniserS{
-  cth_variable_ctxT* variables;       // variable data.
-  cth_tokeniser_scopeT scope;         // scope data.
+struct th_tokeniserS{
+  th_variable_ctxT* variables;       // variable data.
+  th_tokeniser_scopeT scope;         // scope data.
   vfastbst_strT immed;                // raw immediates, have no scope.
   vfastbst_rcT files;
 
-  cth_fposT line;
-  cth_fposT offset;
+  th_fposT line;
+  th_fposT offset;
 };
 
 #endif

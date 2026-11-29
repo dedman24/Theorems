@@ -1,5 +1,5 @@
-#ifndef CTH_COMMON_VARIABLES_CTX_H_INCLUDED
-#define CTH_COMMON_VARIABLES_CTX_H_INCLUDED
+#ifndef TH_COMMON_VARIABLES_CTX_H_INCLUDED
+#define TH_COMMON_VARIABLES_CTX_H_INCLUDED
 
 #include "../tok.h"                         // nameT & frens.
 #include "../linking/rc.h"                  // reference-counted strings.
@@ -14,18 +14,18 @@
 #include "sys/types.h"            // ssize_t.
 
 typedef struct{
-  cth_astT* tree;
+  th_astT* tree;
   uint32_t rc;                    // reference count.
-} cth_type__internalT;
+} th_type__internalT;
 
 typedef enum: uint8_t{
-  CTH_VARSTATE__NONE      = 0,
-  CTH_VARSTATE__FREEALL   = 1<<0,
-  CTH_VARSTATE__FREENAME  = 1<<1,
-  CTH_VARSTATE__RVALUE    = 1<<2,
-  CTH_VARSTATE__IMMEDIATE = 1<<3,
-  CTH_VARSTATE__COMPOUNDQ = 1<<4,         // to support compound qualifiers.
-} cth_variable_stateT;
+  TH_VARSTATE__NONE      = 0,
+  TH_VARSTATE__FREEALL   = 1<<0,
+  TH_VARSTATE__FREENAME  = 1<<1,
+  TH_VARSTATE__RVALUE    = 1<<2,
+  TH_VARSTATE__IMMEDIATE = 1<<3,
+  TH_VARSTATE__COMPOUNDQ = 1<<4,         // to support compound qualifiers.
+} th_variable_stateT;
 
 typedef union{
   char char8;
@@ -65,27 +65,27 @@ typedef union{
   bool boolean;
   uintptr_t ptr;
 
-  cth_type__internalT* type;
-  cth_astT* qualif;                       // only used in compound qualifiers.
-} cth_variable__internalT;                // internal representation/actual contents of variable.
+  th_type__internalT* type;
+  th_astT* qualif;                       // only used in compound qualifiers.
+} th_variable__internalT;                // internal representation/actual contents of variable.
 
-typedef struct cth_variableS{
+typedef struct th_variableS{
   const char* name;                       // string name of variable.
-  cth_variable__internalT internal;       // internal contents of variable.
+  th_variable__internalT internal;       // internal contents of variable.
   size_t s_name;                          // length of name in bytes.
-  struct cth_variableS* type;             // ptr to variable holding type.
-  cth_variable_stateT state;              // internal state of variable.
-} cth_variableT;
+  struct th_variableS* type;             // ptr to variable holding type.
+  th_variable_stateT state;              // internal state of variable.
+} th_variableT;
 
 typedef struct{
   vfastrhtT* correspondences;
-  cth_nameT id_name;
-} cth_variable_ctxT;
+  th_nameT id_name;
+} th_variable_ctxT;
 
-static cth_variableT* cth_variable_add(
-  cth_variable_ctxT* const restrict ctx,
-  const cth_nameT id, const char* const restrict name, const size_t s_name,
-  cth_variableT* const type, const cth_variable_stateT state
+static th_variableT* th_variable_add(
+  th_variable_ctxT* const restrict ctx,
+  const th_nameT id, const char* const restrict name, const size_t s_name,
+  th_variableT* const type, const th_variable_stateT state
 );
 
 #endif

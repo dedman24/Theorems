@@ -1,5 +1,5 @@
-# True user-defined qualifiers in cth.
-We can allow true user-defined qualifiers in cth while also making qualifier handling more standardised.
+# True user-defined qualifiers in th.
+We can allow true user-defined qualifiers in th while also making qualifier handling more standardised.
 This is by considering the following:
 > `type_t qualif`
 

@@ -1,7 +1,7 @@
-#ifndef CTH_INTERPRETER_OPS_H_INCLUDED
-#define CTH_INTERPRETER_OPS_H_INCLUDED
+#ifndef TH_INTERPRETER_OPS_H_INCLUDED
+#define TH_INTERPRETER_OPS_H_INCLUDED
 
-// all cth ops.
+// all th ops.
 
 #include "if.h"
 #include "xof.h"
@@ -12,37 +12,37 @@
 #include "short-circuit.h"
 #include "assign/assignment.h"
 
-typedef cth_variableT* (*cth_ast__functionT)(const cth_astT* const restrict node, cth_variable_ctxT* const restrict variables, rcT* const restrict path, cth_error_ctxT* const restrict err);
+typedef th_variableT* (*th_ast__functionT)(const th_astT* const restrict node, th_variable_ctxT* const restrict variables, rcT* const restrict path, th_error_ctxT* const restrict err);
 
-const cth_ast__functionT cth_ast__functions[] = {
-  [CTH_TOK__NAME]                 = cth_op__name,
+const th_ast__functionT th_ast__functions[] = {
+  [TH_TOK__NAME]                 = th_op__name,
 
-  [CTH_TOK__COMMA]                = cth_op__comma,
-  [CTH_TOK__TYPEIS]               = cth_op__typeis,
-  [CTH_TOK__TYPEISNT]             = cth_op__typeisnt,
-  [CTH_TOK__ISTYPE]               = cth_op__istype,
+  [TH_TOK__COMMA]                = th_op__comma,
+  [TH_TOK__TYPEIS]               = th_op__typeis,
+  [TH_TOK__TYPEISNT]             = th_op__typeisnt,
+  [TH_TOK__ISTYPE]               = th_op__istype,
 
-  [CTH_TOK__ASSIGNMENT]           = cth_op__assignment,
-  [CTH_TOK__ASSIGN_STAR]          = cth_op__assign_mul,
-  [CTH_TOK__ASSIGN_SLASH]         = cth_op__assign_div,
-  [CTH_TOK__ASSIGN_PERCENT]       = cth_op__assign_mod,
-  [CTH_TOK__ASSIGN_PLUS]          = cth_op__assign_add,
-  [CTH_TOK__ASSIGN_MINUS]         = cth_op__assign_sub,
-  [CTH_TOK__ASSIGN_AMPERSAND]     = cth_op__assign_and,
-  [CTH_TOK__ASSIGN_CARAT]         = cth_op__assign_xor,
-  [CTH_TOK__ASSIGN_BAR]           = cth_op__assign_or,
-  [CTH_TOK__ASSIGN_SHL]           = cth_op__assign_shl,
-  [CTH_TOK__ASSIGN_SHR]           = cth_op__assign_shr,
-  [CTH_TOK__ASSIGN_ROL]           = cth_op__assign_rol,
-  [CTH_TOK__ASSIGN_ROR]           = cth_op__assign_ror,
+  [TH_TOK__ASSIGNMENT]           = th_op__assignment,
+  [TH_TOK__ASSIGN_STAR]          = th_op__assign_mul,
+  [TH_TOK__ASSIGN_SLASH]         = th_op__assign_div,
+  [TH_TOK__ASSIGN_PERCENT]       = th_op__assign_mod,
+  [TH_TOK__ASSIGN_PLUS]          = th_op__assign_add,
+  [TH_TOK__ASSIGN_MINUS]         = th_op__assign_sub,
+  [TH_TOK__ASSIGN_AMPERSAND]     = th_op__assign_and,
+  [TH_TOK__ASSIGN_CARAT]         = th_op__assign_xor,
+  [TH_TOK__ASSIGN_BAR]           = th_op__assign_or,
+  [TH_TOK__ASSIGN_SHL]           = th_op__assign_shl,
+  [TH_TOK__ASSIGN_SHR]           = th_op__assign_shr,
+  [TH_TOK__ASSIGN_ROL]           = th_op__assign_rol,
+  [TH_TOK__ASSIGN_ROR]           = th_op__assign_ror,
 
-  [CTH_TOK__ORL]                  = cth_op__orl,
-  [CTH_TOK__XORL]                 = cth_op__xorl,
-  [CTH_TOK__ANDL]                 = cth_op__andl,
+  [TH_TOK__ORL]                  = th_op__orl,
+  [TH_TOK__XORL]                 = th_op__xorl,
+  [TH_TOK__ANDL]                 = th_op__andl,
 
-  [CTH_TOK__PLUS]                 = cth_op__add,
+  [TH_TOK__PLUS]                 = th_op__add,
 
-  [CTH_TOK__UNARY_TYPEOF]         = cth_op__typeof,
+  [TH_TOK__UNARY_TYPEOF]         = th_op__typeof,
 
 };
 

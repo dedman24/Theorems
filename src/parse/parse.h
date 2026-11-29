@@ -1,8 +1,8 @@
-#ifndef CTH_PARSE_H_INCLUDED
-#define CTH_PARSE_H_INCLUDED
+#ifndef TH_PARSE_H_INCLUDED
+#define TH_PARSE_H_INCLUDED
 
 // parses command-line options, returns struct holding all of them.
-//    cth_opT    ~ controls what operation the compiler's executing.
+//    th_opT    ~ controls what operation the compiler's executing.
 
 #include "../common/err/err.h"
 
@@ -14,27 +14,27 @@
 #include "string.h"     // strncmp.
 #include "stdbool.h"    // bool, true, false.
 
-#define CTH_DEFAULT_OPTION CTH_OPTIONS__DEBUG
-#define CTH_DEFAULT_DST "program.out"
+#define TH_DEFAULT_OPTION TH_OPTIONS__DEBUG
+#define TH_DEFAULT_DST "program.out"
 
 // note: most of these are left over from other projects.
 typedef enum{
-  CTH_OPTIONS__REPL = 3,          // Read-Evaluate-Print-Loop.
-  CTH_OPTIONS__HELP = 4,          // prints help info.
-  CTH_OPTIONS__CHECK = 0,         // checks for type validity of program.
-  CTH_OPTIONS__DETOKENISE = 1,    // detokenises tokenised program.
-  CTH_OPTIONS__TOKENISE = 6,      // tokenises program.
-  CTH_OPTIONS__VERSION = 2,       // compiler version.
-  CTH_OPTIONS__CONVERT = 5,       // converts program from cth to c.
+  TH_OPTIONS__REPL = 3,          // Read-Evaluate-Print-Loop.
+  TH_OPTIONS__HELP = 4,          // prints help info.
+  TH_OPTIONS__CHECK = 0,         // checks for type validity of program.
+  TH_OPTIONS__DETOKENISE = 1,    // detokenises tokenised program.
+  TH_OPTIONS__TOKENISE = 6,      // tokenises program.
+  TH_OPTIONS__VERSION = 2,       // compiler version.
+  TH_OPTIONS__CONVERT = 5,       // converts program from th to c.
 
-  CTH_OPTIONS__NONE = 7,
-  CTH_OPTIONS__REPL_STR,          // special REPL version.
-  CTH_OPTIONS__COMPILE,
-  CTH_OPTIONS__DEFAULT = CTH_OPTIONS__COMPILE
-} cth_opT;
+  TH_OPTIONS__NONE = 7,
+  TH_OPTIONS__REPL_STR,          // special REPL version.
+  TH_OPTIONS__COMPILE,
+  TH_OPTIONS__DEFAULT = TH_OPTIONS__COMPILE
+} th_opT;
 
 // hash function, generated with vfasttables version 1.0.0.
-static cth_opT cth_op__hash(const char* const restrict str, const size_t len){
+static th_opT th_op__hash(const char* const restrict str, const size_t len){
   if(len > 127) return 0;
 // associated values generated for hash function.
   const uint8_t associated_values[] = {
@@ -57,88 +57,88 @@ static cth_opT cth_op__hash(const char* const restrict str, const size_t len){
   return hash;
 }
 
-static cth_opT cth_op__search(const char* const restrict str, const size_t len){
-  const cth_opT index = cth_op__hash(str, len);
-  char* table[CTH_OPTIONS__NONE] = {
-    [CTH_OPTIONS__REPL] = "repl",
-    [CTH_OPTIONS__TOKENISE] = "tokenise",
-    [CTH_OPTIONS__VERSION] = "version",
-    [CTH_OPTIONS__DETOKENISE] = "detokenise",
-    [CTH_OPTIONS__HELP] = "help",
-    [CTH_OPTIONS__CHECK] = "check",
-    [CTH_OPTIONS__CONVERT] = "convert"
+static th_opT th_op__search(const char* const restrict str, const size_t len){
+  const th_opT index = th_op__hash(str, len);
+  char* table[TH_OPTIONS__NONE] = {
+    [TH_OPTIONS__REPL] = "repl",
+    [TH_OPTIONS__TOKENISE] = "tokenise",
+    [TH_OPTIONS__VERSION] = "version",
+    [TH_OPTIONS__DETOKENISE] = "detokenise",
+    [TH_OPTIONS__HELP] = "help",
+    [TH_OPTIONS__CHECK] = "check",
+    [TH_OPTIONS__CONVERT] = "convert"
   };
-  return strncmp(table[index], str, len) == 0? index: CTH_OPTIONS__NONE;
+  return strncmp(table[index], str, len) == 0? index: TH_OPTIONS__NONE;
 }
 
 typedef struct{
   const char* restrict path_src;
-  cth_opT op;
-} cth_optionsT;
+  th_opT op;
+} th_optionsT;
 
-static void cth_options_destroy(cth_optionsT* const restrict options, const bool freectx){
+static void th_options_destroy(th_optionsT* const restrict options, const bool freectx){
   free(options);
 }
 
-static cth_optionsT* cth_parse(
-  cth_optionsT* restrict options,
+static th_optionsT* th_parse(
+  th_optionsT* restrict options,
   const int argc, 
   const char* const restrict* const restrict argv,
-  cth_error_ctxT* const restrict error
+  th_error_ctxT* const restrict error
 ){
   const bool dynamically_allocated = options == NULL;
   if(dynamically_allocated) options = malloc(sizeof(*options));
   options->path_src = NULL;
-// ./cth, instead of erroring out, runs REPLh.
+// ./th, instead of erroring out, runs REPLh.
   if(argc == 1){
-    options->op = CTH_OPTIONS__REPL;
+    options->op = TH_OPTIONS__REPL;
     return options;
   }
-  options->op = CTH_OPTIONS__NONE;
+  options->op = TH_OPTIONS__NONE;
 
   for(size_t i = 1; i < argc; i++){
-    const cth_opT op = cth_op__search(argv[i], strlen(argv[i]));
+    const th_opT op = th_op__search(argv[i], strlen(argv[i]));
 
-    if(op == CTH_OPTIONS__NONE) 
-      cth_error_report__str(CTH_ERROR__PARSE_UNKNOWN_OPTION, CTH_ERROR__PARSE, NULL, 0, 0, error, argv[i]);
-    else if(op == CTH_OPTIONS__HELP){
-      cth_parse__help(argv[0]);
-      cth_options_destroy(options, dynamically_allocated);
+    if(op == TH_OPTIONS__NONE) 
+      th_error_report__str(TH_ERROR__PARSE_UNKNOWN_OPTION, TH_ERROR__PARSE, NULL, 0, 0, error, argv[i]);
+    else if(op == TH_OPTIONS__HELP){
+      th_parse__help(argv[0]);
+      th_options_destroy(options, dynamically_allocated);
       return NULL;
     }
-    else if(op == CTH_OPTIONS__VERSION){
-      cth_parse__version();
-      cth_options_destroy(options, dynamically_allocated);
+    else if(op == TH_OPTIONS__VERSION){
+      th_parse__version();
+      th_options_destroy(options, dynamically_allocated);
       return NULL;
     }
 // list of all valid compiler modes/states.
     else if(
-      op == CTH_OPTIONS__REPL ||
-      op == CTH_OPTIONS__CHECK ||
-      op == CTH_OPTIONS__CONVERT ||
-      op == CTH_OPTIONS__TOKENISE ||
-      op == CTH_OPTIONS__DETOKENISE
+      op == TH_OPTIONS__REPL ||
+      op == TH_OPTIONS__CHECK ||
+      op == TH_OPTIONS__CONVERT ||
+      op == TH_OPTIONS__TOKENISE ||
+      op == TH_OPTIONS__DETOKENISE
     ){
-      if(options->op != CTH_OPTIONS__NONE){
-        cth_error_report__str(CTH_ERROR__PARSE_REPEATED_OPTION, CTH_ERROR__PARSE, NULL, 0, 0, error, argv[i]);
+      if(options->op != TH_OPTIONS__NONE){
+        th_error_report__str(TH_ERROR__PARSE_REPEATED_OPTION, TH_ERROR__PARSE, NULL, 0, 0, error, argv[i]);
         continue;
       }
-      if(op != CTH_OPTIONS__REPL){
+      if(op != TH_OPTIONS__REPL){
         if(i == argc - 1) break;
         options->path_src = argv[++i];
       }
       else if(i != argc - 1){
-        options->op = CTH_OPTIONS__REPL_STR;
+        options->op = TH_OPTIONS__REPL_STR;
         break;
       }
       options->op = op;
     }
   }
 // default values.
-  if(options->op == CTH_OPTIONS__NONE) options->op = CTH_OPTIONS__DEFAULT;
-  if(options->path_src == NULL && options->op != CTH_OPTIONS__REPL && options->op != CTH_OPTIONS__REPL_STR){ 
-    cth_error_report(CTH_ERROR__PARSE_MISSING_SOURCE_FILE, CTH_ERROR__PARSE, NULL, 0, 0, error);
-    cth_options_destroy(options, dynamically_allocated);
+  if(options->op == TH_OPTIONS__NONE) options->op = TH_OPTIONS__DEFAULT;
+  if(options->path_src == NULL && options->op != TH_OPTIONS__REPL && options->op != TH_OPTIONS__REPL_STR){ 
+    th_error_report(TH_ERROR__PARSE_MISSING_SOURCE_FILE, TH_ERROR__PARSE, NULL, 0, 0, error);
+    th_options_destroy(options, dynamically_allocated);
     return NULL;
   }
 
