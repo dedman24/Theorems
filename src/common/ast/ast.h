@@ -1,9 +1,11 @@
 #ifndef TH_INTERPRETER_AST_H_INCLUDED
 #define TH_INTERPRETER_AST_H_INCLUDED
 
-#include "../common/tok.h"
-#include "../common/fposT.h"
-#include "../common/linking/vfastarr.h"
+#include "type.h"                     // ast type.
+#include "../tok.h"
+#include "../fposT.h"
+#include "../variables/ctx.h"
+#include "../linking/vfastarr.h"
 
 // stdlib includes.
 #include "stdlib.h"                   // malloc, free.
@@ -50,7 +52,7 @@ typedef struct{
 
 typedef struct{
   th_astT* fun;                      // function to call.
-  th_astT** args;                    // vfastarr, arguments to function.
+  th_astT* arg;                      // argument to function; multiple arguments through tuples.
 } th_ast__funcallT;
 
 typedef struct{
@@ -60,7 +62,7 @@ typedef struct{
 typedef struct{
   th_astT** types;                   // vfastarr, types of variables.
   th_astT** expr;                    // vfastarr, expression variables should evaluate to.
-  th_nameT* vars;                    // vfastarr, variable IDs themselves.
+  th_variableT** vars;               // vfastarr, variables themselves.
 } th_ast__declarationT;
 
 // one for each possible representation an AST node takes.
@@ -132,9 +134,6 @@ static th_astT* th_ast_init(
       break;
     case TH_AST__SWITCH:
       node->data._switch.cases = vfastarr_init(sizeof(*node->data._switch.cases));
-      break;
-    case TH_AST__FUNCALL:
-      node->data._funcall.args = vfastarr_init(sizeof(*node->data._funcall.args));
       break;
     case TH_AST__PROGRAM:
       node->data.program.program = vfastarr_init(sizeof(*node->data.program.program));
@@ -219,7 +218,7 @@ static th_astT* th_ast_clone__recursive(th_astT* const restrict src){
       break;
     case TH_AST__FUNCALL:
       node->data._funcall.fun = th_ast_clone__recursive(src->data._funcall.fun);
-      node->data._funcall.args = th_ast_clone__array(src->data._funcall.args);
+      node->data._funcall.arg = th_ast_clone__recursive(src->data._funcall.arg);
       break;
     case TH_AST__PROGRAM:
       node->data.program.program = th_ast_clone__array(src->data.program.program);
@@ -287,7 +286,7 @@ static void th_ast_destroy(th_astT* const restrict node){
       break;
     case TH_AST__FUNCALL:
       th_ast_destroy(node->data._funcall.fun);
-      th_ast_destroy__array(node->data._funcall.args);
+      th_ast_destroy(node->data._funcall.arg);
       break;
     case TH_AST__PROGRAM:
       th_ast_destroy__array(node->data.program.program);
@@ -350,7 +349,7 @@ static void th_ast_destroy_section(th_astT* const node, const th_astT* const tar
       break;
     case TH_AST__FUNCALL:
       th_ast_destroy_section(node->data._funcall.fun, target);
-      th_ast_destroy_section__array(node->data._funcall.args, target);
+      th_ast_destroy_section(node->data._funcall.arg, target);
       break;
     case TH_AST__PROGRAM:
       th_ast_destroy_section__array(node->data.program.program, target);

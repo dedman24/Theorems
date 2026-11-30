@@ -4,7 +4,6 @@
 // tokeniser ctx fwd declarations.
 
 #include "../../common/_common.h"
-#include "../../interpreter/ast.h"
 
 typedef struct th_tokeniserS th_tokeniserT;
 

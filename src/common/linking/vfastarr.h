@@ -14,6 +14,7 @@ size_t vfastarr_size(const void* const restrict arr);                           
 size_t vfastarr_elcnt(const void* const restrict arr, const size_t s_elem);                           // gets No. of elements within array.
 void* vfastarr_append(void* restrict arr, const void* const restrict elem, const size_t s_elem);      // appends element to array.
 void* vfastarr_append_char(void* restrict arr, const char c);                                         // appends char to array.
+void* vfastarr_append_nul(void* restrict arr, const size_t s_nul);                                    // appends null bytes to array.
 void* vfastarr_append_str(void* restrict arr, const char* const restrict str);                        // appends C string to array.
 void* vfastarr_append_buf(void* restrict arr, const void* const restrict elem, const size_t s_elem);  // appends buffer to array.
 void* vfastarr_extend(void* restrict arr, const size_t c_elem, const size_t s_elem);                  // extends array by cnt elements.
@@ -103,6 +104,17 @@ void* vfastarr_append_buf(void* restrict arr, const void* const restrict elem, c
     arr = (void*)(hdr + 1);
   }
   memcpy((char*)arr + hdr->size, elem, s_elem);
+  hdr->size += s_elem;
+  return arr;
+}
+
+void* vfastarr_append_nul(void* restrict arr, const size_t s_elem){
+  vfastarr_hdrT* restrict hdr = (vfastarr_hdrT*)arr - 1;
+  if(hdr->size + s_elem > hdr->capacity){
+    hdr = vfastarr_resize__explicit(hdr, s_elem);
+    arr = (void*)(hdr + 1);
+  }
+  memset((char*)arr + hdr->size, 0, s_elem);
   hdr->size += s_elem;
   return arr;
 }

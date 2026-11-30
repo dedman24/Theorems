@@ -4,11 +4,11 @@
 // this library handles errors.
 
 #include "../fposT.h"                   // fpos type.
+#include "../ast/ast.h"                 // abstract syntax tree stuff.
 #include "../linking/rc.h"              // reference-counted strings.
 #include "../ansi_colours.h"            // terminal colours.
 #include "../linking/vfastarr.h"        // array type & ops.
 #include "../../parse/version.h"        // TH_VERSION_STR.
-#include "../../interpreter/ast.h"      // abstract syntax tree stuff.
 #include "../variables/variables.h"     // types & qualifiers.
 
 // stdlib includes.
@@ -54,17 +54,13 @@ typedef enum{
   TH_ERROR__ASSIGNMENT_RVALUE,
   TH_ERROR__ASSIGNMENT_IMMEDIATE,
 
-  TH_ERROR__DECLARATION_WRONG,
-  TH_ERROR__DECLARATION_EXPECTED_ID,
-  TH_ERROR__DECLARATION_EXPECTED_EQ,
-  TH_ERROR__DECLARATION_REDEFINITION,
-  TH_ERROR__DECLARATION_INVALID_TYPE,
-  TH_ERROR__DECLARATION_INCOMPATIBLE_TYPE,
-
-  TH_ERROR__TYPEDEF_WRONG,
-  TH_ERROR__TYPEDEF_EXPECTED_ID,
-  TH_ERROR__TYPEDEF_REDEFINITION,
-  TH_ERROR__TYPEDEF_INCOMPLETE_MASTER,
+  TH_ERROR__LET_WRONG,
+  TH_ERROR__LET_EXPECTED_ID,
+  TH_ERROR__LET_EXPECTED_TYPE,
+  TH_ERROR__LET_UNEXPECTED_EQ,
+  TH_ERROR__LET_REDEFINITION,
+  TH_ERROR__LET_INVALID_TYPE,
+  TH_ERROR__LET_INCOMPATIBLE_TYPE,
 
   TH_ERROR__TOKENISER_INVALID_UNARY,
   TH_ERROR__TOKENISER_UNKNOWN_TOKEN,
@@ -139,17 +135,13 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__ASSIGNMENT_RVALUE]              = "assignment to rvalue is invalid.\n",
   [TH_ERROR__ASSIGNMENT_IMMEDIATE]           = "assignment to immediate is invalid.\n",
 
-  [TH_ERROR__DECLARATION_WRONG]              = "declaration is not the first thing on this line.\n",
-  [TH_ERROR__DECLARATION_EXPECTED_ID]        = "in declaration, expected identifier.\n",
-  [TH_ERROR__DECLARATION_EXPECTED_EQ]        = "in declaration, expected '=' symbol.\n",
-  [TH_ERROR__DECLARATION_REDEFINITION]       = "in declaration, variable '%.*s' is redefined.\n",
-  [TH_ERROR__DECLARATION_INVALID_TYPE]       = "in declaration, first argument expected to be of type 'type', while instead of type '%s'.\n",
-  [TH_ERROR__DECLARATION_INCOMPATIBLE_TYPE]  = "in declaration, expected type is '%s', while effective type is '%s'.\n",
-
-  [TH_ERROR__TYPEDEF_WRONG]                  = "typedef is not the first thing on this line.\n",
-  [TH_ERROR__TYPEDEF_EXPECTED_ID]            = "in typedef, expected identifier.\n",
-  [TH_ERROR__TYPEDEF_REDEFINITION]           = "in declaration, variable '%.*s' is redefined.\n",
-  [TH_ERROR__TYPEDEF_INCOMPLETE_MASTER]      = "in typedef, expected type and alias.\n",
+  [TH_ERROR__LET_WRONG]                      = "'let' statement is not the first thing on this line.\n",
+  [TH_ERROR__LET_EXPECTED_ID]                = "in 'let' statement, expected identifier.\n",
+  [TH_ERROR__LET_EXPECTED_TYPE]              = "in 'let' statement, expected ':' symbol.\n",
+  [TH_ERROR__LET_UNEXPECTED_EQ]              = "in 'let' statement, present unexpected '=' symbol.\n",
+  [TH_ERROR__LET_REDEFINITION]               = "in 'let' statement, variable '%.*s' is redefined.\n",
+  [TH_ERROR__LET_INVALID_TYPE]               = "in 'let' statement, first argument expected to be of type 'type', while instead of type '%s'.\n",
+  [TH_ERROR__LET_INCOMPATIBLE_TYPE]          = "in 'let' statement, expected type is '%s', while effective type is '%s'.\n",
 
   [TH_ERROR__TOKENISER_INVALID_UNARY]        = "token used as if it were unary, but no unary op associated with it.\n",
   [TH_ERROR__TOKENISER_UNKNOWN_TOKEN]        = "unknown token met during tokenisation; possibly an issue with the compiler.\n",

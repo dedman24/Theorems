@@ -60,38 +60,6 @@ static struct th_tokeniser_op__qualifierS th_tokeniser_op__qualifier(
   return (struct th_tokeniser_op__qualifierS){ .id = id_qualified, .var = qualified };
 }
 
-static th_astT* th_tokeniser_op__make_compound_qualifier__funcall(const th_nameT id_qualif, th_astT* const restrict arg, const th_fposT line, const th_fposT offset){
-  th_astT* const restrict node = th_ast_init__weak(TH_TOK__FUNCALL, line, offset, TH_AST__FUNCALL);
-
-  node->data._funcall.fun = th_ast_init_id(id_qualif, line, offset);
-  node->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof *node->data._funcall.args);
-  node->data._funcall.args[0] = arg;
-
-  return node;
-}
-
-// constructs compound qualifier from two qualifiers, returns name.
-// qualif1 must not be compound, qualif0 may be.
-// constructs so that qualif0 is appended to qualif1.
-static th_nameT th_tokeniser_op__make_compound_qualifier(
-  th_tokeniserT* const restrict tokeniser,
-  const th_nameT id_qualif0, th_variableT* const restrict var_qualif0,
-  const th_nameT id_qualif1,
-  rcT* const restrict path, th_error_ctxT* const restrict err
-){
-  const th_nameT id_compound = th_variable_name(tokeniser->variables);
-  th_variableT* const compound = th_variable_add(tokeniser->variables, id_compound, NULL, 0, th_typevar(TH_TYPE__QUALIFIER), TH_VARSTATE__COMPOUNDQ);
-
-  th_astT* const restrict ast0 = var_qualif0->state & TH_VARSTATE__COMPOUNDQ?
-    th_ast_clone(var_qualif0->internal.qualif):
-    th_tokeniser_op__make_compound_qualifier__funcall(id_qualif0, NULL, tokeniser->line, tokeniser->offset);
-
-  th_astT* const restrict ast1 = th_tokeniser_op__make_compound_qualifier__funcall(id_qualif1, ast0, tokeniser->line, tokeniser->offset);
-  compound->internal.qualif = ast1;
-
-  return id_compound;
-}
-
 // returns 0 if none can be found otherwise respective qualifier ID.
 static th_nameT th_tok__get_qualif_id(const th_tokT tok){
   return 

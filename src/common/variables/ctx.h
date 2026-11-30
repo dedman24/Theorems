@@ -2,9 +2,9 @@
 #define TH_COMMON_VARIABLES_CTX_H_INCLUDED
 
 #include "../tok.h"                         // nameT & frens.
+#include "../ast/type.h"                    // abstract syntax tree.
 #include "../linking/rc.h"                  // reference-counted strings.
 #include "../linking/vfastarr.h"            // vfastarr stuff.
-#include "../../interpreter/ast.h"          // abstract syntax tree.
 #include "../linking/vfastrht/vfastrht.h"   // vfastrhtT type & functions.
 
 // stdlib includes.
@@ -27,6 +27,7 @@ typedef enum: uint8_t{
   TH_VARSTATE__COMPOUNDQ = 1<<4,         // to support compound qualifiers.
 } th_variable_stateT;
 
+// internal representation/actual contents of variable.
 typedef union{
   char char8;
   char16_t char16;
@@ -46,28 +47,11 @@ typedef union{
   float f32;
   double f64;
 
-  char c;
-  signed char sc;
-  unsigned char uc;
-  short sh;
-  unsigned short ush;
-  int i;
-  unsigned int ui;
-  long l;
-  unsigned long ul;
-  long long ll;
-  unsigned long long ull;
-// C floats.
-  float f;
-  double d;
-  long double ld;
-
   bool boolean;
   uintptr_t ptr;
 
   th_type__internalT* type;
-  th_astT* qualif;                       // only used in compound qualifiers.
-} th_variable__internalT;                // internal representation/actual contents of variable.
+} th_variable__internalT;
 
 typedef struct th_variableS{
   const char* name;                       // string name of variable.

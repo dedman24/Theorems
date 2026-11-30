@@ -1,10 +1,9 @@
 #ifndef TH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
 #define TH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
 
-#include "ctx.h"                    // variable contexts.
 #include "../tok.h"                 // nameT & frens.
+#include "../ast/ast.h"             // ast stuff.
 #include "../linking/vfastarr.h"    // vfastarr stuff.
-#include "../../interpreter/ast.h"  // abstract syntax tree.
 
 // stdlib includes.
 #include "string.h"                 // strlen.
@@ -32,45 +31,27 @@ enum{
   TH_TYPE__F16           = 27,
   TH_TYPE__F32           = 29,
   TH_TYPE__F64           = 31,
-// simple C types.
-  TH_TYPE__CHAR          = 33,
-  TH_TYPE__SCHAR         = 35,
-  TH_TYPE__UCHAR         = 37,
-  TH_TYPE__SHORT         = 39,
-  TH_TYPE__USHORT        = 41,
-  TH_TYPE__INT           = 43,
-  TH_TYPE__UINT          = 45,
-  TH_TYPE__LONG          = 47,
-  TH_TYPE__ULONG         = 49,
-  TH_TYPE__LONG_LONG     = 51,
-  TH_TYPE__ULONG_LONG    = 53,
-  TH_TYPE__FLOAT         = 55,
-  TH_TYPE__DOUBLE        = 57,
-  TH_TYPE__LONG_DOUBLE   = 59,
 
-  TH_TYPE__SSIZE         = 61,
-  TH_TYPE__SIZE          = 63,
+  TH_TYPE__SSIZE         = 33,
+  TH_TYPE__SIZE          = 35,
 
-  TH_TYPE__SIGNED        = 65,
-  TH_TYPE__UNSIGNED      = 67,
+  TH_TYPE__SIGNED        = 37,
+  TH_TYPE__UNSIGNED      = 39,
 
-  TH_TYPE__BOOLEAN       = 69,
-  TH_TYPE__TYPE          = 71,
-  TH_TYPE__QUALIFIER     = 73,
-  TH_TYPE__NULLPTR       = 75,
+  TH_TYPE__BOOLEAN       = 41,
+  TH_TYPE__TYPE          = 43,
+  TH_TYPE__NULLPTR       = 45,
 
-  TH_TYPE__NONE          = 77,
+  TH_TYPE__NONE          = 47,
 
-  TH_TYPE_MAX            = 79,
+  TH_TYPE_MAX            = 49,
 };
 
 // 'bool' considered integer type for C compatibility.
 static bool th_type__isint(const th_nameT type){
   return
     type >= TH_TYPE__CHAR8 && type <= TH_TYPE__CHAR32 ||
-    type >= TH_TYPE__U8    && type <= TH_TYPE__I64    ||
-    type >= TH_TYPE__CHAR  && type <= TH_TYPE__BOOLEAN;
-    
+    type >= TH_TYPE__U8    && type <= TH_TYPE__I64;    
 }
 
 // possibly avoid c-like type names?
@@ -95,21 +76,6 @@ const char* const restrict th_type__strings[] = {
   [TH_TYPE__F32]           = "f32",
   [TH_TYPE__F64]           = "f64",
 
-  [TH_TYPE__CHAR]          = "char",
-  [TH_TYPE__SCHAR]         = "signed char",
-  [TH_TYPE__UCHAR]         = "unsigned char",
-  [TH_TYPE__SHORT]         = "short",
-  [TH_TYPE__USHORT]        = "unsigned short",
-  [TH_TYPE__INT]           = "int",
-  [TH_TYPE__UINT]          = "unsigned int",
-  [TH_TYPE__LONG]          = "long",
-  [TH_TYPE__ULONG]         = "unsigned long",
-  [TH_TYPE__LONG_LONG]     = "long long",
-  [TH_TYPE__ULONG_LONG]    = "unsigned long long",
-  [TH_TYPE__FLOAT]         = "float",
-  [TH_TYPE__DOUBLE]        = "double",
-  [TH_TYPE__LONG_DOUBLE]   = "long double",
-
   [TH_TYPE__SSIZE]         = "ssize_t",
   [TH_TYPE__SIZE]          = "size_t",
 
@@ -118,7 +84,6 @@ const char* const restrict th_type__strings[] = {
 
   [TH_TYPE__BOOLEAN]       = "bool",
   [TH_TYPE__TYPE]          = "type",
-  [TH_TYPE__QUALIFIER]     = "_Qualifier_t",               // for internal use only.
   [TH_TYPE__NULLPTR]       = "nullptr_t",                  // idk why someone would use it, bring more in line with C's nullptr_t type l8r on.
 
   [TH_TYPE__NONE]          = "ERROR",
@@ -175,9 +140,7 @@ static th_type__internalT* th_type__internal_init(){
 static th_type__internalT* th_type__internal_init__id(const th_nameT id){
   th_type__internalT* const restrict t = malloc(sizeof(*t));
 // sets t->tree to this node.
-  t->tree = th_ast_init(TH_TOK__NAME, 0, 0, TH_AST__ID);
-  t->tree->data.id = id;
-
+  t->tree = th_ast_init_id(id, 0, 0);
   t->rc = 1;
 
   return t;

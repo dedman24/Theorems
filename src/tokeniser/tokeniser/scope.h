@@ -6,7 +6,6 @@
 #include "ctx.h"
 #include "state.h"
 #include "../../common/_common.h"
-#include "../../interpreter/ast.h"
 
 typedef struct{
   th_astT* program;
@@ -207,12 +206,16 @@ static th_nameT th_tokeniser_scope_values_top(th_tokeniser_scopeT* const restric
   return value;
 }
 
-
 static void th_tokeniser_scope_values_top_write(th_tokeniser_scopeT* const restrict scope, const th_nameT value){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   th_tokeniser_scope__entryT* const level = &((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1];
   const size_t c_values = vfastarr_elcnt(level->values, sizeof *level->values);
   level->values[c_values-1] = value;
+}
+
+static void th_tokeniser_scope_values_remove(th_tokeniser_scopeT* const restrict scope, const size_t c_elems){
+  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  vfastarr_remove(((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].values, c_elems*sizeof(th_nameT));
 }
 
 
@@ -228,6 +231,7 @@ static size_t th_tokeniser_scope_program_countof(th_tokeniser_scopeT* const rest
     sizeof(th_tokT)
   );
 }
+
 
 static void th_tokeniser_scope_program_push(th_tokeniser_scopeT* const restrict scope, th_astT* node){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
@@ -267,35 +271,23 @@ static void th_tokeniser_scope_name_put(
   vfastbst_str_put(names, key, s_key, id);
 }
 
-struct th_name_addS{
-  th_nameT id;
-  th_variableT* var;
-};
-
 // searches for name, creates nameT if it doesn't find any.
-// returns .var field set to NULL if it already exists.
-static struct th_name_addS th_name_add(
+// returns resulting nameT.
+static th_variableT* th_name_add(
   th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
   const char* const restrict key, const size_t s_key,
-  const th_nameT type, const th_variable_stateT state
+  const th_variable_stateT state
 ){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
 
   vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&e_scopes[c_scopes - 1].names, key, s_key);
   if(*curr_node)
-    return (struct th_name_addS){ .id = (*curr_node)->obj, .var = NULL };
-
-// 'signed', 'unsigned' are not actual valid types values can assume, they're aliases of 'int' & 'unsigned int' when it's relevant.
-  th_variableT* const typevar = 
-    type == TH_TYPE__SIGNED?   th_typevar(TH_TYPE__INT):
-    type == TH_TYPE__UNSIGNED? th_typevar(TH_TYPE__UINT):
-    th_variable_search(variables, type);
+    return th_variable_search(variables, (*curr_node)->obj);
 
   const th_nameT id = th_variable_name(variables);
   *curr_node = vfastbst_str_node_init(key, s_key, id);
-  th_variableT* const var = th_variable_add(variables, id, key, s_key, typevar, state);
-  return (struct th_name_addS){ .id = id, .var = var };
+  return th_variable_add(variables, id, key, s_key, NULL, state);
 }
 
 // adds name alias to given variable.

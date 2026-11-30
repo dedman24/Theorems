@@ -10,7 +10,7 @@
 #include "../linking/rc.h"                  // reference-counted strings.
 #include "../linking/vfastarr.h"            // vfastarr functions.
 
-#include "../../interpreter/ast.h"          // abstract syntax tree, for type handling. allows arbitrarily complex propositions as types.
+#include "../ast/ast.h"                     // abstract syntax tree, for type handling. allows arbitrarily complex propositions as types.
 
 // stdlib includes.
 #include "stddef.h"         // size_t, NULL.
@@ -21,71 +21,6 @@
 
 static th_variable_stateT th_varstate_op2(const th_variable_stateT q0, const th_variable_stateT q1){
   return q0 & q1;
-}
-
-// tries to combine C types.
-// very ugly, but nothing else can be done.
-static th_nameT th_type__combine(const th_nameT t0, const th_nameT t1){
-  switch(t0){
-    case TH_TYPE__SHORT: 
-      return t1 == TH_TYPE__INT? 
-        TH_TYPE__SHORT:
-        TH_TYPE__NONE;
-    case TH_TYPE__LONG:
-      switch(t1){
-        case TH_TYPE__INT:    return TH_TYPE__LONG;           // long int == long.
-        case TH_TYPE__LONG:   return TH_TYPE__LONG_LONG;      // long long != long.
-        case TH_TYPE__DOUBLE: return TH_TYPE__LONG_DOUBLE;    // long double != long.
-        default: return TH_TYPE__NONE;
-      }
-    case TH_TYPE__ULONG:
-      switch(t1){
-        case TH_TYPE__INT:    return TH_TYPE__ULONG;          // unsigned long int == unsigned long.
-        case TH_TYPE__LONG:   return TH_TYPE__ULONG_LONG;     // unsigned long long != unsigned long.
-        default: return TH_TYPE__NONE;
-      }
-    case TH_TYPE__LONG_LONG:
-      return t1 == TH_TYPE__INT?
-        TH_TYPE__LONG_LONG:
-        TH_TYPE__NONE;
-    case TH_TYPE__SIGNED:
-      switch(t1){
-        case TH_TYPE__U8:  return TH_TYPE__I8;
-        case TH_TYPE__U16: return TH_TYPE__I16;
-        case TH_TYPE__U32: return TH_TYPE__I32;
-        case TH_TYPE__U64: return TH_TYPE__I64;
-        case TH_TYPE__CHAR: return TH_TYPE__SCHAR;
-        case TH_TYPE__SIZE: return TH_TYPE__SSIZE;
-
-        case TH_TYPE__SHORT:
-        case TH_TYPE__INT: 
-        case TH_TYPE__LONG:
-        case TH_TYPE__LONG_LONG:
-          return t1;
-
-        default:
-          return TH_TYPE__NONE;
-      }
-    case TH_TYPE__UNSIGNED:
-      switch(t1){
-        case TH_TYPE__I8:  return TH_TYPE__U8;
-        case TH_TYPE__I16: return TH_TYPE__U16;
-        case TH_TYPE__I32: return TH_TYPE__U32;
-        case TH_TYPE__I64: return TH_TYPE__U64;
-        case TH_TYPE__CHAR: return TH_TYPE__UCHAR;
-
-        case TH_TYPE__SHORT:
-        case TH_TYPE__INT: 
-        case TH_TYPE__LONG:
-        case TH_TYPE__LONG_LONG:
-        case TH_TYPE__SSIZE:
-          return t1 + 2;          // for these types, 'type + 2' returns the unsigned equivalent. quite unsafe but very fast.
-
-        default:
-          return TH_TYPE__NONE;
-      }
-    default: return TH_TYPE__NONE;
-  }
 }
 
 // does not initialise 'internal' field.

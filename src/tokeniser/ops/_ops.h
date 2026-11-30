@@ -4,6 +4,7 @@
 #include "_includes.h"
 
 #include "if.h"
+#include "let.h"
 #include "misc.h"
 #include "arity.h"
 #include "names.h"
@@ -24,7 +25,7 @@ static void th_tokeniser_dispatch__ast(
   else if(tok == TH_TOK__DEFER);
   else if(tok == TH_TOK__DO);
   else if(tok == TH_TOK__WHILE);
-  else if(tok == TH_TOK__SWITCH);
+  else if(tok == TH_TOK__MATCH);
   else if(tok > TH_TOK__UNARY_START && tok < TH_TOK__UNARY_END)
     th_tokeniser_op__unary(tok, tokeniser, path, err);
   else
@@ -45,11 +46,11 @@ static const char* th_tokeniser_dispatch(
     case TH_TOK__CLOSED_ROUND_BRACKET: return th_tokeniser_op__closed_round_bracket(tokeniser, code, len, path, err);
     case TH_TOK__WHITESPACE: return th_tokeniser_op__whitespace(tokeniser, code, len, path, err);
     case TH_TOK__NEWLINE: return th_tokeniser_op__newline(tokeniser, code, len, path, err);
-    case TH_TOK__TYPEDEF: return th_tokenise__typedefs(tokeniser, code + len, path, err);
     case TH_TOK__STRING: th_tokeniser_op__string(tokeniser, code, len, path, err); break;
     case TH_TOK__VALUE: th_tokeniser_op__value(tokeniser, code, len, path, err); break;
     case TH_TOK__CHAR: th_tokeniser_op__char(tokeniser, code, len, path, err); break;
     case TH_TOK__NAME: return th_tokeniser_op__name(tokeniser, code, len, path, err);
+    case TH_TOK__LET: return th_tokeniser_op__let(tokeniser, code + len, path, err);
     case TH_TOK__IF: return th_tokenise__if(tokeniser, code + len, path, err);
     case TH_TOK__NONE:
       th_error_report(TH_ERROR__TOKENISER_UNKNOWN_TOKEN, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
