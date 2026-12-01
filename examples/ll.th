@@ -1,0 +1,27 @@
+// linked lists.
+
+let llT: unsigned x -> type = struct(
+  prev : llT(x-1),
+  obj  : u32
+);
+
+// example of manual memory management with new, del (type-safe generic dynamic allocators).
+
+let push: (list: acq &llT(x), obj: u32) -> noignore &llT(x+1) = {
+  let head = new llT(x+1);
+  head.prev = list;
+  head.obj = obj;
+  return head;
+}
+
+let pull: list: acq &llT(x) -> noignore &llT, u32 = {
+  let prev = list.prev, obj = list.obj;
+  del list;
+  return prev, obj;
+}
+
+// example of proving that something cannot happen.
+// if pull NULL were possible, then one could generate an element of 'std.empty' (which cannot have any).
+// 'void' is like the 'Unit' type in ML-style languages; used for trivial computations, it only has the value 'nil'.
+// a proper 'Unit' type exists, as 'std.unitT'.
+let pull_nonull: pull NULL -> std.emptyT = refl;

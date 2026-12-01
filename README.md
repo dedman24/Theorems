@@ -24,9 +24,7 @@ I tried to give th similar expressiveness as other dependent-typed theorem prove
 th is **imperative**. This was done to make code faster.
 
 ## Why Theorems.
-TODO: rework this section. ugh I already miss cth.
-
-NOTE: I particularly dislike how basically all modern functional languages have heavy runtimes; I'd use them if they didn't. No functional language currently is fast enough for one to write a full OS kernel in it, which is a project I'd like to try some day.
+Theorems is a low-level systems programming language that supports dependent typing. It allows one to prove something far stronger than safety: _correctness_. One can prove arbitrary theorems about functions (such that certain operations or states are never valid), and their correctness is enforced by the compiler. Only the _theorem statement_ needs to be checked to ensure it proves what it should, and the actual contents of the theorem can be ignored.
 
 ## Disclaimer
 'Theorems' is a _hobbyist project_ I started to learn more about compilers, that I work on whenever I have time. I may make it seem something really cool and professionally developed in `meta/`, but it really _isn't_. It may _never even be finished_, so please get your hopes up.

@@ -272,8 +272,28 @@ static void th_tokeniser_scope_name_put(
 }
 
 // searches for name, creates nameT if it doesn't find any.
-// returns resulting nameT.
-static th_variableT* th_name_add(
+// returns variableT.
+static th_nameT th_name_add__name(
+  th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
+  const char* const restrict key, const size_t s_key,
+  const th_variable_stateT state
+){
+  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&e_scopes[c_scopes - 1].names, key, s_key);
+  if(*curr_node)
+    return (*curr_node)->obj;
+
+  const th_nameT id = th_variable_name(variables);
+  *curr_node = vfastbst_str_node_init(key, s_key, id);
+  th_variable_add(variables, id, key, s_key, NULL, state);
+  return id;
+}
+
+// searches for name, creates nameT if it doesn't find any.
+// returns variableT.
+static th_variableT* th_name_add__var(
   th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
   const char* const restrict key, const size_t s_key,
   const th_variable_stateT state

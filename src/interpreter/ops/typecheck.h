@@ -27,7 +27,7 @@ static th_nameT th_typecheck_top_lvl(
           th_error_report__u32(TH_ERROR__IMPOSSIBILITY, TH_ERROR__COMPILER, path, line, offset, err, TH_IMPOSSIBILITY__TYPECHECK_TOP_LVL);
         if(node_qualif->data.id == qualif)
           return qualif;
-        node = node->data._funcall.args[0];
+        node = node->data._funcall.arg;
         break;
       default:
         if(node_qualif->type != TH_AST__ID)
@@ -56,7 +56,7 @@ static th_nameT th_typecheck_top_lvl__many(
           if(node_qualif->data.id == qualif[i])
             return qualif[i];
         }
-        node = node->data._funcall.args[0];
+        node = node->data._funcall.arg;
         break;
       default:
         if(node_qualif->type != TH_AST__ID)
@@ -82,10 +82,10 @@ static struct th_typecheck_top_lvl_getS th_typecheck_top_lvl_get(th_astT* ast_ty
         switch(fun->data.id){
            case TH_QUALIFIER__PTR:
            case TH_QUALIFIER__REF:
-            return (struct th_typecheck_top_lvl_getS){ .ast = ast_type->data._funcall.args[0], .dispatch = fun->data.id };
+            return (struct th_typecheck_top_lvl_getS){ .ast = ast_type->data._funcall.arg, .dispatch = fun->data.id };
           default: break;
         }
-        ast_type = ast_type->data._funcall.args[0];
+        ast_type = ast_type->data._funcall.arg;
         break;
       default:
         *(volatile char*)NULL = 67;
@@ -109,7 +109,7 @@ static bool th_typecheck_top_lvl_is(const th_nameT type, const th_variableT* con
             return fun->data.id == type;
           default: break;
         }
-        ast_type = ast_type->data._funcall.args[0];
+        ast_type = ast_type->data._funcall.arg;
         break;
       default:
         *(volatile char*)NULL = 67;

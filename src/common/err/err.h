@@ -64,7 +64,6 @@ typedef enum{
 
   TH_ERROR__TOKENISER_INVALID_UNARY,
   TH_ERROR__TOKENISER_UNKNOWN_TOKEN,
-  TH_ERROR__TOKENISER_ADJACENT_OPERANDS,
   TH_ERROR__TOKENISER_DOUBLE_QUALIFIERS,
 
   TH_ERROR__INDENTATION_DEPTH_NEGATIVE,
@@ -145,7 +144,6 @@ const char* const restrict th_error_strings[] = {
 
   [TH_ERROR__TOKENISER_INVALID_UNARY]        = "token used as if it were unary, but no unary op associated with it.\n",
   [TH_ERROR__TOKENISER_UNKNOWN_TOKEN]        = "unknown token met during tokenisation; possibly an issue with the compiler.\n",
-  [TH_ERROR__TOKENISER_ADJACENT_OPERANDS]    = "identifiers are adjacent with no operator between them, and the former isn't a type nor a qualifier.\n",
   [TH_ERROR__TOKENISER_DOUBLE_QUALIFIERS]    = "double qualifiers are present. very smart, but very dangeros hohoho. I am losing it.\n",
 
   [TH_ERROR__INDENTATION_DEPTH_NEGATIVE]     = "scope depth is negative, due to extra '}'.\n",

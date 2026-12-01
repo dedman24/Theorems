@@ -4,9 +4,7 @@
 #include "_includes.h"
 
 #include "names.h"                                    // th_tokeniser_op__name.
-#include "qualifs.h"                                  // th_tokeniser_op__qualifier.
 #include "../../interpreter/ops/typecheck.h"          // typechecking.
-#include <string.h>
 
 // handles 'let' statement in th.
 
@@ -81,7 +79,7 @@ static const char* th_tokeniser_op__let(
     else if(state == NAME){
       if(tok == TH_TOK__NAME){
         state = COLON;
-        th_variableT* var = th_name_add(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
+        th_variableT* var = th_name_add__var(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
         node->data._declaration.vars = vfastarr_append(node->data._declaration.vars, &var, sizeof var);
       }
       else
