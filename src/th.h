@@ -18,6 +18,7 @@ bool th_compile(const int argc, const char* const restrict argv[]);
 #include "parse/parse.h"
 #include "common/_common.h"
 #include "tokeniser/tokeniser.h"
+#include "typecheck/typecheck.h"
 
 bool th_compile(const int argc, const char* const restrict argv[]){
   th_error_ctxT* const restrict err = th_error_ctx_init(NULL);

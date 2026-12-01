@@ -47,8 +47,6 @@ typedef enum{
   TH_ERROR__IF_WRONG,
   TH_ERROR__IF_ELSE_NO_PREV,
   TH_ERROR__IF_NO_ROUND_BRACKET,
-  TH_ERROR__IF_TERNARY_WRONG,
-  TH_ERROR__IF_TERNARY_ELSE_NO_PREV,
 
   TH_ERROR__ASSIGNMENT_CONST,
   TH_ERROR__ASSIGNMENT_RVALUE,
@@ -127,8 +125,6 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__IF_WRONG]                       = "if statement is constructed erroneously.\n",
   [TH_ERROR__IF_ELSE_NO_PREV]                = "'else' keyword not preceded by 'if'.\n",
   [TH_ERROR__IF_NO_ROUND_BRACKET]            = "if statement not followed by round bracket.\n",
-  [TH_ERROR__IF_TERNARY_WRONG]               = "ternary if statement is constructed erroneously.\n",
-  [TH_ERROR__IF_TERNARY_ELSE_NO_PREV]        = "':' keyword not preceded by '?', not label either.\n",
 
   [TH_ERROR__ASSIGNMENT_CONST]               = "assignment to value qualified with '%s' is invalid.\n",
   [TH_ERROR__ASSIGNMENT_RVALUE]              = "assignment to rvalue is invalid.\n",

@@ -15,10 +15,10 @@ static void th_tokeniser_dispatch__ast(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
 // this scheme isn't great, because unary operators like '--', '++' can be followed by binary operators; certain operators are _unary by themselves_.
-  if(tok == TH_TOK__IF || tok == TH_TOK__QUESTION)
-    th_tokeniser_op__if_error(tok, tokeniser, path, err);
-  else if(tok == TH_TOK__COLON || tok == TH_TOK__ELSE)
-    th_tokeniser_op__if(tok, tokeniser, path, err);
+  if(tok == TH_TOK__IF)
+    th_error_report(TH_ERROR__IF_WRONG, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+  else if(tok == TH_TOK__ELSE)
+    th_tokeniser_op__if(tokeniser, path, err);
   else if(tok == TH_TOK__FOR);
   else if(tok == TH_TOK__DEFER);
   else if(tok == TH_TOK__DO);

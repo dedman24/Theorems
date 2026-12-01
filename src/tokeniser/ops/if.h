@@ -5,28 +5,11 @@
 
 #include "_includes.h"
 
-// invoked possibly due to an invalid construction of an if or of a ternary if statemet.
-static void th_tokeniser_op__if_error(
-  const th_tokT tok, th_tokeniserT* const restrict tokeniser,
-  rcT* const restrict path, th_error_ctxT* const restrict err
-){
-  th_error_report(
-    tok == TH_TOK__IF? TH_ERROR__IF_WRONG: TH_ERROR__IF_TERNARY_WRONG,
-    TH_ERROR__COMPILER,
-    path, tokeniser->line, tokeniser->offset, err
-  );
-}
-
 // handles if in its operator form & ternary ifs. 
-static void th_tokeniser_op__if(
-  const th_tokT tok, th_tokeniserT* const restrict tokeniser, 
-  rcT* const restrict path, th_error_ctxT* const restrict err
-){
-  const th_tokT required_prev = tok == TH_TOK__ELSE? TH_TOK__IF: TH_TOK__QUESTION;
+static void th_tokeniser_op__if(th_tokeniserT* const restrict tokeniser, rcT* const restrict path, th_error_ctxT* const restrict err){
   const th_tokT top = th_tokeniser_scope_ops_pull(&tokeniser->scope);
-  if(top == TH_TOK__NONE || top != required_prev){
-    const th_error_typeT err_type = tok == TH_TOK__ELSE? TH_ERROR__IF_ELSE_NO_PREV: TH_ERROR__IF_TERNARY_ELSE_NO_PREV;
-    th_error_report(err_type, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+  if(top == TH_TOK__NONE || top != TH_TOK__IF){
+    th_error_report(TH_ERROR__IF_ELSE_NO_PREV, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return;
   }
 // TH_TOK__IF, TH_TOK__QUESTION behave the exact same in operations. we use TH_TOK__IF for both in the AST node.
