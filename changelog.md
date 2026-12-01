@@ -1,8 +1,12 @@
 ### Changelog 2026/12/1.
  - simplified `names.h` greatly.
  - added new examples.
+ - `let` should now be correct.
  - no more combined types or compound qualifiers.
  - added powerof operator `**`, subtyping operator `<:`, support for the subtyping operator in `let` statements.
+ - removed `NULL`.
+ - removed `th_type_str_construct`, to be added another day as smth just printing the AST.
+ - removed repl, interpreter, convert; moved to `meta/resources/deprecated/`
 
 ### pending changes.
  - arrays.
@@ -39,7 +43,11 @@ but for smth like `noignore &mut i32`, the `&` symbol would be interpreted as a 
  - `let std.op.and : (left: type -> type, right : type) = left(ref right);`
 
 this isn't that formal, but it still works. I should formalise this.\
-in the end, it looks liek we can still use our beloved logical operators in a context-free manner with some evil overloading tricks.
+in the end, it looks like we can still use our beloved logical operators in a context-free manner with some evil overloading tricks.
+
+all this polymorphism, I worry how we'll actually implement it...
+
+tbh I'm pretty sure I'm already done with the tokeniser. what else is there?
 
 > `END snca;`
 

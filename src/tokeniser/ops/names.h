@@ -3,8 +3,6 @@
 
 #include "_includes.h"
 
-#include "../../interpreter/ops/typecheck.h"    // typechecking & type-related ops.
-
 // stdlib includes.
 #include "alloca.h"
 

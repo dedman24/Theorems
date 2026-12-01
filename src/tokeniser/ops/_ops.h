@@ -61,7 +61,6 @@ static const char* th_tokeniser_dispatch(
           return code + len;
         }
       }
-      if(th_tokeniser__operand_qualifs(tok, tokeniser, path, err)) break;
       th_tokT top = th_tokeniser_scope_ops_top(&tokeniser->scope);
       if(top != TH_TOK__NONE){
         if(th_priority[top] <= th_priority[tok])

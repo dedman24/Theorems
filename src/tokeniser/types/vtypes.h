@@ -37,7 +37,7 @@ static th_nameT th_vtype__hash(const char* str, const size_t len){
 }
 
 static th_nameT th_vtype__search(const char* const restrict str, const size_t len){
-    if(!len) return TH_TYPE__NONE;
+    if(!len) return TH_TYPE__VOID;
     const th_nameT index = th_vtype__hash(str, len);
     char* table[] = {
        [TH_TYPE__U8]  = "u8",
@@ -50,7 +50,7 @@ static th_nameT th_vtype__search(const char* const restrict str, const size_t le
        [TH_TYPE__I32] = "i32",
        [TH_TYPE__I64] = "i64"
     };
-    return table[index] && strncmp(table[index], str, len) == 0? index: TH_TYPE__NONE;
+    return table[index] && strncmp(table[index], str, len) == 0? index: TH_TYPE__VOID;
 }
 
 // really it should be encoding (hex, decimal, octal, binary) + type (whatever :ppp).
@@ -62,7 +62,7 @@ static th_nameT th_vtype(
         const size_t max = strcspn(data, "iu");
         if(max > s_data) goto SKIP_SEARCH;
         const th_nameT type = th_vtype__search(data + max, s_data - max);
-        if(type == TH_TYPE__NONE)
+        if(type == TH_TYPE__VOID)
             th_error_report(TH_ERROR__VALUE_FORMAT_UNKNOWN, TH_ERROR__COMPILER, path, line, offset, err);
         else
             *s_format_specifier = s_data - max;

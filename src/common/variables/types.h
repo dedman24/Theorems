@@ -8,7 +8,7 @@
 // stdlib includes.
 #include "string.h"                 // strlen.
 
-// types defined when initialising value ctx.
+// default types for the 'Theorems' programming language.
 enum{
 // all must be odd.
   TH_TYPE_MIN            = 1,                  // all predefined TH types are in the interval [TH_TYPE_MIN, TH_TYPE_MAX).
@@ -40,11 +40,10 @@ enum{
 
   TH_TYPE__BOOLEAN       = 41,
   TH_TYPE__TYPE          = 43,
-  TH_TYPE__NULLPTR       = 45,
 
-  TH_TYPE__NONE          = 47,
+  TH_TYPE__VOID          = 45,
 
-  TH_TYPE_MAX            = 49,
+  TH_TYPE_MAX            = 47,
 };
 
 // 'bool' considered integer type for C compatibility.
@@ -84,9 +83,8 @@ const char* const restrict th_type__strings[] = {
 
   [TH_TYPE__BOOLEAN]       = "bool",
   [TH_TYPE__TYPE]          = "type",
-  [TH_TYPE__NULLPTR]       = "nullptr_t",                  // idk why someone would use it, bring more in line with C's nullptr_t type l8r on.
 
-  [TH_TYPE__NONE]          = "ERROR",
+  [TH_TYPE__VOID]          = "void",
 };
 
 // NEVER TOUCH THIS!!!
@@ -96,37 +94,6 @@ static th_variableT* th_typevar(const th_nameT name){
   if(name >= TH_TYPE_MAX) return NULL;
   return th_type__var_arr[name/2];
 }
-
-// technically supports user-defined qualifiers, but those are an abstract idea anyways.
-enum{
-  TH_QUALIFIER_MIN         = TH_TYPE_MAX,
-
-  TH_QUALIFIER__CONST      = TH_QUALIFIER_MIN,
-  TH_QUALIFIER__IMMUT      = TH_QUALIFIER__CONST + 2,
-  TH_QUALIFIER__CONSTEXPR  = TH_QUALIFIER__IMMUT + 2,
-
-  TH_QUALIFIER__PTR        = TH_QUALIFIER__CONSTEXPR + 2,
-  TH_QUALIFIER__REF        = TH_QUALIFIER__PTR + 2,
-
-  TH_QUALIFIER_MAX         = TH_QUALIFIER__REF + 2,
-};
-
-static bool th_qualifier_is__id(const th_nameT id){
-  return id < TH_QUALIFIER_MIN || id > TH_QUALIFIER_MAX;
-}
-
-static bool th_qualifier__isdecl(const th_nameT qualif){
-  return qualif >= TH_QUALIFIER__CONST && qualif <= TH_QUALIFIER__CONSTEXPR;
-}
-
-// only predefined types are _Qualifier_t-typed.
-const char* const restrict th_qualifier__strings[] = {
-  [TH_QUALIFIER__CONST]            = "const",
-  [TH_QUALIFIER__IMMUT]            = "immut",
-  [TH_QUALIFIER__CONSTEXPR]        = "constexpr",
-  [TH_QUALIFIER__PTR]              = "*",
-  [TH_QUALIFIER__REF]              = "&"
-};
 
 static th_type__internalT* th_type__internal_init(){
   th_type__internalT* const restrict t = malloc(sizeof(*t));
@@ -154,32 +121,6 @@ static th_type__internalT* th_type__internal_clone(th_type__internalT* const res
   return dst;
 }
 
-// clones internal type, makes it a 'master type'.
-static th_type__internalT* th_type__internal_make_master(th_type__internalT* const restrict src){
-  th_type__internalT* const restrict dst = th_type__internal_init();
-  dst->tree = th_ast_clone(src->tree);
-  th_astT *node = dst->tree, *target = NULL, *const top = dst->tree;
-
-  while(node->type != TH_AST__ID){
-    if(
-      node->data._funcall.fun->data.id == TH_QUALIFIER__PTR ||
-      node->data._funcall.fun->data.id == TH_QUALIFIER__REF
-    ){
-      target = node->data._funcall.args[0];
-      break;
-    }
-    node = node->data._funcall.args[0];
-  }
-EXIT_WHILE:
-  if(target)
-    th_ast_destroy_section(top, target);
-  else
-    target = top;
-
-  dst->tree = target;
-  return dst;
-}
-
 static th_type__internalT* th_type__internal_acquire(th_type__internalT* const restrict t){
   t->rc++;
   return t;
@@ -199,8 +140,7 @@ static th_astT* th_type__ast_init(th_variableT* const restrict qualified, const 
   th_astT* const restrict funcall = th_ast_init__weak(TH_TOK__FUNCALL, 0, 0, TH_AST__FUNCALL);
   qualified->internal.type->tree = funcall;
   funcall->data._funcall.fun = th_ast_init_id(qualifier, 0, 0);
-  funcall->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof(*funcall->data._funcall.args));
-  funcall->data._funcall.args[0] = type;
+  funcall->data._funcall.arg = type;
 
   return funcall;
 }
@@ -209,8 +149,7 @@ static th_astT* th_type__ast_init(th_variableT* const restrict qualified, const 
 static th_astT* th_type__ast_init_lower(th_astT* const restrict upper, const th_nameT id_lower){
   th_astT* const restrict lower = th_ast_init__weak(TH_TOK__FUNCALL, 0, 0, TH_AST__FUNCALL);
   lower->data._funcall.fun = th_ast_init_id(id_lower, 0, 0);
-  lower->data._funcall.args = vfastarr_init_explicit(1, 1, sizeof *lower->data._funcall.args);
-  upper->data._funcall.args[0] = lower;
+  lower->data._funcall.arg = lower;
   return lower;
 }
 

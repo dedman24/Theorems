@@ -1,7 +1,6 @@
 #ifndef TH_INTERPRETER_H_INCLUDED
 #define TH_INTERPRETER_H_INCLUDED
 
-#include "ast.h"                  // abstract syntax tree stuff.
 #include "ctx.h"
 #include "ops/_ops.h"             // operations.
 #include "../common/_common.h"    // variable ctx & more.

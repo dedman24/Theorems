@@ -342,6 +342,7 @@ static void th_error_report__str_2(
   th_error_init(ctx->errors + idx_final, message, category, path, line, offset);
 }
 
+/*
 static void th_error_report__type(
   const th_error_typeT type, const th_error_categoryT category, rcT* const restrict path,
   const th_fposT line, const th_fposT offset,
@@ -402,5 +403,6 @@ static void th_error_report__qualif(
   ctx->errors = vfastarr_extend(ctx->errors, 1, sizeof(*ctx->errors));
   th_error_init(ctx->errors + idx_final, message, category, path, line, offset);
 }
+*/
 
 #endif

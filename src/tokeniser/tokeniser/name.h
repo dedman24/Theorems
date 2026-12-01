@@ -38,7 +38,7 @@ static th_variable__internalT* th_value_decode(
 ){
   size_t s_format_specifier;                      // values can be terminated by format specifier; its length has to be accounted for.
   const th_nameT type = th_vtype(data, s_data, &s_format_specifier, err, path, line, offset);
-  if(type == TH_TYPE__NONE) 
+  if(type == TH_TYPE__VOID) 
     return NULL;
   *type_raw = type;
 
@@ -125,7 +125,7 @@ static th_variable__internalT* th_value_decode(
           break;
       }
       break;
-    case TH_TYPE__NONE:      // error reported by th_vtype.
+    case TH_TYPE__VOID:      // error reported by th_vtype.
       free(raw);
       return NULL;
     default:                  // should not happen, very worrying if it does.

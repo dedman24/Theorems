@@ -4,7 +4,6 @@
 #include "_includes.h"
 
 #include "names.h"                                    // th_tokeniser_op__name.
-#include "../../interpreter/ops/typecheck.h"          // typechecking.
 
 // handles 'let' statement in th.
 
@@ -53,6 +52,11 @@ static const char* th_tokeniser_op__let(
     else if(tok == TH_TOK__SEMICOLON){
       if(state != TYPE && state != EXPR)
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+      if(state == TYPE){
+        th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
+        th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
+        node->data._declaration.types = vfastarr_append(node->data._declaration.types, &toappend, sizeof toappend);
+      }
       break;
     }
     else if(
@@ -69,6 +73,7 @@ static const char* th_tokeniser_op__let(
       if(state != COLON && state != TYPE)
         th_error_report(TH_ERROR__LET_UNEXPECTED_EQ, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(state == TYPE){
+        th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
         th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
         node->data._declaration.types = vfastarr_append(node->data._declaration.types, &toappend, sizeof toappend);
       }
@@ -88,14 +93,15 @@ static const char* th_tokeniser_op__let(
     else if(state == COLON){
       if(tok == TH_TOK__EQ)         // type inferred from function.
         state = EXPR;
-      else
+      else{
+        if(tok != TH_TOK__COLON && tok != TH_TOK__SUBTYPE)
+          th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
         state = TYPE;
+      }
     }
     else if(state == TYPE){
-      if(tok != TH_TOK__NAME && !th_tok__get_qualif_id(tok))
-        th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
-      else        // TODO: smth more generic is required to support expressions as types.
-        th_tokeniser_op__name(tokeniser, code, len, path, err);
+      code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
+      continue;
     }
     code += len;
   }

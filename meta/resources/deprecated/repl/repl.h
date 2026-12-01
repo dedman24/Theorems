@@ -48,14 +48,7 @@ static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* 
       else
         fputs(th_variable_name__false, stdout);
       break;
-    case TH_TYPE__QUALIFIER:
-      size_t s_str_qualif;
-      char* const restrict str_qualif = th_qualif_str_construct(NULL, var, 0, ctx, &s_str_qualif);
-      if(!str_qualif) break;
-
-      fputs(str_qualif, stdout);
-      vfastarr_destroy(str_qualif);
-      break;
+/*
     case TH_TYPE__TYPE:
       size_t s_str_type;
       char* const restrict str_type = th_type_str_construct(var->internal.type->tree, ctx, &s_str_type);
@@ -63,23 +56,17 @@ static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* 
       fputs(str_type, stdout);
       vfastarr_destroy(str_type);
       break;
-    case TH_QUALIFIER__PTR:
-    case TH_QUALIFIER__REF:
-      if(var->internal.ptr)
-        fprintf(stdout, "%" PRIuPTR, var->internal.ptr);
-      else
-        fputs("NULL", stdout);
-      break;
+*/
     default:
       fputs("sorry, output of this type isn't implemented yet :PPP.\n", stderr);
   }
   fputs(" :: ", stdout);
-  {
+/*  {
     size_t s_type_name;
     char* const restrict type_name = th_type_str_construct(var->type->internal.type->tree, ctx, &s_type_name);
     fprintf(stdout, "%.*s", (int)s_type_name, type_name);
     vfastarr_destroy(type_name);
-  }
+  }*/
   fputc('\n', stdout);
   if(var->state & TH_VARSTATE__FREEALL)
     th_variable_destroy(var);
