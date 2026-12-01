@@ -19,7 +19,7 @@ static th_variableT* th_op__comma(const th_astT* const restrict node, th_variabl
     return NULL;
   }
   th_variableT *const v0 = th_interpret(node->data._binary.s0, variables, path, err),
-                *const v1 = th_interpret(node->data._binary.s1, variables, path, err);
+               *const v1 = th_interpret(node->data._binary.s1, variables, path, err);
   if(!v0 || !v1){
     if(v0 && v0->state & TH_VARSTATE__FREEALL) th_variable_destroy(v0);
     if(v1 && v1->state & TH_VARSTATE__FREEALL) th_variable_destroy(v1);

@@ -28,22 +28,24 @@ static th_variableT* th_op__assign_add(const th_astT* const restrict node, th_va
   }
 
   th_variableT *const v0 = th_interpret(node->data._binary.s0, variables, path, err),
-                *const v1 = th_interpret(node->data._binary.s1, variables, path, err);
+               *const v1 = th_interpret(node->data._binary.s1, variables, path, err);
 
-  th_variableT* const restrict result = th_op__add__internal(v0, v1, node, variables, path, err);
+  th_variableT* const result = th_op__add__internal(v0, v1, node, variables, path, err);
   if(!result){
     if(v0->state & TH_VARSTATE__FREEALL) th_variable_destroy(v0);
     if(v1->state & TH_VARSTATE__FREEALL) th_variable_destroy(v1);
     return NULL;
   }
-  if(!th_op__assignment__internal(result, v1, node, variables, path, err)){
+  th_variableT* const assignment = th_op__assignment__internal(result, v1, node, variables, path, err);
+  if(!assignment){
     if(v0->state & TH_VARSTATE__FREEALL) th_variable_destroy(v0);
     if(v1->state & TH_VARSTATE__FREEALL) th_variable_destroy(v1);
     if(result->state & TH_VARSTATE__FREEALL) th_variable_destroy(result);
     return NULL;
-  };
+  }
   if(v0->state & TH_VARSTATE__FREEALL) th_variable_destroy(v0);
   if(result->state & TH_VARSTATE__FREEALL) th_variable_destroy(result);
+  if(assignment->state & TH_VARSTATE__FREEALL) th_variable_destroy(assignment);
   return v1;
 }
 

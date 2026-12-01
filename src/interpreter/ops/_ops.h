@@ -18,7 +18,6 @@ const th_ast__functionT th_ast__functions[] = {
   [TH_TOK__NAME]                 = th_op__name,
 
   [TH_TOK__COMMA]                = th_op__comma,
-  [TH_TOK__COLON]                = th_op__typeis,
 
   [TH_TOK__ASSIGNMENT]           = th_op__assignment,
   [TH_TOK__ASSIGN_STAR]          = th_op__assign_mul,

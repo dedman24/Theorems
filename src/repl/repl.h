@@ -9,8 +9,8 @@
 #include "../parse/version.h"
 
 #include "../common/_common.h"
+#include "../typecheck/dispatch.h"        // obtaining dispatch type.
 #include "../common/ansi_colours.h"       // all manners of colours.
-
 #include "../tokeniser/tokeniser.h"       // tokeniser stuff.
 #include "../interpreter/interpreter.h"   // interpreterT.
 
@@ -27,36 +27,17 @@ static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* 
     fprintf(stdout, "NULL :: NULL\n");
     return;
   }
-  const struct th_typecheck_top_lvl_getS top = th_typecheck_top_lvl_get(var->type->internal.type->tree);
-  switch(top.dispatch){
-    case TH_TYPE__U8:  fprintf(stdout, "%u",  var->internal.u8); break;
-    case TH_TYPE__U16: fprintf(stdout, "%u",  var->internal.u16); break;
-    case TH_TYPE__U32: fprintf(stdout, "%u",  var->internal.u32); break;
-    case TH_TYPE__U64: fprintf(stdout, "%lu", var->internal.u64); break;
+  const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type->internal.type->tree);
+  switch(dispatch){
+    case TH_DISPATCH__U8:  fprintf(stdout, "%u",  var->internal.u8); break;
+    case TH_DISPATCH__U16: fprintf(stdout, "%u",  var->internal.u16); break;
+    case TH_DISPATCH__U32: fprintf(stdout, "%u",  var->internal.u32); break;
+    case TH_DISPATCH__U64: fprintf(stdout, "%lu", var->internal.u64); break;
 
-    case TH_TYPE__I8:  fprintf(stdout, "%d",  var->internal.i8); break;
-    case TH_TYPE__I16: fprintf(stdout, "%d",  var->internal.i16); break;
-    case TH_TYPE__I32: fprintf(stdout, "%d",  var->internal.i32); break;
-    case TH_TYPE__I64: fprintf(stdout, "%ld", var->internal.i64); break;
-
-    case TH_TYPE__F32: fprintf(stdout, "%f", var->internal.f32); break;
-    case TH_TYPE__F64: fprintf(stdout, "%f", var->internal.f64); break;
-
-    case TH_TYPE__BOOLEAN:
-      if(var->internal.boolean)
-        fputs(th_variable_name__true, stdout);
-      else
-        fputs(th_variable_name__false, stdout);
-      break;
-/*
-    case TH_TYPE__TYPE:
-      size_t s_str_type;
-      char* const restrict str_type = th_type_str_construct(var->internal.type->tree, ctx, &s_str_type);
-
-      fputs(str_type, stdout);
-      vfastarr_destroy(str_type);
-      break;
-*/
+    case TH_DISPATCH__I8:  fprintf(stdout, "%d",  var->internal.i8); break;
+    case TH_DISPATCH__I16: fprintf(stdout, "%d",  var->internal.i16); break;
+    case TH_DISPATCH__I32: fprintf(stdout, "%d",  var->internal.i32); break;
+    case TH_DISPATCH__I64: fprintf(stdout, "%ld", var->internal.i64); break;
     default:
       fputs("sorry, output of this type isn't implemented yet :PPP.\n", stderr);
   }
