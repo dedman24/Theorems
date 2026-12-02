@@ -1,11 +1,10 @@
 #ifndef TH_TOKENISER_OPS_LET_H_INCLUDED
 #define TH_TOKENISER_OPS_LET_H_INCLUDED
 
-#include "_includes.h"
+// handles 'let' statement in th.
 
 #include "names.h"                                    // th_tokeniser_op__name.
-
-// handles 'let' statement in th.
+#include "_includes.h"
 
 // TODO: greatly rework this function, or at least reason about its correctness.
 static const char* th_tokeniser_op__let(
@@ -52,10 +51,15 @@ static const char* th_tokeniser_op__let(
     else if(tok == TH_TOK__SEMICOLON){
       if(state != TYPE && state != EXPR)
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
-      if(state == TYPE){
+      else if(state == TYPE){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
         th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
         node->data._declaration.types = vfastarr_append(node->data._declaration.types, &toappend, sizeof toappend);
+      }
+      else if(state == EXPR){
+        th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
+        th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
+        node->data._declaration.expr = vfastarr_append(node->data._declaration.expr, &toappend, sizeof toappend);
       }
       break;
     }

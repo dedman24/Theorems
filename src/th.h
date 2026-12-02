@@ -15,6 +15,7 @@ bool th_compile(const int argc, const char* const restrict argv[]);
 #define TH_IMPLEMENTATION
 #ifdef TH_IMPLEMENTATION
 
+#include "repl/repl.h"
 #include "parse/parse.h"
 #include "common/_common.h"
 #include "tokeniser/tokeniser.h"
@@ -54,10 +55,10 @@ bool th_compile(const int argc, const char* const restrict argv[]){
       th_variable_ctx_destroy(variables, true);
       break;
     case TH_OPTIONS__REPL:
-//      th_repl();
+      th_repl();
       break;
     case TH_OPTIONS__REPL_STR:
-//      success = th_repl_string(argv[argc-1]);
+      success = th_repl_string(argv[argc-1]);
       break;
     default:
       th_error_report__u32(TH_ERROR__IMPOSSIBILITY, TH_ERROR__PARSE, NULL, 0, 0, err, TH_IMPOSSIBILITY__PARSE_OPTION);

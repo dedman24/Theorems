@@ -4,10 +4,10 @@
 // parses command-line options, returns struct holding all of them.
 //    th_opT    ~ controls what operation the compiler's executing.
 
+#include "help.h"
 #include "../common/err/err.h"
 
 // stdlib includes.
-#include "help.h"
 #include "stddef.h"     // size_t, NULL.
 #include "stdint.h"     // uint8_t.
 #include "stdlib.h"     // calloc, free.

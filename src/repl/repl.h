@@ -7,6 +7,7 @@
 // also supports piping, like with python3; `echo "whatever;" | ./th repl` has the same effect as writing `whatever;` by hand.
 
 #include "../parse/version.h"
+#include "../parse/disclaimer.h"
 
 #include "../common/_common.h"
 #include "../typecheck/dispatch.h"        // obtaining dispatch type.
@@ -73,6 +74,7 @@ static th_outputT th_repl(void){
   const bool ishuman = isatty(STDIN_FILENO);
   if(ishuman){
     th_parse__version();
+    th_parse__disclaimer();
     fwrite("> ", 2, 1, stdout);
     fflush(stdout);
   }

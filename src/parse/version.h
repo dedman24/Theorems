@@ -12,7 +12,7 @@ static void th_parse__version(){
 // so pretty :PPPPPP.
   puts(
     ANSI_COLOUR_GREEN
-    "C With Theorems version " TH_VERSION_STR
+    "Theorems version " TH_VERSION_STR
     ANSI_COLOUR_RESET
     ", copyright 0xded "
     ANSI_COLOUR_CYAN

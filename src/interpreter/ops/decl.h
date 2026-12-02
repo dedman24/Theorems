@@ -19,11 +19,10 @@ static th_variableT* th_op__declaration(const th_astT* const restrict node, th_v
     return NULL;
   }
 
-  const size_t c_decl = vfastarr_elcnt(node->data._declaration.vars, sizeof(*node->data._declaration.vars));
+  const size_t c_decl = vfastarr_elcnt(node->data._declaration.vars, sizeof *node->data._declaration.vars);
   for(size_t i = 0; i < c_decl; i++){
     th_variableT* const declared = node->data._declaration.vars[i];
     th_variableT* const result = th_op__declaration_result(node, i, declared->type, variables, path, err);
-// guaranteed to exist.
 
     if(node->data._declaration.expr[i]){
       th_variable_clone__internal(declared, result);
