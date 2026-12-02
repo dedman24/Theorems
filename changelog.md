@@ -1,7 +1,5 @@
 ### Changelog 2026/12/2.
-
- - added `src/parse/disclaimer.h` (since code really doesn't work that well.)
- - fixed `let` statement in interpreter.
+ - wording in `README.md`.
 
 ### pending changes.
  - arrays.

@@ -25,7 +25,7 @@ Theorems is **imperative**. This was done to make code faster.
 
 ## Why Theorems.
 Theorems is a low-level systems programming language that supports dependent typing. It allows one to prove something far stronger than safety: _correctness_. One can prove arbitrary theorems about functions (such that certain operations or states are never valid), and their correctness is enforced by the compiler. Only the _theorem statement_ needs to be checked to ensure it proves what it should, and the actual contents of the theorem can be ignored.\
-Another programming language that supports dependent typing, not built for _formal verification of mathematical theorems_ like LEAN, Rocq or Agda is _Idris_. I'd use Idris but it has a heavy runtime and it's garbage collected; I also don't really like them coming out with Idris 2, since it means my programs might _one day break_; if I were to start programming now, I'd have to rewrite them once Idris 3 comes around; this is also why I like to code in C (C99 to be specific) since it'll be supported a hundred years from now.\
+Another programming language that supports dependent typing, not built for _formal verification of mathematical theorems_ is _Idris_. I'd use it but it has a heavy runtime. I also don't really like the developers coming out with Idris 2, since it means my programs might _one day break_; if I were to start programming now, I'd have to rewrite them once Idris 3 comes around.\
 I want something that will compile forever, something that can be used for osdev, in drivers or in embedded environments. These could _heavily benefit_ from theorem proving.
 
 ### Example use-case: embedded programming.
