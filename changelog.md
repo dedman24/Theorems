@@ -1,5 +1,6 @@
-### Changelog 2026/12/2.
- - wording in `README.md`.
+### Changelog 2026/12/3.
+ - added binary `-` operator.
+ - added right vs left associativity support.
 
 ### pending changes.
  - arrays.
@@ -8,8 +9,16 @@
 
 > `BEGIN snca;`
 
-I was thinking that the empty type should be `void` and the unit type is smth like `effectful`.\
-we _can_ denote the empty type as `enum()` which, by definition, has _no inhabitants_, but this usage seems quite ugly.
+tbh 4253LOC for a tokeniser and 30-40% of an interpreter isn't that much.\
+I'm glad _Theorems_ is small.
+
+support for function types isn't that hard.\
+we currently only support curried functions and curried function notation (`f: a -> b -> c`) because I still am learning about dtt and I don't want to add tuples (AKA product types) this early when things might change.\
+a function call of type `a -> b -> c` returns a _curried_ function of type `b -> c` which, when called, returns an element of type `c`.\
+in this sense, `a -> b -> c` can be thought of as `a -> (b -> c)` and not `(a -> b) -> c`.
+
+now, I _would_ add function types if it didn't mean _deciding stuff about types ahead-of-time_. I really am studying dtt trust me guys.\
+I need to work harder still.
 
 > `END snca;`
 
@@ -21,11 +30,9 @@ we _can_ denote the empty type as `enum()` which, by definition, has _no inhabit
 
 ### Things to add (in no particular order):
  - simplify types.
- - support for user-defined functions-as-qualifiers (like `i32 list(10)` being equal to `list(i32, 10)` for `list: type, int -> type`).
  - full typechecking.
  - formalised typechecker.
  - structs, unions, enums.
- - function types, function calls.
  - function polymorphism.
  - working include stuff with `include` operator.
  - more ops (arithmetic & non).

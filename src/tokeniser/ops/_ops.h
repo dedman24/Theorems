@@ -63,14 +63,14 @@ static const char* th_tokeniser_dispatch(
       }
       th_tokT top = th_tokeniser_scope_ops_top(&tokeniser->scope);
       if(top != TH_TOK__NONE){
-        if(th_priority[top] <= th_priority[tok])
+        if(th_tok_priority(top, tok))
           goto SKIP_PRIO;
         do{
           th_tokeniser_scope_ops_remove(&tokeniser->scope, 1);
           th_tokeniser_dispatch__ast(top, tokeniser, path, err);
           if((top = th_tokeniser_scope_ops_top(&tokeniser->scope)) == TH_TOK__NONE)
             break;
-        } while(th_priority[top] > th_priority[tok]);
+        } while(!th_tok_priority(top, tok));
       }
     SKIP_PRIO:
       th_tokeniser_scope_state_andor(&tokeniser->scope, ~TH_TOKENISER__PREV_WAS_NAME, TH_TOKENISER__UNARY_ALLOWED);

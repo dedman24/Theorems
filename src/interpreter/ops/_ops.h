@@ -38,6 +38,7 @@ const th_ast__functionT th_ast__functions[] = {
   [TH_TOK__ANDL]                 = th_op__andl,
 
   [TH_TOK__PLUS]                 = th_op__add,
+  [TH_TOK__MINUS]                = th_op__sub,
 
   [TH_TOK__UNARY_TYPEOF]         = th_op__typeof,
 

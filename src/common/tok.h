@@ -140,13 +140,11 @@ typedef enum{
   TH_PRIORITY__HIGHEST                                     // highest priority level not assigned to operation; this and __LOWEST mght be useful.
 } th_priorityT;
 
-#ifndef TH_IMPLEMENTATION
-extern const th_priorityT th_priority[];
-extern const uint8_t isunary[];
+bool th_tok_priority(const th_tokT prev, const th_tokT ours);
 
-#else 
+#ifdef TH_IMPLEMENTATION
 
-const th_priorityT th_priority[] ={
+static const th_priorityT th_priority[] ={
   [TH_TOK__SEMICOLON]            = TH_PRIORITY__SEMICOLON,
   [TH_TOK__DECLARATION]          = TH_PRIORITY__DECLARATION,
 
@@ -212,6 +210,24 @@ const th_priorityT th_priority[] ={
 
   [TH_TOK__FUNCALL]              = TH_PRIORITY__1,
 };
+
+// returns 'true' if:
+//  'ours' is l-assoc && prio(prev) <  prio(ours) ||
+//  'ours' is r-assoc && prio(prev) <= prio(ours).
+bool th_tok_priority(const th_tokT prev, const th_tokT ours){
+  #define shl_mod8(x) (1 << (x) % 8)
+// NOTE: has to be changed each time some new token is added. be _very_ conservative in what you add!  
+  const uint8_t assoiativity[16] = {
+    [14] = shl_mod8(TH_TOK__MINUS),
+    [15] = shl_mod8(TH_TOK__PLUS)
+  };
+
+  if(assoiativity[ours/8] >> ours%8 & 1)
+    return th_priority[prev] <  th_priority[ours];
+  else
+    return th_priority[prev] <= th_priority[ours];
+  #undef shl_mod8
+}
 
 // hash function, generated with vfasttables version 1.1.0.
 static th_tokT th_tok__hash(const char* str, const size_t len){
