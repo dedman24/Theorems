@@ -6,8 +6,8 @@ At the type level, the result is just mut i32; mut is _unresolvable_.
 
 ## Function application order and Theorems.
 In Theorems, `f g x` is just `f(g)(x)`. However, for something like `noignore mut i32`, it would be odd for the type to be `noignore(mut)(i32)`, as that makes no sense: `noignore` is of type `type -> type`, not of type `type -> type -> type`, and therefore passing `mut` should lead to a type error.\
-Implementing function chaining in the correct order is not _that much more complex_, but we can keep our syntax still by having _function polymorphism_: `noignore` is defined as:
+Implementing function chaining in the correct order is not _that much more complex_, but it would break _currying_. We can keep our syntax by having _function polymorphism_: `noignore` is defined as:
 > `let noignore : type -> type = @unresolvable;`\
 > `let noignore : (f: type -> type) = compose(noignore, f);`
 
-With `compose : (X -> Y) -> (Y -> Z)` implementing function composition. The result is a function of type `type -> type` that's just the composition of `noignore` and `f` (in the original case, therefore, `f` is bound as `mut`).
+With `compose : (f: X -> Y, g: Y -> Z) -> (X -> Z)` implementing function composition. The result is a function of type `type -> type` that's just the composition of `noignore` and `f` (in the original case, therefore, `f` is bound as `mut`).

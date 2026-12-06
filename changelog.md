@@ -4,21 +4,30 @@
 
 ### pending changes.
  - arrays.
- - proper subtyping.
+ - `lambda`, `const` keywords; `..` operator in `common/tok.h`.
+ - support for `for`, `exists` in types.
  - stricter type compatibility algorithm.
 
 > `BEGIN snca;`
 
-tbh 4253LOC for a tokeniser and 30-40% of an interpreter isn't that much.\
-I'm glad _Theorems_ is small.
+I am about to cry the HoTT book is devoid of bullshit symbols that fill _principles of dependent type theory_.\
+Theorems will implement HoTT it has been decided. HoTT hasn't been shown enough love by any theorem prover.
 
-support for function types isn't that hard.\
-we currently only support curried functions and curried function notation (`f: a -> b -> c`) because I still am learning about dtt and I don't want to add tuples (AKA product types) this early when things might change.\
-a function call of type `a -> b -> c` returns a _curried_ function of type `b -> c` which, when called, returns an element of type `c`.\
-in this sense, `a -> b -> c` can be thought of as `a -> (b -> c)` and not `(a -> b) -> c`.
+I was thinking to implement dependent function types with the keyword `for` and dependent pair types with the keyword `exists`, taking a mathematical philosophy to their definition.\
+One can state `if !a && !b then !(a || b)` as:
+>`(A -> void) -> (B -> void) -> (A+B -> void)`
 
-now, I _would_ add function types if it didn't mean _deciding stuff about types ahead-of-time_. I really am studying dtt trust me guys.\
-I need to work harder still.
+We can state that a statement involving 'forall' can be converted into a statement of the type 'exists' (the recursion principle for dependent sum types) as:
+>`for (C: type) (for (x: A) B(x) -> C) -> (exists (x: A) B(x) -> C)`
+
+In this declaration, `B(x)` is defined beforehand or introduced as a `lambda` function.\
+alternatively, or with a more simple syntax, one can write:
+>`C: type -> (x:A -> B(x) -> C) -> (x:A, B(x) -> C)`
+
+this second notation uses no special syntax.
+
+Perhaps this requires more work, this is unintuitive.\
+LORD help us all.
 
 > `END snca;`
 
@@ -29,9 +38,6 @@ I need to work harder still.
  - no leading 0 making values octal.
 
 ### Things to add (in no particular order):
- - simplify types.
- - full typechecking.
- - formalised typechecker.
  - structs, unions, enums.
  - function polymorphism.
  - working include stuff with `include` operator.

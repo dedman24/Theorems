@@ -1,7 +1,9 @@
 let math : namespace = include std.math;
 
-let make_nat_is_make_rat : (x: rat_t) -> make_nat(x).num/make_nat(x).den == x;
-let make_rat_even_frac : (x: real_t, num_even: make_rat(x).num : even_t, den_even: make_rat(x).den : even_t) -> x !: rat_t;
+// I should improve make_rat_even_frac.
+
+let make_nat_is_make_rat : (x: rat_t) -> make_nat(x).num/make_nat(x).den == x = refl;
+let make_rat_even_frac : (x: real_t, num_even: make_rat(x).num : even_t, den_even: make_rat(x).den : even_t, proof: rat_t) -> void;
 
 let sqrt2_irrational : x : sqrt(2) : rat_t -> void = {
 // what is 'assert' here? why can't one just write 'assert math.sqrt(2) !: math.rat_t; return @refl;'?

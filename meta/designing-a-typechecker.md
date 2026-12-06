@@ -1,0 +1,37 @@
+# Designing a dependent-typed type checker.
+I think I have a good enough grasp on dependent type theory, I think I'm ready to design the typechecker.\
+This must be done carefully as to not:
+ 1. introduce technical baggage later on;
+ 2. accidentally introduce soundness bugs.
+
+## Recap on judgements.
+The 4 judgements in (our flavour of) MLTT are:
+ - `G ctx` ~ that `G` is a context.
+ - `G :- x : A` ~ that `x` is a term/variable/element of type A within `G`. 
+ - `G :- A = B` ~ that `A` and `B` are equal types within the context `G`.
+ - `G :- a = b : A` ~ that `a` and `b` are equal elements of type `A` within the context `G`.
+
+Normally a judgement of the form `G :- A type` is also included, which we omit as it can be expressed using the second judgement as `G :- A : type`.
+
+## Basic primitives.
+Functions are denoted with `->`; `A -> B` is a function taking a type `A` and returning a type `B`. Said argument can be _bound_ to a variable as `x: A -> B`; one cannot declare a function taking an element of type `x : A` because it is a _judgement_.
+
+Product types are denoted as `,`; `A, B` is the product type of `A` times `B`. The more familiar constructor `struct : A, B -> type` exists too.\
+Sum types are denoted as `+`; `A + B` is the sum type of `A` and `B`. `enum : A, B -> type` exists too.
+
+Dependent function (pi) types and dependent pair (sigma) types are represented with the keywords `for`, `exists`, in line with a more logical interpretation of their behaviour. We can encode, for example, the type-theoretic axiom of choice introduced in ch.1 of HoTT as:
+>`let ac : (for (x:A) exists (y:B)  R x y) -> (exists (f: A -> B) for (x:A) R x (f x));`
+
+We can also state that a '_forall_' statement can be made into an '_exists_' statement, assuming some function `B : A -> type`, as:
+>`let conv : (for (x:A) B(x)) -> (exists (x:A) B(x))`
+
+All statements are scoped in the same way the HoTT book scopes them.
+
+Universes are denoted with the type `type`, which can be thought of as a generic unlabelled `U` in dtt. Universes of specific levels can be obtained using the `std.universe : N -> U` function (NOTE: isn't this impossible? but I'd like for there to be a function returning a _specific_ universe).
+
+The identity type `Id` is denoted as `==`, and judgemental equality with `=`.
+
+Lambda functions are denoted with `lambda` as `lambda(x: A) expr`.
+
+## The typechecking algorithm.
+
