@@ -61,7 +61,7 @@ static bool th_repl__line(const char* const restrict code, th_tokeniserT* const 
   th_error_ctxT err; th_error_ctx_init(&err);
   th_outputT tokenised = th_tokenise__repl(code, "repl", tokeniser, &err);
 
-  th_variableT* const restrict output = th_interpret(tokenised, tokeniser->variables, NULL, &err);
+  th_variableT* const restrict output = th_normalise(tokenised, tokeniser->variables, NULL, &err);
   th_repl__result(output, tokeniser->variables);
 
   th_ast_destroy(tokenised);

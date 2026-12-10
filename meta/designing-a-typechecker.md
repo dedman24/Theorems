@@ -34,4 +34,16 @@ The identity type `Id` is denoted as `==`, and judgemental equality with `=`.
 Lambda functions are denoted with `lambda` as `lambda(x: A) expr`.
 
 ## The typechecking algorithm.
+We will initially implement a simple typechecking algorithm and we will make it progressively more complex, until it is able to typecheck arbitrary expressions in the _Theorems_ programming language.
 
+### Just normalising everything and checking if it's convertible.
+Typechecking is just checking whether the actual type of something is judgementally equal to the expected type of an operation.\
+Judgemental equality is _algorithmically decidable_; using `=` to denote it, `a = b` only when `a:A`, `b:A`, `a ↓ b`.
+
+We propose the following algorithm:
+ - Whenever assigning a type to something, we don't normalise it instantly; we mark it as being _non-normalised_.
+ - Checking whenever two types are equal is done by comparing them.\
+   If one is normalised and the other isn't, we normalise the one that isn't and _mark it as such_.\
+   If neither is and the two are _unequal_, we normalise both and compare again.
+
+This way, normalisation (very expensive) is only done when _necessary_ (sort of, we can be a _lot smarter_ in checking whenever two types are equal to avoid pointless normalisations by introducing abstractions wherever it may be necessary etc, but this makes the typechecking algorithm much more complex).

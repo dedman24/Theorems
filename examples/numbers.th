@@ -1,0 +1,13 @@
+let nat_t = enum(zero, succ : nat_t -> nat_t);
+let rat_t =
+  num : nat_t,
+  den : nat_t;
+
+// specifies that nat_t is a subtype of rat_t and it gives a conversion from one to the other.
+// this follows coercive subtyping, which requires basically nothing added onto MLTT.
+let subtype : x: nat_t -> rat_t = x, succ zero;
+
+// how do we denote a subtyping relation?
+//  subtype x: nat_t -> rat_t;
+//  let subtype : x: nat_t -> rat_t;
+// idk DDD: I think since it uses a similar notation as functiosn the latter should be chosen.

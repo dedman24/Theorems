@@ -27,39 +27,38 @@ typedef enum: uint8_t{
   TH_VARSTATE__COMPOUNDQ = 1<<4,         // to support compound qualifiers.
 } th_variable_stateT;
 
-// internal representation/actual contents of variable.
+typedef struct th_variableS th_variableT;
+
+// the following are all the type primitives in Theorems:
+//  types, represented as an AST.
+//  dependent pairs.
+// product types are represented through the AST.
+// normal product elements are represented as dependent pairs with 'type' being a constant and not of function type.
+
+// internal representation/actual contents of variables & types.
 typedef union{
-  char char8;
-  char16_t char16;
-  char32_t char32;
-  rcT* string;
+  uintmax_t u;
+  intmax_t i;
+  double f;
 
-  int8_t i8;
-  int16_t i16;
-  int32_t i32;
-  int64_t i64;
+  bool b;
+  uintptr_t p;
 
-  uint8_t u8;
-  uint16_t u16;
-  uint32_t u32;
-  uint64_t u64;
-
-  float f32;
-  double f64;
-
-  bool boolean;
-  uintptr_t ptr;
-
+  struct{
+    th_variableT* pr0;                    // projection 0.
+    th_variableT* pr1;                    // projection 1.
+    th_variableT* type;                   // type of pr1.
+  } pair;
   th_type__internalT* type;
 } th_variable__internalT;
 
-typedef struct th_variableS{
+struct th_variableS{
   const char* name;                       // string name of variable.
-  th_variable__internalT internal;       // internal contents of variable.
+  th_variable__internalT internal;        // internal contents of variable.
   size_t s_name;                          // length of name in bytes.
-  struct th_variableS* type;             // ptr to variable holding type.
-  th_variable_stateT state;              // internal state of variable.
-} th_variableT;
+  struct th_variableS* type;              // ptr to variable holding type.
+  th_variable_stateT state;               // internal state of variable.
+};
 
 typedef struct{
   vfastrhtT* correspondences;

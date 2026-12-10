@@ -1,7 +1,7 @@
 #ifndef TH_INTERPRETER_OPS_ASSIGN_OP_H_INCLUDED
 #define TH_INTERPRETER_OPS_ASSIGN_OP_H_INCLUDED
 
-#include "../../ctx.h"          // basic ctx handling stuff.
+#include "../_include.h"        // basic ctx handling stuff.
 #include "../binary.h"          // th_op__add.
 #include "assignment.h"         // assignment.
 
@@ -18,17 +18,13 @@ static th_variableT* th_op__assign_mod(const th_astT* const restrict node, th_va
 }
 
 static th_variableT* th_op__assign_add(const th_astT* const restrict node, th_variable_ctxT* const restrict variables, rcT* const restrict path, th_error_ctxT* const restrict err){
-  if(node->type != TH_AST__BINARY){
-    th_error_report__u32_2(TH_ERROR__INTERPRETER_AST_TYPE, TH_ERROR__COMPILER, path, node->line, node->offset, err, node->type, TH_AST__BINARY);
-    return NULL;
-  }
   if(node->data._binary.s1->type != TH_AST__ID){
     th_error_report(TH_ERROR__ASSIGNMENT_RVALUE, TH_ERROR__COMPILER, path, node->line, node->offset, err);
     return NULL;
   }
 
-  th_variableT *const v0 = th_interpret(node->data._binary.s0, variables, path, err),
-               *const v1 = th_interpret(node->data._binary.s1, variables, path, err);
+  th_variableT *const v0 = th_normalise(node->data._binary.s0, variables, path, err),
+               *const v1 = th_normalise(node->data._binary.s1, variables, path, err);
 
   th_variableT* const result = th_op__add__internal(v0, v1, node, variables, path, err);
   if(!result){

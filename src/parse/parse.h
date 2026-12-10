@@ -53,7 +53,7 @@ static th_opT th_op__hash(const char* const restrict str, const size_t len){
   uint8_t hash = associated_values[len];
   for(size_t i = 0; i < sizeof(indices)/sizeof(*indices); i++)
     hash += associated_values[str[indices[i] % len]];
-  hash %= 6;
+  hash %= TH_OPTIONS__NONE;
   return hash;
 }
 

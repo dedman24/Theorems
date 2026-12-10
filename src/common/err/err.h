@@ -85,7 +85,6 @@ typedef enum{
 
   TH_ERROR__QUALIFIER_NONE,
 
-  TH_ERROR__INTERPRETER_AST_TYPE,
   TH_ERROR__INTERPRETER_DIVIDE_BY_ZERO,
   TH_ERROR__INTERPRETER_OP_UNIMPLEMENTED,
   TH_ERROR__INTERPRETER_TYPE_UNSUPPORTED,
@@ -152,7 +151,6 @@ const char* const restrict th_error_strings[] = {
 
   [TH_ERROR__QUALIFIER_NONE]                 = "unknown qualifier.\n",
 
-  [TH_ERROR__INTERPRETER_AST_TYPE]           = "ast node is of type %d, while interpreter dispatched op of type %d. contact devs.\n",
   [TH_ERROR__INTERPRETER_DIVIDE_BY_ZERO]     = "invalid division by zero happened.\n",
   [TH_ERROR__INTERPRETER_OP_UNIMPLEMENTED]   = "operator is unimplemented.\n",
   [TH_ERROR__INTERPRETER_TYPE_UNSUPPORTED]   = "type '%s' does not support specified operation.\n",
