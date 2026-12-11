@@ -2,7 +2,7 @@
 #define TH_COMMON_VARIABLES_CTX_H_INCLUDED
 
 #include "../tok.h"                         // nameT & frens.
-#include "../ast/type.h"                    // abstract syntax tree.
+#include "../ast/ctx.h"                     // abstract syntax tree.
 #include "../linking/rc.h"                  // reference-counted strings.
 #include "../linking/vfastarr.h"            // vfastarr stuff.
 #include "../linking/vfastrht/vfastrht.h"   // vfastrhtT type & functions.

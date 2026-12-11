@@ -6,10 +6,13 @@
 #include "tok.h"
 #include "fposT.h"
 #include "output.h"
+#include "ast/ast.h"
+#include "ast/cmp.h"
 #include "err/err.h"
 #include "fileops.h"
 #include "err/warn.h"
 #include "variables/variables.h"
+
 
 // later provided at link time.
 #include "linking/vfastarr.h"

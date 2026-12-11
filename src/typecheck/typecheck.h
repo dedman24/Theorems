@@ -4,19 +4,42 @@
 // implements typechecking.
 // we need to _formalise this as much as possible_.
 
-#include "dispatch.h"                       // dispatch handling.
-#include "../common/_common.h"
+// save for `let`, `const`, each operation is a function.
+// typechecking is just checking that each AST node is well-typed, with different behaviour and definitions as to what this entails for each operation.
+// binary/unary operators: that both sides are well-typed and that the two types of the equation have an operator defined between them.
+// let statements:
 
-static bool th_typecheck(const th_astT* const restrict node, th_variable_ctxT* const restrict variables){
+#include "dispatch.h"                       // dispatch handling.
+#include "ops/_ctx.h"
+#include "ops/_ops.h"                       // various operations.
+#include "ops/_include.h"                   // important includes.
+
+// returns type of node.
+static th_variableT* th_typecheck__ast(
+  const th_astT* const restrict node, th_typecheckerT* const restrict tc,
+  rcT* const restrict path, th_error_ctxT* const restrict err
+){
   switch(node->type){
     case TH_AST__PROGRAM:
     case TH_AST__BINARY:
+      return th_typecheck_binary(node, tc, path, err);
     case TH_AST__UNARY:
+      return th_typecheck_unary(node, tc, path, err);
     default:
       fprintf(stderr, "ERROR: option not currently implemented.\n");
       return NULL;
   }
-  return true;
+}
+
+static bool th_typecheck(
+  const th_astT* const restrict node, th_variable_ctxT* const restrict variables,
+  rcT* const restrict path, th_error_ctxT* const restrict err
+){
+  th_typecheckerT tc; th_typechecker_init(&tc, variables);
+  th_variableT* const restrict final_type = th_typecheck__ast(node, &tc, path, err);
+  const bool is_well_typed = final_type != NULL;
+  th_typechecker_destroy(&tc);
+  return is_well_typed;
 }
 
 #endif

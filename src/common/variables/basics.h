@@ -22,14 +22,14 @@ static void th_variable_ctx_init__basic(th_variable_ctxT* const restrict ctx){
       TH_NAME__TRUE, th_variable_name__true, strlen(th_variable_name__true),
       th_typevar(TH_TYPE__BOOLEAN), TH_VARSTATE__IMMEDIATE
     );
-    th_variable__true->internal.boolean = true;
+    th_variable__true->internal.b = true;
   }
   {
     th_variable__false = th_variable_add(ctx, 
       TH_NAME__FALSE, th_variable_name__false, strlen(th_variable_name__false),
       th_typevar(TH_TYPE__BOOLEAN), TH_VARSTATE__IMMEDIATE
     );
-    th_variable__false->internal.boolean = false;
+    th_variable__false->internal.b = false;
   }
 }
 

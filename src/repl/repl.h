@@ -30,15 +30,8 @@ static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* 
   }
   const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type->internal.type->tree);
   switch(dispatch){
-    case TH_DISPATCH__U8:  fprintf(stdout, "%u",  var->internal.u8); break;
-    case TH_DISPATCH__U16: fprintf(stdout, "%u",  var->internal.u16); break;
-    case TH_DISPATCH__U32: fprintf(stdout, "%u",  var->internal.u32); break;
-    case TH_DISPATCH__U64: fprintf(stdout, "%lu", var->internal.u64); break;
-
-    case TH_DISPATCH__I8:  fprintf(stdout, "%d",  var->internal.i8); break;
-    case TH_DISPATCH__I16: fprintf(stdout, "%d",  var->internal.i16); break;
-    case TH_DISPATCH__I32: fprintf(stdout, "%d",  var->internal.i32); break;
-    case TH_DISPATCH__I64: fprintf(stdout, "%ld", var->internal.i64); break;
+    case TH_DISPATCH__U: fprintf(stdout, "%lu", var->internal.u); break;
+    case TH_DISPATCH__I: fprintf(stdout, "%ld", var->internal.i); break;
     default:
       fputs("sorry, output of this type isn't implemented yet :PPP.\n", stderr);
   }

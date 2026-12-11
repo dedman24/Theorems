@@ -24,7 +24,7 @@ static void th_tokeniser_dispatch__ast(
   else if(tok == TH_TOK__DO);
   else if(tok == TH_TOK__WHILE);
   else if(tok == TH_TOK__MATCH);
-  else if(tok > TH_TOK__UNARY_START && tok < TH_TOK__UNARY_END)
+  else if(tok >= TH_TOK__UNARY_START && tok <= TH_TOK__UNARY_END)
     th_tokeniser_op__unary(tok, tokeniser, path, err);
   else
     th_tokeniser_op__binary(tok, tokeniser, path, err);

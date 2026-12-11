@@ -41,8 +41,6 @@ static th_variableT* th_variable_init(
 static void th_variable_clone__internal(th_variableT* const restrict dst, th_variableT* const restrict src){
   if(dst->type == th_typevar(TH_TYPE__TYPE))
     dst->internal.type = th_type__internal_acquire(src->internal.type);
-  else if(dst->type == th_typevar(TH_TYPE__STRING))
-    dst->internal.string = rc_own(src->internal.string);
   else
     dst->internal = src->internal;
 }
@@ -61,8 +59,6 @@ static void th_variable_destroy(th_variableT* const restrict real){
   if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
   if(real->type == th_typevar(TH_TYPE__TYPE))
     th_type__internal_destroy(real->internal.type);
-  else if(real->type == th_typevar(TH_TYPE__STRING))
-    rc_disown(real->internal.string);
   free(real);
 }
 
@@ -71,8 +67,6 @@ static void th_variable_destroy__rht(vfastrht_objT* const restrict var){
   if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
   if(real->type == th_typevar(TH_TYPE__TYPE))
     th_type__internal_destroy(real->internal.type);
-  else if(real->type == th_typevar(TH_TYPE__STRING))
-    rc_disown(real->internal.string);
   free(real);
 }
 

@@ -72,12 +72,9 @@ static th_variable__internalT* th_value_decode(
       free(raw);
       return NULL;
     case TH_TYPE__F32:
-      *s_raw = sizeof(float);
-      args_read = sscanf(data, "%f%n", &raw->f32, &bytes_read);
-      break;
     case TH_TYPE__F64:
-      *s_raw = sizeof(double);
-      args_read = sscanf(data, "%lf%n", &raw->f64, &bytes_read);
+      *s_raw = sizeof(float);
+      args_read = sscanf(data, "%lf%n", &raw->f, &bytes_read);
       break;
     case TH_TYPE__U8:
     case TH_TYPE__U16:
@@ -86,19 +83,19 @@ static th_variable__internalT* th_value_decode(
       *s_raw = sizeof(uint64_t);
       switch(encoding){
         case HEX:
-          args_read = sscanf(data, "%" SCNx64 "%n", &raw->u64, &bytes_read); 
-          if(negated) raw->u64 = -raw->u64;
+          args_read = sscanf(data, "%" SCNx64 "%n", &raw->u, &bytes_read); 
+          if(negated) raw->u = -raw->u;
           break;
         case DECIMAL:
-          args_read = sscanf(data, "%" SCNu64 "%n", &raw->u64, &bytes_read);
+          args_read = sscanf(data, "%" SCNu64 "%n", &raw->u, &bytes_read);
           break;
         case OCTAL:
-          args_read = sscanf(data, "%" SCNo64 "%n", &raw->u64, &bytes_read);
-          if(negated) raw->u64 = -raw->u64;
+          args_read = sscanf(data, "%" SCNo64 "%n", &raw->u, &bytes_read);
+          if(negated) raw->u = -raw->u;
           break;
         case BINARY:
-          args_read = th_value_decode__binary(data, s_data, &raw->u64, &bytes_read);
-          if(negated) raw->u64 = -raw->u64;
+          args_read = th_value_decode__binary(data, s_data, &raw->u, &bytes_read);
+          if(negated) raw->u = -raw->u;
           break;
       }
       break;
@@ -109,19 +106,19 @@ static th_variable__internalT* th_value_decode(
       *s_raw = sizeof(int64_t);
       switch(encoding){
         case HEX:
-          args_read = sscanf(data, "%" SCNx64 "%n", &raw->i64, &bytes_read); 
-          if(negated) raw->i64 = -raw->i64;
+          args_read = sscanf(data, "%" SCNx64 "%n", &raw->i, &bytes_read); 
+          if(negated) raw->i = -raw->i;
           break;
         case DECIMAL:
-          args_read = sscanf(data, "%" SCNd64 "%n", &raw->i64, &bytes_read);
+          args_read = sscanf(data, "%" SCNd64 "%n", &raw->i, &bytes_read);
           break;
         case OCTAL:
-          args_read = sscanf(data, "%" SCNo64 "%n", &raw->i64, &bytes_read);
-          if(negated) raw->i64 = -raw->i64;
+          args_read = sscanf(data, "%" SCNo64 "%n", &raw->i, &bytes_read);
+          if(negated) raw->i = -raw->i;
           break;
         case BINARY:
-          args_read = th_value_decode__binary(data, s_data, &raw->u64, &bytes_read);
-          if(negated) raw->i64 = -raw->i64;
+          args_read = th_value_decode__binary(data, s_data, &raw->u, &bytes_read);
+          if(negated) raw->i = -raw->i;
           break;
       }
       break;
@@ -187,7 +184,7 @@ static th_nameT th_char_add(
   const th_nameT id = th_variable_name(tokeniser->variables);
   *curr_node = vfastbst_str_node_init(raw, s_raw, id);
   th_variableT* const restrict var = th_variable_add(tokeniser->variables, id, raw, s_raw, th_typevar(TH_TYPE__CHAR8), TH_VARSTATE__IMMEDIATE);
-  var->internal.char8 = *raw;
+  var->internal.u = *raw;
 
   return id;
 }
@@ -208,7 +205,7 @@ static th_nameT th_string_add(
   const th_nameT id = th_variable_name(tokeniser->variables);
   *curr_node = vfastbst_str_node_init(raw, s_raw, id);
   th_variableT* const restrict var = th_variable_add(tokeniser->variables, id, raw, s_raw, th_typevar(TH_TYPE__STRING), TH_VARSTATE__IMMEDIATE);
-  var->internal.string = rc_make(raw);
+  var->internal.p = (uintptr_t)rc_make(raw);
 
   return id;
 }

@@ -1,7 +1,7 @@
 #ifndef TH_INTERPRETER_AST_H_INCLUDED
 #define TH_INTERPRETER_AST_H_INCLUDED
 
-#include "type.h"                     // ast type.
+#include "ctx.h"                      // ast type.
 #include "../tok.h"
 #include "../fposT.h"
 #include "../variables/ctx.h"
