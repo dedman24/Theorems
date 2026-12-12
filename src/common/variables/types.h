@@ -134,23 +134,4 @@ static void th_type__internal_destroy(th_type__internalT* const restrict t){
   free(t);
 }
 
-// adds type ast to funcall, returns said funcall.
-static th_astT* th_type__ast_init(th_variableT* const restrict qualified, const th_nameT qualifier){
-  th_astT* const restrict type = qualified->internal.type->tree;
-  th_astT* const restrict funcall = th_ast_init__weak(TH_TOK__FUNCALL, 0, 0, TH_AST__FUNCALL);
-  qualified->internal.type->tree = funcall;
-  funcall->data._funcall.fun = th_ast_init_id(qualifier, 0, 0);
-  funcall->data._funcall.arg = type;
-
-  return funcall;
-}
-
-// adds funcall to type ast, returns said funcall.
-static th_astT* th_type__ast_init_lower(th_astT* const restrict upper, const th_nameT id_lower){
-  th_astT* const restrict lower = th_ast_init__weak(TH_TOK__FUNCALL, 0, 0, TH_AST__FUNCALL);
-  lower->data._funcall.fun = th_ast_init_id(id_lower, 0, 0);
-  lower->data._funcall.arg = lower;
-  return lower;
-}
-
 #endif

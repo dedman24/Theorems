@@ -17,6 +17,7 @@ else
 # see help options to see what each does.
   if [[ $# == 2 && "$2" == "fast" ]]; then
     gcc -O1 -std=c23 -o $1                        \
+      src/common/linking/alloc/alloc.c            \
       src/common/linking/vfastbst/vfastbst.c      \
       src/common/linking/vfastext/vfastext.c      \
       src/common/linking/vfastrht/vfastrht.c      \
@@ -25,6 +26,7 @@ else
       src/th.c
   elif [[ $# == 2 && "$2" == "small" ]]; then
     gcc -Os -o $1                                 \
+      src/common/linking/alloc/alloc.c            \
       src/common/linking/vfastbst/vfastbst.c      \
       src/common/linking/vfastext/vfastext.c      \
       src/common/linking/vfastrht/vfastrht.c      \
@@ -33,6 +35,7 @@ else
       src/th.c
   elif [[ $# == 2 && "$2" == "debug" ]]; then
     gcc -fsanitize=address -g -std=c23 -o $1      \
+      src/common/linking/alloc/alloc.c            \
       src/common/linking/vfastbst/vfastbst.c      \
       src/common/linking/vfastext/vfastext.c      \
       src/common/linking/vfastrht/vfastrht.c      \
@@ -41,6 +44,7 @@ else
       src/th.c
   elif [[ $# == 1 || "$2" == "release" ]]; then
     gcc -flto -O3 -std=c23 -o $1                  \
+      src/common/linking/alloc/alloc.c            \
       src/common/linking/vfastbst/vfastbst.c      \
       src/common/linking/vfastext/vfastext.c      \
       src/common/linking/vfastrht/vfastrht.c      \

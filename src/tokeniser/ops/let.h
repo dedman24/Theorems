@@ -33,7 +33,7 @@ static const char* th_tokeniser_op__let(
     EXPR
   } state = NAME;
 
-  th_astT* const restrict node = th_ast_init(TH_TOK__LET, tokeniser->line, tokeniser->offset, TH_AST__DECLARATION);
+  th_astT* restrict node = th_ast_init(TH_TOK__LET, tokeniser->line, tokeniser->offset, TH_AST__DECLARATION);
 
   while(1){
     size_t len;
@@ -42,10 +42,13 @@ static const char* th_tokeniser_op__let(
     if(tok == TH_TOK__COMMA){
       if(state == NAME || state == COLON)
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
-      if(state == EXPR){
-        th_astT* const expr = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset);
-        node->data._declaration.expr = vfastarr_append(node->data._declaration.expr, &expr, sizeof expr);
-      }
+      if(state == EXPR)
+        node->data._declaration.expr = th_ast_make_id(
+          th_tokeniser_scope_values_pull(&tokeniser->scope),
+          tokeniser->line, tokeniser->offset
+        );
+      th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
+      node = th_ast_init(TH_TOK__LET, tokeniser->line, tokeniser->offset, TH_AST__DECLARATION);
       state = NAME;
     }
     else if(tok == TH_TOK__SEMICOLON){
@@ -53,14 +56,19 @@ static const char* th_tokeniser_op__let(
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(state == TYPE){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
-        node->data._declaration.types = vfastarr_append(node->data._declaration.types, &toappend, sizeof toappend);
+        node->data._declaration.type = th_ast_make_id(
+          th_tokeniser_scope_values_pull(&tokeniser->scope),
+          0, 0
+        );
       }
       else if(state == EXPR){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
-        node->data._declaration.expr = vfastarr_append(node->data._declaration.expr, &toappend, sizeof toappend);
+        node->data._declaration.expr = th_ast_make_id(
+          th_tokeniser_scope_values_pull(&tokeniser->scope),
+          0, 0
+        );
       }
+      th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
       break;
     }
     else if(
@@ -78,18 +86,19 @@ static const char* th_tokeniser_op__let(
         th_error_report(TH_ERROR__LET_UNEXPECTED_EQ, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(state == TYPE){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        th_astT* const toappend = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), 0, 0);
-        node->data._declaration.types = vfastarr_append(node->data._declaration.types, &toappend, sizeof toappend);
+        node->data._declaration.type = th_ast_make_id(
+          th_tokeniser_scope_values_pull(&tokeniser->scope),
+          0, 0
+        );
       }
       else              // type inference.
-        node->data._declaration.types = vfastarr_append_nul(node->data._declaration.types, sizeof *node->data._declaration.types);
+        node->data._declaration.type = NULL;
       state = EXPR;
     }
     else if(state == NAME){
       if(tok == TH_TOK__NAME){
         state = COLON;
-        th_variableT* var = th_name_add__var(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
-        node->data._declaration.vars = vfastarr_append(node->data._declaration.vars, &var, sizeof var);
+        node->data._declaration.var = th_name_add__var(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
       }
       else
         th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
@@ -110,7 +119,6 @@ static const char* th_tokeniser_op__let(
     code += len;
   }
 
-  th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
   return code;
 }
 

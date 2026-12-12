@@ -60,9 +60,9 @@ typedef struct{
 } th_ast__programT;
 
 typedef struct{
-  th_astT** types;                   // vfastarr, types of variables.
-  th_astT** expr;                    // vfastarr, expression variables should evaluate to.
-  th_variableT** vars;               // vfastarr, variables themselves.
+  th_astT* type;                      // type.
+  th_astT* expr;                      // expression var is equal to.
+  th_variableT* var;                  // variable itself.
 } th_ast__declarationT;
 
 // one for each possible representation an AST node takes.
@@ -137,11 +137,6 @@ static th_astT* th_ast_init(
       break;
     case TH_AST__PROGRAM:
       node->data.program.program = vfastarr_init(sizeof(*node->data.program.program));
-      break;
-    case TH_AST__DECLARATION:
-      node->data._declaration.types = vfastarr_init(sizeof(*node->data._declaration.types));
-      node->data._declaration.expr = vfastarr_init(sizeof(*node->data._declaration.expr));
-      node->data._declaration.vars = vfastarr_init(sizeof(*node->data._declaration.vars));
       break;
     default: break;
   }
@@ -224,9 +219,9 @@ static th_astT* th_ast_clone__recursive(th_astT* const restrict src){
       node->data.program.program = th_ast_clone__array(src->data.program.program);
       break;
     case TH_AST__DECLARATION: 
-      node->data._declaration.types = th_ast_clone__array(src->data._declaration.types);
-      node->data._declaration.expr = th_ast_clone__array(src->data._declaration.expr);
-      node->data._declaration.vars = vfastarr_clone(src->data._declaration.vars);
+      node->data._declaration.type = th_ast_clone__recursive(src->data._declaration.type);
+      node->data._declaration.expr = th_ast_clone__recursive(src->data._declaration.expr);
+      node->data._declaration.var = src->data._declaration.var;
       break;
   }
 
@@ -292,9 +287,8 @@ static void th_ast_destroy(th_astT* const restrict node){
       th_ast_destroy__array(node->data.program.program);
       break;
     case TH_AST__DECLARATION:
-      th_ast_destroy__array(node->data._declaration.types);
-      th_ast_destroy__array(node->data._declaration.expr);
-      vfastarr_destroy(node->data._declaration.vars);
+      th_ast_destroy(node->data._declaration.type);
+      th_ast_destroy(node->data._declaration.expr);
       break;
   }
   free(node);
@@ -355,9 +349,8 @@ static void th_ast_destroy_section(th_astT* const node, const th_astT* const tar
       th_ast_destroy_section__array(node->data.program.program, target);
       break;
     case TH_AST__DECLARATION:
-      th_ast_destroy_section__array(node->data._declaration.types, target);
-      th_ast_destroy_section__array(node->data._declaration.expr, target);
-      vfastarr_destroy(node->data._declaration.vars);
+      th_ast_destroy_section(node->data._declaration.type, target);
+      th_ast_destroy_section(node->data._declaration.expr, target);
       break;
   }
   free(node);

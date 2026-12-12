@@ -6,13 +6,14 @@
 // this means that '2+3' does nothing, while '2+3;' prints out 5, or of whatever arithmetic expression is in stdin.
 // also supports piping, like with python3; `echo "whatever;" | ./th repl` has the same effect as writing `whatever;` by hand.
 
-#include "../parse/version.h"
-#include "../parse/disclaimer.h"
+#include "../parse/version.h"             // relevant msg.
+#include "../parse/disclaimer.h"          // relevant msg.
 
 #include "../common/_common.h"
 #include "../typecheck/dispatch.h"        // obtaining dispatch type.
 #include "../common/ansi_colours.h"       // all manners of colours.
 #include "../tokeniser/tokeniser.h"       // tokeniser stuff.
+#include "../typecheck/typecheck.h"       // typechecker.
 #include "../interpreter/interpreter.h"   // interpreterT.
 
 // stdlib includes.
@@ -54,8 +55,10 @@ static bool th_repl__line(const char* const restrict code, th_tokeniserT* const 
   th_error_ctxT err; th_error_ctx_init(&err);
   th_outputT tokenised = th_tokenise__repl(code, "repl", tokeniser, &err);
 
-  th_variableT* const restrict output = th_normalise(tokenised, tokeniser->variables, NULL, &err);
-  th_repl__result(output, tokeniser->variables);
+  if(th_typecheck(tokenised, tokeniser->variables, NULL, &err))
+    puts("TYPECHECKS.");
+  else
+    puts("DOES NOT TYPECHECK.");
 
   th_ast_destroy(tokenised);
   return th_error_print(&err, false);

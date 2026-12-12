@@ -32,9 +32,12 @@ static void* th_type_str_construct__r(char* restrict str, const th_astT* const r
 
 // returns vfastarr obj holding string representation of type.
 static void* th_type_str_construct(const th_astT* const restrict ast_type, th_variable_ctxT* const restrict variables){
-  char* restrict str = vfastarr_init(sizeof *str);
-
-  vfastarr_append_nul(str, sizeof *str);
+  char* restrict str = th_type_str_construct__r(
+    vfastarr_init(sizeof *str),
+    ast_type,
+    variables
+  );
+  str = vfastarr_append_nul(str, sizeof *str);
   return str;
 }
 

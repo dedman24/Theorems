@@ -102,7 +102,7 @@ static void th_variable_ctx_init__type(th_variable_ctxT* restrict ctx){
 
   for(size_t i = TH_TYPE_MIN; i < TH_TYPE_MAX; i+=2){
     if(i == TH_TYPE__TYPE) continue;
-    th_type__var_arr[i/2] = th_variable_add(ctx, i, NULL, 0, type, TH_VARSTATE__NONE);
+    th_type__var_arr[i/2] = th_variable_add(ctx, i, th_type__strings[i], strlen(th_type__strings[i]), type, TH_VARSTATE__NONE);
     th_type__var_arr[i/2]->internal.type = th_type__internal_init__id(i);
   }
 }

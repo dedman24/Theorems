@@ -1,0 +1,36 @@
+// this file holds all of the primitives Theorems relies on.
+// TO DEFINE:
+//  refl.
+//  rewrite.
+//  identity stuff.
+//  primitive set of theorems for various operators, perhaps relegated to stdlib.
+//  all basic integer types, defined either as a modulus of the naturals or as raw binary values.
+//    might be easier to prove theorems about the former, logical operations definitely easier on the latter.
+//  all operators on integer types.
+//  all qualifiers.
+
+let void = enum();
+
+let bool = enum(false, true);
+let operator ! : (a: bool) -> bool =
+  match(a)
+    false = true,
+    true = false;
+let operator ~ : (a: bool) -> bool = !a;
+let operator & : (a: bool) -> (b: bool) -> bool =
+  match(a, b)
+    (_, false)   = false,
+    (false, _)   = false,
+    (true, true) = true;
+let operator | : (a: bool) -> (b: bool) -> bool = 
+  match(a, b)
+    (false, false) = false,
+    (true, _)      = true,
+    (_, true)      = true;
+let operator ^ : (a: bool) -> (b: bool) -> bool = 
+  match(a, b)
+    (false, false) = false,
+    (true,  false) = true,
+    (false, true)  = true;
+    (true,  true)  = false;
+let operator + : (a: bool) -> (b: bool) -> bool = a ^ b;

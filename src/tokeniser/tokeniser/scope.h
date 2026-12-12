@@ -19,10 +19,6 @@ typedef struct{
   vfastextT internal;
 } th_tokeniser_scopeT;
 
-static void th_tokeniser_scope_name_put(
-  th_tokeniser_scopeT* const restrict scope,
-  const char* const restrict key, const size_t s_key, const th_nameT id
-);
 
 // initialises scope data.
 static void th_tokeniser_scope_init(th_tokeniser_scopeT* const restrict scope){
@@ -259,17 +255,25 @@ static th_astT* th_tokeniser_scope_program_extract(th_tokeniser_scopeT* const re
 }
 
 
-static void th_tokeniser_scope_name_put(
+// searches for name by string, returns 0 on error.
+static th_nameT th_name_search(
   th_tokeniser_scopeT* const restrict scope,
-  const char* const restrict key, const size_t s_key, const th_nameT id
+  const char* const restrict key, const size_t s_key
 ){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
-  vfastbst_strT* const names = &((th_tokeniser_scope__entryT*)scope->internal.arr + c_scopes)->names;
-  vfastbst_str_put(names, key, s_key, id);
+  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  vfastbst_str_nodeT** restrict curr_node = NULL;
+  for(size_t i = 0; i < c_scopes; i++){
+    const th_nameT seek = vfastbst_str_search(&e_scopes[i].names, key, s_key);
+    if(seek)
+      return seek;
+  }
+  return 0;
 }
 
 // searches for name, creates nameT if it doesn't find any.
-// returns variableT.
+// returns nameT.
 static th_nameT th_name_add__name(
   th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
   const char* const restrict key, const size_t s_key,
@@ -277,6 +281,11 @@ static th_nameT th_name_add__name(
 ){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  for(size_t i = 0; i < c_scopes - 1; i++){
+    const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key, s_key);
+    if(obj) return obj;
+  }
 
   vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&e_scopes[c_scopes - 1].names, key, s_key);
   if(*curr_node)
@@ -297,6 +306,11 @@ static th_variableT* th_name_add__var(
 ){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  for(size_t i = 0; i < c_scopes - 1; i++){
+    const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key, s_key);
+    if(obj) return th_variable_search(variables, obj);
+  }
 
   vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&e_scopes[c_scopes - 1].names, key, s_key);
   if(*curr_node)
@@ -320,23 +334,6 @@ static th_nameT th_name_alias(
   if(*curr_node)
     return (*curr_node)->obj;
   *curr_node = vfastbst_str_node_init(key, s_key, aliased);
-  return 0;
-}
-
-// searches for name by string, returns 0 on error.
-static th_nameT th_name_search(
-  th_tokeniser_scopeT* const restrict scope,
-  const char* const restrict key, const size_t s_key
-){
-  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
-  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
-
-  vfastbst_str_nodeT** restrict curr_node = NULL;
-  for(size_t i = 0; i < c_scopes; i++){
-    const th_nameT seek = vfastbst_str_search(&e_scopes[i].names, key, s_key);
-    if(seek)
-      return seek;
-  }
   return 0;
 }
 
@@ -369,9 +366,7 @@ static void th_tokeniser_scope_state_or(th_tokeniser_scopeT* const restrict scop
 static void th_tokeniser_scope_state_andor(th_tokeniser_scopeT* const restrict scope, const th_tokeniser_stateE operand0, const th_tokeniser_stateE operand1){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   ((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].state = 
-    ((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].state
-      & operand0
-      | operand1;
+    ((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].state & operand0 | operand1;
 }
 
 #endif

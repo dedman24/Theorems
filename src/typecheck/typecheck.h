@@ -21,10 +21,20 @@ static th_variableT* th_typecheck__ast(
 ){
   switch(node->type){
     case TH_AST__PROGRAM:
+      const size_t c_program = vfastarr_elcnt(node->data.program.program, sizeof *node->data.program.program);
+      th_variableT* last = NULL;
+      for(size_t i = 0; i < c_program; i++){
+        last = th_typecheck__ast(node->data.program.program[i], tc, path, err);
+        if(!last)
+          return NULL;
+      }
+      return last;
     case TH_AST__BINARY:
       return th_typecheck_binary(node, tc, path, err);
     case TH_AST__UNARY:
       return th_typecheck_unary(node, tc, path, err);
+    case TH_AST__ID:
+      return th_variable_search(tc->variables, node->data.id)->type;
     default:
       fprintf(stderr, "ERROR: option not currently implemented.\n");
       return NULL;
