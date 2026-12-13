@@ -4,7 +4,8 @@
 // ughhh I hate C so much I love it.
 
 #include "ctx.h"
-#include "scope.h"
+#include "scope/scope.h"
+#include "../../common/linking/vfastbst/vfastbst_rc.h"
 
 struct th_tokeniserS{
   th_variable_ctxT* variables;       // variable data.

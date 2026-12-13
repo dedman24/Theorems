@@ -28,10 +28,6 @@ static int th_ast_type_cmp__single(const th_astT* const s0, const th_astT* const
       const int c0 = th_ast_type_cmp__single(s0->data._binary.s0, s1->data._binary.s0);
       if(c0) return c0;
       return th_ast_type_cmp__single(s0->data._binary.s1, s1->data._binary.s1);
-    case TH_AST__FUNCALL:
-      const int c_fun = th_ast_type_cmp__single(s0->data._funcall.fun, s1->data._funcall.fun);
-      if(c_fun) return c_fun;
-      return th_ast_type_cmp__single(s0->data._funcall.arg, s1->data._funcall.arg);
     default:
       fprintf(stdout, "ERROR: unreachable option in AST reached.\n");
       return 0;

@@ -21,6 +21,7 @@ typedef th_nameT vfastrht_keyT;
 #define VFASTRHT_OBJ_NULL NULL
 
 typedef void* vfastrht_objT;
+
 typedef struct vfastrhtS{
     struct vfastrhtS* restrict under;
     vfastrht_keyT key;

@@ -1,114 +1,28 @@
 #ifndef TH_INTERPRETER_AST_H_INCLUDED
 #define TH_INTERPRETER_AST_H_INCLUDED
 
-#include "ctx.h"                      // ast type.
+#include "ctx.h"                                      // ast type.
 #include "../tok.h"
 #include "../fposT.h"
-#include "../variables/ctx.h"
 #include "../linking/vfastarr.h"
+#include "../../tokeniser/tokeniser/scope/scope.h"
 
 // stdlib includes.
 #include "stdlib.h"                   // malloc, free.
 #include "stdbool.h"                  // boolean types.
 
-typedef struct th_astS th_astT;
-
-typedef struct{
-  th_astT* condition;
-  th_astT* success;
-  th_astT* failure;
-} th_ast__ifT;
-
-typedef struct{
-  th_astT* init;
-  th_astT* condition;
-  th_astT* update;
-  th_astT* code;
-} th_ast__forT;
-
-typedef struct{
-  th_astT** code;                    // vfastarr.
-} th_ast__deferT;
-
-typedef struct{
-  th_astT* condition;
-  th_astT** code;                    // vfastarr.
-  bool dowhile;                       // if true, this is a do-while statement; else it's a while.
-} th_ast__whileT;
-
-typedef struct{
-  th_nameT id;
-  th_astT** cases;                   // vfastarr.
-} th_ast__switchT;
-
-typedef struct{
-  th_astT* src;
-} th_ast__unaryT;
-
-typedef struct{
-  th_astT* s0;                       // right argument.
-  th_astT* s1;                       // left argument.
-} th_ast__binaryT;
-
-typedef struct{
-  th_astT* fun;                      // function to call.
-  th_astT* arg;                      // argument to function; multiple arguments through tuples.
-} th_ast__funcallT;
-
-typedef struct{
-  th_astT** program;                 // vfastarr.
-} th_ast__programT;
-
-typedef struct{
-  th_astT* type;                      // type.
-  th_astT* expr;                      // expression var is equal to.
-  th_variableT* var;                  // variable itself.
-} th_ast__declarationT;
-
-// one for each possible representation an AST node takes.
-typedef enum{
-  TH_AST__ID,
-  TH_AST__IF,
-  TH_AST__FOR,
-  TH_AST__DEFER,
-  TH_AST__WHILE,
-  TH_AST__SWITCH,
-  TH_AST__UNARY,
-  TH_AST__BINARY,
-  TH_AST__FUNCALL,
-  TH_AST__PROGRAM,
-  TH_AST__DECLARATION,
-} th_ast_typeT;
-
-struct th_astS{
-  th_tokT op;
-  th_fposT line;
-  th_fposT offset;
-// tagged unions in C would also reduce how much one has to write -_-...
-  th_ast_typeT type;
-  union{
-    th_nameT             id;           // TH_TOK__NAME, TH_TOK__VALUE, TH_TOK__CHAR, TH_TOK__STRING.
-    th_ast__ifT          _if;          // if statements, ternary if.
-    th_ast__forT         _for;         // for statements.
-    th_ast__deferT       _defer;       // defer blocks.
-    th_ast__whileT       _while;       // while statements.
-    th_ast__switchT      _switch;      // switch statements.
-    th_ast__unaryT       _unary;       // unary ops.
-    th_ast__binaryT      _binary;      // binary ops.
-    th_ast__funcallT     _funcall;     // function call.
-    th_ast__programT     program;      // all of the program.
-    th_ast__declarationT _declaration; // variable declarations.
-  } data;
-};
+static th_astT* th_ast_acquire(th_astT* const restrict node){
+  if(node) node->rc++;
+  return node;
+}
 
 // initialises abstract syntax tree normally.
 // does not touch internals.
-static th_astT* th_ast_init__weak(
-  const th_tokT op, const th_fposT line, const th_fposT offset,
-  const th_ast_typeT type
-){
+// NEVER USE!
+static th_astT* th_ast_init__weak(const th_tokT op, const th_fposT line, const th_fposT offset, const th_ast_typeT type, const th_ast_idT id){
   th_astT* const restrict node = calloc(1, sizeof(*node));
 
+  node->id = id;
   node->op = op;
   node->line = line;
   node->offset = offset;
@@ -117,122 +31,117 @@ static th_astT* th_ast_init__weak(
   return node;
 }
 
-// node->data initialised by _whoever receives it_, although some minor work done here.
-// automatically sets *reference to node when not NULL.
-static th_astT* th_ast_init(
-  const th_tokT op, const th_fposT line, const th_fposT offset,
-  const th_ast_typeT type
-){
-  th_astT* const restrict node = th_ast_init__weak(op, line, offset, type);
+static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(
+    scope,
+    (const uint32_t[]){id, id >> 32, 0, TH_TOK__NAME}
+  );
+  if(cse) return cse;
 
-  switch(type){
-    case TH_AST__DEFER:
-      node->data._defer.code = vfastarr_init(sizeof(*node->data._defer.code));
-      break;
-    case TH_AST__WHILE:
-      node->data._while.code = vfastarr_init(sizeof(*node->data._while.code));
-      break;
-    case TH_AST__SWITCH:
-      node->data._switch.cases = vfastarr_init(sizeof(*node->data._switch.cases));
-      break;
-    case TH_AST__PROGRAM:
-      node->data.program.program = vfastarr_init(sizeof(*node->data.program.program));
-      break;
-    default: break;
-  }
-
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__NAME, line, offset, TH_AST__ID, scope->curr_id++);
+  node->data.id = id;
   return node;
 }
 
-static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset){
-  th_astT* const restrict node = th_ast_init__weak(TH_TOK__NAME, line, offset, TH_AST__ID);
-  node->data.id = id;
+static th_astT* th_ast_init_if(
+  th_astT* const condition, th_astT* const success, th_astT* const failure,
+  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
+){
+// no CSE because is pointless, or so seems to me.
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__IF, line, offset, TH_AST__IF, scope->curr_id++);
+  node->data._if.condition = th_ast_acquire(condition); 
+  node->data._if.success   = th_ast_acquire(success);
+  node->data._if.failure   = th_ast_acquire(failure);
+  return node;
+}
+
+static th_astT* th_ast_init_for(
+  th_astT* const init, th_astT* const condition, th_astT* const update, th_astT* const code,
+  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
+){
+// no CSE because is pointless.
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__FOR, line, offset, TH_AST__FOR, scope->curr_id++);
+  node->data._for.init = th_ast_acquire(init);
+  node->data._for.condition = th_ast_acquire(condition);
+  node->data._for.update = th_ast_acquire(update);
+  node->data._for.code = th_ast_acquire(code);
+  return node;
+}
+
+static th_astT* th_ast_init_defer(th_astT* const code, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
+// no CSE because is pointless.
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__DEFER, line, offset, TH_AST__DEFER, scope->curr_id++);
+  node->data._defer.code = th_ast_acquire(code);
+  return node;
+}
+
+static th_astT* th_ast_init_while(
+  th_astT* const condition, th_astT* const code, const bool dowhile,
+  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
+){
+// no CSE because is pointless.
+  th_astT* const restrict node = th_ast_init__weak(dowhile? TH_TOK__DO: TH_TOK__WHILE, line, offset, TH_AST__WHILE, scope->curr_id++);
+  node->data._while.condition = th_ast_acquire(condition);
+  node->data._while.code = th_ast_acquire(code);
+  node->data._while.dowhile = dowhile;
+  return node;
+}
+
+static th_astT* th_ast_init_match(
+  th_astT* const expr, th_astT* const cases,
+  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
+){
+// no CSE because is pointless.
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__MATCH, line, offset, TH_AST__MATCH, scope->curr_id++);
+  node->data._match.expr = th_ast_acquire(expr);
+  node->data._match.cases = th_ast_acquire(cases);
+  return node;
+}
+
+static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, (const uint32_t[]){src->id, 0, 0, tok});
+  if(cse) return cse;
+
+  th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__UNARY, scope->curr_id++);
+  node->data._unary.src = th_ast_acquire(src);
+  return node;
+}
+
+static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, (const uint32_t[]){s0->id, s1->id, 0, tok});
+  if(cse) return cse;
+
+  th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__BINARY, scope->curr_id++);
+  node->data._binary.s0 = th_ast_acquire(s0);
+  node->data._binary.s1 = th_ast_acquire(s1);
+  return node;
+}
+
+// only one that does not fully initialise node.
+static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
+// no CSE because is pointless.
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__OPENED_CURLY_BRACKET, line, offset, TH_AST__PROGRAM, scope->curr_id++);
+  node->data.program.program = vfastarr_init(sizeof *node->data.program.program);
+  return node;
+}
+
+static th_astT* th_ast_init_declaration(
+  th_astT* const type, th_astT* const expr, th_astT* const var,
+  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
+){
+  th_astT* const restrict node = th_ast_init__weak(TH_TOK__LET, line, offset, TH_AST__DECLARATION, scope->curr_id++);
+  node->data._declaration.type = th_ast_acquire(type);
+  node->data._declaration.expr = th_ast_acquire(expr);
+  node->data._declaration.var  = th_ast_acquire(var);
   return node;
 }
 
 // id id & 1, makes id ast node out of it.
 // otherwise returns id casted to astT.
-static th_astT* th_ast_make_id(const th_nameT id, const th_fposT line, const th_fposT offset){
+static th_astT* th_ast_make_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
   if(!(id & 1)) return (th_astT*)id;
-  return th_ast_init_id(id, line, offset);
+  return th_ast_init_id(id, line, offset, scope);
 }
-
-static th_astT* th_ast_clone__recursive(th_astT* const restrict src);
-
-static th_astT** th_ast_clone__array(th_astT** const restrict src){
-  if(!src) return NULL;
-
-  const size_t c_src = vfastarr_elcnt(src, sizeof(*src));
-  th_astT** const restrict dst = vfastarr_init_explicit(c_src, c_src, sizeof(*src));
-
-  for(size_t i = 0; i < c_src; i++)
-    dst[i] = th_ast_clone__recursive(src[i]);
-
-  return dst;
-}
-
-static th_astT* th_ast_clone__recursive(th_astT* const restrict src){
-  th_astT* const restrict node = malloc(sizeof(*node));
-
-  node->op = src->op;
-  node->line = src->line;
-  node->offset = src->offset;
-  node->type = src->type;
-
-  switch(src->type){
-    case TH_AST__ID:
-      node->data.id = src->data.id;
-      break;
-    case TH_AST__IF:
-      node->data._if.condition = th_ast_clone__recursive(src->data._if.condition);
-      node->data._if.success = th_ast_clone__recursive(src->data._if.success);
-      node->data._if.failure = th_ast_clone__recursive(src->data._if.failure);
-      break;
-    case TH_AST__FOR:
-      node->data._for.init = th_ast_clone__recursive(src->data._for.init);
-      node->data._for.condition = th_ast_clone__recursive(src->data._for.condition);
-      node->data._for.update = th_ast_clone__recursive(src->data._for.update);
-      node->data._for.code = th_ast_clone__recursive(src->data._for.code);
-      break;
-    case TH_AST__DEFER:
-      node->data._defer.code = th_ast_clone__array(src->data._defer.code);
-      break;
-    case TH_AST__WHILE:
-      node->data._while.condition = th_ast_clone__recursive(src->data._while.condition);
-      node->data._while.code = th_ast_clone__array(src->data._while.code);
-      break;
-    case TH_AST__SWITCH:
-      node->data._switch.cases = th_ast_clone__array(src->data._switch.cases);
-      break;
-    case TH_AST__UNARY:
-      node->data._unary.src = th_ast_clone__recursive(src->data._unary.src);
-      break;
-    case TH_AST__BINARY:
-      node->data._binary.s0 = th_ast_clone__recursive(src->data._binary.s0);
-      node->data._binary.s1 = th_ast_clone__recursive(src->data._binary.s1);
-      break;
-    case TH_AST__FUNCALL:
-      node->data._funcall.fun = th_ast_clone__recursive(src->data._funcall.fun);
-      node->data._funcall.arg = th_ast_clone__recursive(src->data._funcall.arg);
-      break;
-    case TH_AST__PROGRAM:
-      node->data.program.program = th_ast_clone__array(src->data.program.program);
-      break;
-    case TH_AST__DECLARATION: 
-      node->data._declaration.type = th_ast_clone__recursive(src->data._declaration.type);
-      node->data._declaration.expr = th_ast_clone__recursive(src->data._declaration.expr);
-      node->data._declaration.var = src->data._declaration.var;
-      break;
-  }
-
-  return node;
-}
-
-static th_astT* th_ast_clone(th_astT* const restrict src){
-  return th_ast_clone__recursive(src);
-}
-
-static void th_ast_destroy(th_astT* const restrict node);
 
 // destroys th_astT* array initialised with vfastarr.
 // may be passed NULL, still handles it.
@@ -263,14 +172,15 @@ static void th_ast_destroy(th_astT* const restrict node){
       th_ast_destroy(node->data._for.code);
       break;
     case TH_AST__DEFER:
-      th_ast_destroy__array(node->data._defer.code);
+      th_ast_destroy(node->data._defer.code);
       break;
     case TH_AST__WHILE:
       th_ast_destroy(node->data._while.condition);
-      th_ast_destroy__array(node->data._while.code);
+      th_ast_destroy(node->data._while.code);
       break;
-    case TH_AST__SWITCH:
-      th_ast_destroy__array(node->data._switch.cases);
+    case TH_AST__MATCH:
+      th_ast_destroy(node->data._match.expr);
+      th_ast_destroy(node->data._match.cases);
       break;
     case TH_AST__UNARY:
       th_ast_destroy(node->data._unary.src);
@@ -278,10 +188,6 @@ static void th_ast_destroy(th_astT* const restrict node){
     case TH_AST__BINARY:
       th_ast_destroy(node->data._binary.s0);
       th_ast_destroy(node->data._binary.s1);
-      break;
-    case TH_AST__FUNCALL:
-      th_ast_destroy(node->data._funcall.fun);
-      th_ast_destroy(node->data._funcall.arg);
       break;
     case TH_AST__PROGRAM:
       th_ast_destroy__array(node->data.program.program);
@@ -325,14 +231,15 @@ static void th_ast_destroy_section(th_astT* const node, const th_astT* const tar
       th_ast_destroy_section(node->data._for.code, target);
       break;
     case TH_AST__DEFER:
-      th_ast_destroy_section__array(node->data._defer.code, target);
+      th_ast_destroy_section(node->data._defer.code, target);
       break;
     case TH_AST__WHILE:
       th_ast_destroy_section(node->data._while.condition, target);
-      th_ast_destroy_section__array(node->data._while.code, target);
+      th_ast_destroy_section(node->data._while.code, target);
       break;
-    case TH_AST__SWITCH:
-      th_ast_destroy_section__array(node->data._switch.cases, target);
+    case TH_AST__MATCH:
+      th_ast_destroy_section(node->data._match.expr, target);
+      th_ast_destroy_section(node->data._match.cases, target);
       break;
     case TH_AST__UNARY:
       th_ast_destroy_section(node->data._unary.src, target);
@@ -340,10 +247,6 @@ static void th_ast_destroy_section(th_astT* const node, const th_astT* const tar
     case TH_AST__BINARY:
       th_ast_destroy_section(node->data._binary.s0, target);
       th_ast_destroy_section(node->data._binary.s1, target);
-      break;
-    case TH_AST__FUNCALL:
-      th_ast_destroy_section(node->data._funcall.fun, target);
-      th_ast_destroy_section(node->data._funcall.arg, target);
       break;
     case TH_AST__PROGRAM:
       th_ast_destroy_section__array(node->data.program.program, target);

@@ -1,8 +1,9 @@
 #ifndef TH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
 #define TH_COMMON_VARIABLES_DEFINITIONS_H_INCLUDED
 
+#include "ctx.h"                    // variables.
 #include "../tok.h"                 // nameT & frens.
-#include "../ast/ast.h"             // ast stuff.
+#include "../ast/ctx.h"             // ast stuff.
 #include "../linking/vfastarr.h"    // vfastarr stuff.
 
 // stdlib includes.
@@ -104,21 +105,13 @@ static th_type__internalT* th_type__internal_init(){
   return t;
 }
 
-static th_type__internalT* th_type__internal_init__id(const th_nameT id){
+static th_type__internalT* th_type__internal_init__id(const th_nameT id, th_tokeniser_scopeT* const restrict scope){
   th_type__internalT* const restrict t = malloc(sizeof(*t));
 // sets t->tree to this node.
-  t->tree = th_ast_init_id(id, 0, 0);
+  t->tree = th_ast_init_id(id, 0, 0, scope);
   t->rc = 1;
 
   return t;
-}
-
-static th_type__internalT* th_type__internal_clone(th_type__internalT* const restrict src){
-  th_type__internalT* const restrict dst = th_type__internal_init();
-
-  dst->tree = th_ast_clone(src->tree);
-
-  return dst;
 }
 
 static th_type__internalT* th_type__internal_acquire(th_type__internalT* const restrict t){

@@ -123,7 +123,7 @@ static void th_tokeniser_op__semicolon(th_tokeniserT* const restrict tokeniser){
   const size_t c_values = vfastarr_elcnt(level->values, sizeof *level->values);
 
   for(size_t i = 0; i < c_values; i++){
-    th_astT* const node = th_ast_make_id(level->values[i], tokeniser->line, tokeniser->offset);
+    th_astT* const node = th_ast_make_id(level->values[i], tokeniser->line, tokeniser->offset, &tokeniser->scope);
     level->program->data.program.program = vfastarr_append(
       level->program->data.program.program,
       &node,

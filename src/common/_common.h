@@ -24,5 +24,6 @@
 #include "linking/vfasttask/vfasttask.h"
 #include "linking/vfastbst/vfastbst_rc.h"
 #include "linking/vfastbst/vfastbst_str.h"
+#include "linking/vfastbst/vfastbst_128.h"
 
 #endif

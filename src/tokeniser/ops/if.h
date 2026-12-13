@@ -13,7 +13,6 @@ static void th_tokeniser_op__if(th_tokeniserT* const restrict tokeniser, rcT* co
     return;
   }
 // TH_TOK__IF, TH_TOK__QUESTION behave the exact same in operations. we use TH_TOK__IF for both in the AST node.
-  th_astT* const restrict node = th_ast_init(TH_TOK__IF, tokeniser->line, tokeniser->offset, TH_AST__IF);
   th_nameT id_failure, id_success, id_condition;
   if(
     !(id_failure = th_tokeniser_scope_values_pull(&tokeniser->scope)) ||
@@ -24,11 +23,15 @@ static void th_tokeniser_op__if(th_tokeniserT* const restrict tokeniser, rcT* co
     return;
   }
 
-  node->data._if.failure   = th_ast_make_id(id_failure,   tokeniser->line, tokeniser->offset);
-  node->data._if.success   = th_ast_make_id(id_success,   tokeniser->line, tokeniser->offset);
-  node->data._if.condition = th_ast_make_id(id_condition, tokeniser->line, tokeniser->offset);
-
-  th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
+  th_tokeniser_scope_values_push(
+    &tokeniser->scope, 
+    (th_nameT)th_ast_init_if(
+      th_ast_make_id(id_condition, tokeniser->line, tokeniser->offset, &tokeniser->scope),
+      th_ast_make_id(id_success,   tokeniser->line, tokeniser->offset, &tokeniser->scope),
+      th_ast_make_id(id_failure,   tokeniser->line, tokeniser->offset, &tokeniser->scope),
+      tokeniser->line, tokeniser->offset, &tokeniser->scope
+    )
+  );
 }
 
 // tokenises if statement/code correctly.

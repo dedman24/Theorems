@@ -1,48 +1,39 @@
-### Changelog 2026/12/12.
- - added `operator` keyword, fixed some stuff regarding tokens.
- - added arena allocator in `linking/alloc`.
- - single `let` statement now desugars to multiple in tokenisation; `let` ast node only supports introducing one var.
- - reworked how scopes work; variables in higher scopes cannot replace those in lower ones.
-
- - proper typechecking for simple expressions, like `1 + 2;`.
+### Changelog 2026/12/13.
+ - removed `vfastarr` component from all but program ast stuff.
+ - removed cloning functions, useless as we now prioritise sharing AST nodes.
+ - reworked how AST nodes are initialised.
+ - added support for CSE of certain nodes (unary, binary, ID).
+ - function calls as normal binary operations and not as special case.
 
 ### pending changes.
  - arrays.
- - support for `for`, `exists` in types.
+ - support for `for`, `exists` keywords in types.
+ - support for `let operator`, `let subtype`.
 
 > `BEGIN snca;`
 
-I NEED to work HARDER!!!
+imagine if I worked hard 24/7, _how much work I'd complete_. LORD help me become the best version of myself.
 
-to support types like `i8`, `i32` and so on we need a better approach than just defining them in code; this is bound to lead to _soundness holes_ or errors.\
-we need smth like a `stdcompiler.th` file to be included on startup for all programs that provides those basic definitions Theorems relies on.
+in DTT, under the same ctx, a term has a fixed meaning and it always evaluates to a single thing.\
+we can build a _list of known replaceable variables_ under a ctx as a list of bsts using (_trivially_) strings as indices (the raw type) and as obj the relevant normalised type ID. this way, we can _reuse_ common normalised types. this should be quite fast.
 
-`let i8 : type = ...;`\
-`let subtype x: i8 -> i16 = ...;`\
-`let subtype x: i8 -> i32 = ...;`\
-`let subtype x: i8 -> i64 = ...;`
+non-tokenised types present various differences; take `*i32` and `* i32`; we compare the resulting abstract syntax tree. \
+we therefore use the resulting type AST as an index (constructing one, while not the _cheapest thing_, is cheaper than normalisation).
 
-should we allow subtype chaining?\
-if `i8` is a subtype of `i16` and `i16` is a subtype of `i32`, then `i8` should be a subtype of `i32`.\
-the issue arises when checking how to handle said subtypes and how to figure out what conversion rule to apply to `i8`.\
-I don't know, it leads to programs being less verbose...
+what scope level do we place it at?\
+of course, _the lowest one possible_, which is the highest scope out of all variables.\
+take the following example:
+`let x : vec n m = ...;`\
+`...`\
+`{`\
+`   let y : vec n m = ...;`\
+`   ...`\
+`}`\
+it would make little sense for `x`, `y` to use _different_ types; if we added to the current scope, _exactly this would happen_.\
+imagine if `vec n m` was a very expensive compuation; we'd have to _repeat it twice_. that would not do.
 
-I need to implement a proper typechecking algorithm, or at least make my own.\
-it must:
- - strongly reuse types across different objects _before_ normalisations.
- - be very efficient and conservative in what it allocates.
- - not produce, or possibly discard, `variableT` objects that are not needed anymore.
-
-most types in programs are quite simple.\
-uhh idk I just want a fast algorithm o algo.
-
-reusing types is hard, possibly not manageable, because under different contexts `vec n m` can have different meanings. we can't normalise all to the same normal form.\
-tokenisation makes variable names globally unique in the form of a 32-bit ID; in a given ctx we can have `vec n m` have a specific meaning different to all. at least we can tokenise _some_ of the program.
-
-ughh I'm so scared to make a decision I don't want to be too hasty and create baggage but indecisiveness leads to _nothing_.
-
-adding new variables to a ctx changes it, but it keeps old bindings valid.\
-this is not true for C-style scopes, where variables in higher scopes change the meaning of ones in lower ones, but it _can_ be true if we enforce that higher scopes cannot overwrite variables in lower ones. literally nothing changes, perhaps this is unintuitive to some programmers but idgafQ.\
+how do we figure out what the lowest scope level is?\
+idk add a function, `th_name_lvl` or smth.
 
 > `END snca;`
 

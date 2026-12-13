@@ -10,7 +10,7 @@
 #include "../linking/rc.h"                  // reference-counted strings.
 #include "../linking/vfastarr.h"            // vfastarr functions.
 
-#include "../ast/ast.h"                     // abstract syntax tree, for type handling. allows arbitrarily complex propositions as types.
+#include "../ast/fwd.h"                     // abstract syntax tree, for type handling. allows arbitrarily complex propositions as types.
 
 // stdlib includes.
 #include "stddef.h"         // size_t, NULL.
@@ -94,26 +94,26 @@ static th_variableT* th_variable_search(th_variable_ctxT* const restrict ctx, co
   return vfastrht_search_elem(ctx->correspondences, id);
 }
 
-static void th_variable_ctx_init__type(th_variable_ctxT* restrict ctx){
+static void th_variable_ctx_init__type(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){
   th_variableT* const restrict type = th_variable_add(ctx, TH_TYPE__TYPE, NULL, 0, NULL, TH_VARSTATE__NONE);
   type->type = type;
-  type->internal.type = th_type__internal_init__id(TH_TYPE__TYPE);
+  type->internal.type = th_type__internal_init__id(TH_TYPE__TYPE, scope);
   th_type__var_arr[TH_TYPE__TYPE/2] = type;
 
   for(size_t i = TH_TYPE_MIN; i < TH_TYPE_MAX; i+=2){
     if(i == TH_TYPE__TYPE) continue;
     th_type__var_arr[i/2] = th_variable_add(ctx, i, th_type__strings[i], strlen(th_type__strings[i]), type, TH_VARSTATE__NONE);
-    th_type__var_arr[i/2]->internal.type = th_type__internal_init__id(i);
+    th_type__var_arr[i/2]->internal.type = th_type__internal_init__id(i, scope);
   }
 }
 
-static th_variable_ctxT* th_variable_ctx_init(th_variable_ctxT* restrict ctx){
+static th_variable_ctxT* th_variable_ctx_init(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){
   if(!ctx) ctx = malloc(sizeof(*ctx));
 
   ctx->correspondences = vfastrht_table_init();
   ctx->id_name = TH_NAME__ID_START;
 // order is important; ctx_init__type MUST be ahead of any other init function.
-  th_variable_ctx_init__type(ctx);
+  th_variable_ctx_init__type(ctx, scope);
   th_variable_ctx_init__basic(ctx);
   return ctx;
 }

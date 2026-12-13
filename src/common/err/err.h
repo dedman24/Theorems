@@ -4,7 +4,7 @@
 // this library handles errors.
 
 #include "../fposT.h"                   // fpos type.
-#include "../ast/ast.h"                 // abstract syntax tree stuff.
+#include "../ast/ctx.h"                 // abstract syntax tree stuff.
 #include "../ast/typing.h"              // th_type_str_construct.
 #include "../linking/rc.h"              // reference-counted strings.
 #include "../ansi_colours.h"            // terminal colours.

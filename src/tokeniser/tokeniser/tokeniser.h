@@ -5,12 +5,12 @@
 
 #include "ctx.h"
 #include "name.h"
-#include "scope.h"
 #include "ctx_full.h"
+#include "scope/scope.h"
 
 static void th_tokeniser_init(th_tokeniserT* const restrict tokeniser){
   th_tokeniser_scope_init(&tokeniser->scope);
-  tokeniser->variables = th_variable_ctx_init(NULL);
+  tokeniser->variables = th_variable_ctx_init(NULL, &tokeniser->scope);
   tokeniser->immed = VFASTBST_STR_INIT;
   tokeniser->files = VFASTBST_RC_INIT;
 

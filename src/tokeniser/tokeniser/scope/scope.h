@@ -3,31 +3,38 @@
 
 // handles scoping stuff.
 
-#include "ctx.h"
-#include "state.h"
-#include "../../common/_common.h"
+#include "ctx.h"                    // actual scope stuff.
+#include "../ctx.h"
+#include "../state.h"
+#include "../../../common/linking/vfastbst/vfastbst_str.h"
+#include "../../../common/linking/vfastbst/vfastbst_128.h"
 
-typedef struct{
-  th_astT* program;
-  th_tokT* ops;
-  th_nameT* values;
-  vfastbst_strT names;
-  th_tokeniser_stateE state;
-} th_tokeniser_scope__entryT;
+// stdlib includes.
+#include "alloca.h"                 // EVIL stack allocation.
 
-typedef struct{
+struct th_tokeniser_scopeS{
   vfastextT internal;
-} th_tokeniser_scopeT;
+  th_ast_idT curr_id;
+};
 
+typedef struct{
+  th_astT* program;                 // actual program.
+  th_tokT* ops;                     // \ state needed by tokeniser algorithm.
+  th_nameT* values;                 // /
+  vfastbst_strT names;              // names of operands.
+  vfastbst_128T nodes;              // AST nodes used for CSE.
+  th_tokeniser_stateE state;        // state of tokeniser algorithm at curr scope lvl.
+} th_tokeniser_scope__entryT;
 
 // initialises scope data.
 static void th_tokeniser_scope_init(th_tokeniser_scopeT* const restrict scope){
 // program scope.
   th_tokeniser_scope__entryT entry = {
-    .program = th_ast_init(TH_TOK__NONE, 0, 0, TH_AST__PROGRAM),
+    .program = th_ast_init_program(0, 0, scope),
     .ops     = vfastarr_init(sizeof *entry.ops),
     .values  = vfastarr_init(sizeof *entry.values),
     .names   = VFASTBST_STR_INIT,
+    .nodes   = VFASTBST_128_INIT,
     .state   = TH_TOKENISER_STATE_INIT
   };
 
@@ -65,10 +72,11 @@ static size_t th_tokeniser_scope_countof(th_tokeniser_scopeT* const restrict sco
 
 static void th_tokeniser_scope_inc(th_tokeniser_scopeT* const restrict scope){
   th_tokeniser_scope__entryT entry = {
-    .program = th_ast_init(TH_TOK__NONE, 0, 0, TH_AST__PROGRAM),
+    .program = th_ast_init_program(0, 0, scope),
     .ops     = vfastarr_init(sizeof *entry.ops),
     .values  = vfastarr_init(sizeof *entry.values),
     .names   = VFASTBST_STR_INIT,
+    .nodes   = VFASTBST_128_INIT,
     .state   = TH_TOKENISER_STATE_INIT
   };
 
@@ -98,6 +106,7 @@ static bool th_tokeniser_scope_dec(
   vfastarr_destroy(e_scopes[c_scopes - 1].ops);
   vfastarr_destroy(e_scopes[c_scopes - 1].values);
   vfastbst_str_destroy(&e_scopes[c_scopes - 1].names);
+  vfastbst_128_destroy(&e_scopes[c_scopes - 1].nodes);
   vfastext_remove(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   return true;
 }
@@ -250,7 +259,7 @@ static th_astT* th_tokeniser_scope_program_pull(th_tokeniser_scopeT* const restr
 static th_astT* th_tokeniser_scope_program_extract(th_tokeniser_scopeT* const restrict scope){
   th_tokeniser_scope__entryT* const e_scopes = &((th_tokeniser_scope__entryT*)scope->internal.arr)[0];
   th_astT* const program0 = e_scopes->program;
-  e_scopes->program = th_ast_init(TH_TOK__NONE, 0, 0, TH_AST__PROGRAM);
+  e_scopes->program = th_ast_init_program(0, 0, scope);
   return program0;
 }
 
@@ -274,7 +283,7 @@ static th_nameT th_name_search(
 
 // searches for name, creates nameT if it doesn't find any.
 // returns nameT.
-static th_nameT th_name_add__name(
+static th_nameT th_name_add(
   th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
   const char* const restrict key, const size_t s_key,
   const th_variable_stateT state
@@ -297,30 +306,6 @@ static th_nameT th_name_add__name(
   return id;
 }
 
-// searches for name, creates nameT if it doesn't find any.
-// returns variableT.
-static th_variableT* th_name_add__var(
-  th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
-  const char* const restrict key, const size_t s_key,
-  const th_variable_stateT state
-){
-  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
-  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
-
-  for(size_t i = 0; i < c_scopes - 1; i++){
-    const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key, s_key);
-    if(obj) return th_variable_search(variables, obj);
-  }
-
-  vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&e_scopes[c_scopes - 1].names, key, s_key);
-  if(*curr_node)
-    return th_variable_search(variables, (*curr_node)->obj);
-
-  const th_nameT id = th_variable_name(variables);
-  *curr_node = vfastbst_str_node_init(key, s_key, id);
-  return th_variable_add(variables, id, key, s_key, NULL, state);
-}
-
 // adds name alias to given variable.
 // returns 0 if successful, proper name if it isn't.
 static th_nameT th_name_alias(
@@ -335,6 +320,63 @@ static th_nameT th_name_alias(
     return (*curr_node)->obj;
   *curr_node = vfastbst_str_node_init(key, s_key, aliased);
   return 0;
+}
+
+// returns depth of scope element is in, -1 if missing.
+static size_t th_name_lvl(
+  th_tokeniser_scopeT* const restrict scope,
+  const char* const restrict key, const size_t s_key
+){
+  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  for(size_t i = 0; i < c_scopes; i++){
+    const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key, s_key);
+    if(obj) return i;
+  }
+  return -1;
+}
+
+// returns highest depth out of all keys.
+// > HELP! the keys are chasing me!
+// < KEYS KEYS KEYS! O ALGO, O ALGO, O ALGOOOOOOOOOOOO!
+static size_t th_name_lvl_highest(
+  th_tokeniser_scopeT* const restrict scope,
+  const char* key[], const size_t s_key[], const size_t cnt
+){
+  uint8_t* found = alloca((cnt/8) + (cnt%8 != 0));          // 'leddit convinced me alloca le bad!1!' stfu.
+  memset(found, 0, (cnt/8) + (cnt%8 != 0));
+
+  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  size_t highest = 0;
+  for(size_t i = 0; i < c_scopes; i++){
+    for(size_t j = 0; j < cnt; j++){
+      if(found[j/8] >> j%8 & 1) continue;
+      const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key[j], s_key[j]);
+      if(obj)
+        found[j/8] |= 1 << j%8;
+      highest = i;
+    }
+  }
+  return highest;
+}
+
+
+// heavily reliant on the assumption that a th_ast_idT == uint32_t underneath.
+// returns NULL if it doesn't find anything.
+static th_astT* th_tokeniser_scope_ast_search(th_tokeniser_scopeT* const restrict scope, const uint32_t key[4]){
+const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  vfastbst_str_nodeT** restrict curr_node = NULL;
+  for(size_t i = 0; i < c_scopes; i++){
+    th_astT* seek = vfastbst_128_search(&e_scopes[i].nodes, key);
+    if(seek)
+      return seek;
+  }
+  return NULL;
 }
 
 

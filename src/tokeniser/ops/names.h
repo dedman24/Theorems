@@ -17,9 +17,14 @@ static void th_tokeniser_op__name_push(th_tokeniserT* const restrict tokeniser, 
     return;
   }
   const th_nameT prev = th_tokeniser_scope_values_pull(&tokeniser->scope);
-  th_astT* const restrict foo = th_ast_init(TH_TOK__FUNCALL, tokeniser->line, tokeniser->offset, TH_AST__FUNCALL);
-  foo->data._funcall.arg = th_ast_make_id(name, tokeniser->line, tokeniser->line);
-  th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)foo);
+  th_tokeniser_scope_values_push(
+    &tokeniser->scope,
+    (th_nameT)th_ast_init_binary(
+      th_ast_make_id(prev, tokeniser->line, tokeniser->line, &tokeniser->scope),
+      th_ast_make_id(name, tokeniser->line, tokeniser->line, &tokeniser->scope),
+      TH_TOK__FUNCALL, tokeniser->line, tokeniser->offset, &tokeniser->scope
+    )
+  );
 }
 
 // save for declarations, always returns code + len.
@@ -27,7 +32,7 @@ static const char* th_tokeniser_op__name(
   th_tokeniserT* const restrict tokeniser, const char* const restrict code, const size_t len,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  const th_nameT name = th_name_add__name(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
+  const th_nameT name = th_name_add(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
   th_tokeniser_op__name_push(tokeniser, name);
   th_tokeniser_scope_state_andor(&tokeniser->scope, ~TH_TOKENISER__UNARY_ALLOWED, TH_TOKENISER__PREV_WAS_NAME);
   return code + len;

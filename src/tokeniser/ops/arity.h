@@ -23,17 +23,16 @@ static th_tokT th_tokeniser_unary_tok(const th_tokT op){
 static th_astT* th_tokeniser_op__get_node(th_tokeniserT* const restrict tokeniser, rcT* const restrict path, th_error_ctxT* const restrict err){
   const th_nameT id_src = th_tokeniser_scope_values_pull(&tokeniser->scope);
   if(!id_src){            // not enough operands.
-    th_astT* node = th_ast_init(TH_TOK__NAME, tokeniser->line, tokeniser->offset, TH_AST__ID);
-    th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
+    th_tokeniser_scope_values_push(
+      &tokeniser->scope,
+      (th_nameT)th_ast_init_id(0, tokeniser->line, tokeniser->offset, &tokeniser->scope)       // what do we even do here?
+    );
     th_error_report(TH_ERROR__AST_TOO_FEW_OPERANDS, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return NULL;
   }
 
-  if(id_src & 1){
-    th_astT* const restrict src = th_ast_init(TH_TOK__NAME, tokeniser->line, tokeniser->offset, TH_AST__ID);
-    src->data.id = id_src;
-    return src;
-  }
+  if(id_src & 1)
+    return th_ast_init_id(id_src, tokeniser->line, tokeniser->offset, &tokeniser->scope);
   return (th_astT*)id_src;
 }
 
@@ -44,9 +43,10 @@ static void th_tokeniser_op__unary(
 ){
   th_astT* const restrict src = th_tokeniser_op__get_node(tokeniser, path, err);
   if(!src) return;
-  th_astT* node = th_ast_init(tok, tokeniser->line, tokeniser->offset, TH_AST__UNARY);
-  node->data._unary.src = src;
-  th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
+  th_tokeniser_scope_values_push(
+    &tokeniser->scope,
+    (th_nameT)th_ast_init_unary(src, tok, tokeniser->line, tokeniser->offset, &tokeniser->scope)
+  );
 }
 
 // generates AST node holding 'tok' as a binary operation.
@@ -58,11 +58,10 @@ static void th_tokeniser_op__binary(
            *const restrict src1 = th_tokeniser_op__get_node(tokeniser, path, err);
   if(!src0 || !src1) return;
 
-// we add to src->up always and we modify the upper node appropriately.
-  th_astT* node = th_ast_init(tok, tokeniser->line, tokeniser->offset, TH_AST__BINARY);
-  node->data._binary.s0 = src0;
-  node->data._binary.s1 = src1;
-  th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
+  th_tokeniser_scope_values_push(
+    &tokeniser->scope,
+    (th_nameT)th_ast_init_binary(src0, src1, tok, tokeniser->line, tokeniser->offset, &tokeniser->scope)
+  );
 }
 
 

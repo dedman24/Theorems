@@ -33,7 +33,7 @@ static const char* th_tokeniser_op__let(
     EXPR
   } state = NAME;
 
-  th_astT* restrict node = th_ast_init(TH_TOK__LET, tokeniser->line, tokeniser->offset, TH_AST__DECLARATION);
+  th_astT *type = NULL, *expr = NULL, *var = NULL; 
 
   while(1){
     size_t len;
@@ -43,12 +43,15 @@ static const char* th_tokeniser_op__let(
       if(state == NAME || state == COLON)
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       if(state == EXPR)
-        node->data._declaration.expr = th_ast_make_id(
+        expr = th_ast_make_id(
           th_tokeniser_scope_values_pull(&tokeniser->scope),
-          tokeniser->line, tokeniser->offset
+          tokeniser->line, tokeniser->offset, &tokeniser->scope
         );
-      th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
-      node = th_ast_init(TH_TOK__LET, tokeniser->line, tokeniser->offset, TH_AST__DECLARATION);
+      th_tokeniser_scope_values_push(
+        &tokeniser->scope,
+        (th_nameT)th_ast_init_declaration(type, expr, var, tokeniser->line, tokeniser->offset, &tokeniser->scope)
+      );
+      expr = NULL; type = NULL; var = NULL;
       state = NAME;
     }
     else if(tok == TH_TOK__SEMICOLON){
@@ -56,19 +59,16 @@ static const char* th_tokeniser_op__let(
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(state == TYPE){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        node->data._declaration.type = th_ast_make_id(
-          th_tokeniser_scope_values_pull(&tokeniser->scope),
-          0, 0
-        );
+        type = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset, &tokeniser->scope);
       }
       else if(state == EXPR){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        node->data._declaration.expr = th_ast_make_id(
-          th_tokeniser_scope_values_pull(&tokeniser->scope),
-          0, 0
-        );
+        expr = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset, &tokeniser->scope);
       }
-      th_tokeniser_scope_values_push(&tokeniser->scope, (th_nameT)node);
+      th_tokeniser_scope_values_push(
+        &tokeniser->scope,
+        (th_nameT)th_ast_init_declaration(type, expr, var, tokeniser->line, tokeniser->offset, &tokeniser->scope)
+      );
       break;
     }
     else if(
@@ -86,33 +86,31 @@ static const char* th_tokeniser_op__let(
         th_error_report(TH_ERROR__LET_UNEXPECTED_EQ, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(state == TYPE){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        node->data._declaration.type = th_ast_make_id(
-          th_tokeniser_scope_values_pull(&tokeniser->scope),
-          0, 0
-        );
+        type = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset, &tokeniser->scope);
       }
       else              // type inference.
-        node->data._declaration.type = NULL;
+        type = NULL;
       state = EXPR;
     }
     else if(state == NAME){
-      if(tok == TH_TOK__NAME){
+      if(tok == TH_TOK__COLON){                // I know what to do :DDD.
+        th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
+        var = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset, &tokeniser->scope);
         state = COLON;
-        node->data._declaration.var = th_name_add__var(&tokeniser->scope, tokeniser->variables, code, len, TH_VARSTATE__NONE);
       }
-      else
-        th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+      else{
+        code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
+        continue;
+      }
     }
     else if(state == COLON){
       if(tok == TH_TOK__EQ)         // type inferred from function.
         state = EXPR;
-      else{
-        if(tok != TH_TOK__COLON && tok != TH_TOK__SUBTYPE)
-          th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+      else
         state = TYPE;
-      }
     }
-    else if(state == TYPE){
+// without `else` because state == COLON -> state == TYPE transition is valid.
+    if(state == TYPE){
       code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
       continue;
     }

@@ -1,7 +1,7 @@
 #ifndef TH_COMMON_AST_TYPING_H_INCLUDED
 #define TH_COMMON_AST_TYPING_H_INCLUDED
 
-#include "ast.h"                      // th_astT.
+#include "ctx.h"                      // th_astT.
 #include "../variables/variables.h"   // th_variableT.
 
 // stdlib includes.
@@ -12,9 +12,6 @@ static void* th_type_str_construct__r(char* restrict str, const th_astT* const r
     case TH_AST__ID:
       th_variableT* const restrict v = th_variable_search(variables, node->data.id);
       return vfastarr_append(str, v->name, v->s_name);
-    case TH_AST__FUNCALL:
-      str = th_type_str_construct__r(str, node->data._funcall.fun, variables);
-      return th_type_str_construct__r(str, node->data._funcall.arg, variables);
     case TH_AST__BINARY:
       str = th_type_str_construct__r(str, node->data._binary.s0, variables);
       str = vfastarr_append_char(str, ' ');

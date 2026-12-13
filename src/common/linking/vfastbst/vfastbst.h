@@ -3,7 +3,7 @@
 
 // VFASTBST v1.1
 // vfastbst implements a fast, lockless, insert-only binary search tree.
-// no reason why there's no insert op, I just don't need it.
+// no reason why there's no other ops, I just don't need them.
 //
 // FEATURES:
 // fast lockless addition of an entry to the tree; addition also tells you whether or not the entry already existed within the tree.
