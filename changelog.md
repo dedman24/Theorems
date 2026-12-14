@@ -1,9 +1,9 @@
 ### Changelog 2026/12/13.
- - removed `vfastarr` component from all but program ast stuff.
- - removed cloning functions, useless as we now prioritise sharing AST nodes.
- - reworked how AST nodes are initialised.
- - added support for CSE of certain nodes (unary, binary, ID).
- - function calls as normal binary operations and not as special case.
+ - made `th_tokeniser_scopeT.curr_id` initialise to `1` instead of `0`.
+ - `if` nodes now allowed inside CSE (as it's not impossible imagining `if(x) y else z` be inside a type).
+ - `_match`, `_while` AST node types now just `_binary`.
+ - removed `_defer`, to be joined to either `program` or `_unary`, based on whether we allow stuff like `defer free(x);` in place of `defer{free(x);}`.
+ - nodes now added to CSE context.
 
 ### pending changes.
  - arrays.
@@ -12,28 +12,22 @@
 
 > `BEGIN snca;`
 
-imagine if I worked hard 24/7, _how much work I'd complete_. LORD help me become the best version of myself.
+all of Theorems measures less than 5k CLOC.\
+if I had stayed on cth, I would've never gone this far.\
+I have to 10x how much I'm working on ts if I truly want it however.
 
-in DTT, under the same ctx, a term has a fixed meaning and it always evaluates to a single thing.\
-we can build a _list of known replaceable variables_ under a ctx as a list of bsts using (_trivially_) strings as indices (the raw type) and as obj the relevant normalised type ID. this way, we can _reuse_ common normalised types. this should be quite fast.
+if I could join all nodes into a single type, I would. down to 7 and it's pretty neat; I don't see how we'd remove any more.
 
-non-tokenised types present various differences; take `*i32` and `* i32`; we compare the resulting abstract syntax tree. \
-we therefore use the resulting type AST as an index (constructing one, while not the _cheapest thing_, is cheaper than normalisation).
+after each assignment, we change ID a given variable name evaluates to.\
+this means no AST bullcrap anymore :DDD.
 
-what scope level do we place it at?\
-of course, _the lowest one possible_, which is the highest scope out of all variables.\
-take the following example:
-`let x : vec n m = ...;`\
-`...`\
-`{`\
-`   let y : vec n m = ...;`\
-`   ...`\
-`}`\
-it would make little sense for `x`, `y` to use _different_ types; if we added to the current scope, _exactly this would happen_.\
-imagine if `vec n m` was a very expensive compuation; we'd have to _repeat it twice_. that would not do.
+assignment now is a _ternary_ operator storing the two assignees and the new variable representing the result of the assignment.\
+_can't we just desugar it using `let` statements?_
+I don't think so.
 
-how do we figure out what the lowest scope level is?\
-idk add a function, `th_name_lvl` or smth.
+TODO TMRW:
+ - add proper `mut`, assignment handling.
+ - test code, ensure it works.
 
 > `END snca;`
 

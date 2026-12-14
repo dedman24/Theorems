@@ -8,7 +8,20 @@
 #include "stdint.h"       // integer types.
 #include "string.h"       // strncmp.
 
+// names hold the scope lvl within them.
+#if UINTPTR_MAX <= UINT32_MAX
+typedef uint64_t th_nameT;
+#else
 typedef uintptr_t th_nameT;
+#endif
+
+static uint32_t th_name_extract_id(const th_nameT lvl){
+  return lvl & UINT32_MAX;
+}
+
+static uint32_t th_name_extract_scope(const th_nameT lvl){
+  return lvl >> 32;
+}
 
 typedef enum{
   TH_TOK__ENUM = 79,

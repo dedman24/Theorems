@@ -68,6 +68,7 @@ void vfastbst_128_put(vfastbst_128T* const restrict bst, const uint32_t key[4], 
   }
 
   while(1){
+    printf("%lu %lu\n", node->key, key);
     const int r =
       node->key[3] - key[3]? node->key[3] - key[3]:
       node->key[2] - key[2]? node->key[2] - key[2]:

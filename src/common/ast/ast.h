@@ -32,14 +32,15 @@ static th_astT* th_ast_init__weak(const th_tokT op, const th_fposT line, const t
 }
 
 static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(
-    scope,
-    (const uint32_t[]){id, id >> 32, 0, TH_TOK__NAME}
-  );
+  const uint32_t key_ast[4] = { th_name_extract_id(id), 0, 0, TH_TOK__NAME };
+  
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
   if(cse) return cse;
 
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__NAME, line, offset, TH_AST__ID, scope->curr_id++);
   node->data.id = id;
+  node->lvl_scope = th_name_extract_scope(id);
+  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
   return node;
 }
 
@@ -47,11 +48,29 @@ static th_astT* th_ast_init_if(
   th_astT* const condition, th_astT* const success, th_astT* const failure,
   const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
 ){
-// no CSE because is pointless, or so seems to me.
+  const uint32_t key_ast[4] = {
+    condition->id,
+    success? success->id: 0,
+    failure? failure->id: 0,
+    TH_TOK__IF
+  };
+
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
+  if(cse) return cse;
+
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__IF, line, offset, TH_AST__IF, scope->curr_id++);
   node->data._if.condition = th_ast_acquire(condition); 
   node->data._if.success   = th_ast_acquire(success);
   node->data._if.failure   = th_ast_acquire(failure);
+// gets highest scope level.
+  const size_t l0 = condition->lvl_scope;
+  const size_t l1 = success? success->lvl_scope: 0;
+  const size_t l2 = failure? failure->lvl_scope: 0;
+  node->lvl_scope = 
+    l0 > l1?
+      l0 > l2? l0: l2:
+      l1 > l2? l1: l2;
+  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
   return node;
 }
 
@@ -65,55 +84,34 @@ static th_astT* th_ast_init_for(
   node->data._for.condition = th_ast_acquire(condition);
   node->data._for.update = th_ast_acquire(update);
   node->data._for.code = th_ast_acquire(code);
-  return node;
-}
-
-static th_astT* th_ast_init_defer(th_astT* const code, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
-// no CSE because is pointless.
-  th_astT* const restrict node = th_ast_init__weak(TH_TOK__DEFER, line, offset, TH_AST__DEFER, scope->curr_id++);
-  node->data._defer.code = th_ast_acquire(code);
-  return node;
-}
-
-static th_astT* th_ast_init_while(
-  th_astT* const condition, th_astT* const code, const bool dowhile,
-  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
-){
-// no CSE because is pointless.
-  th_astT* const restrict node = th_ast_init__weak(dowhile? TH_TOK__DO: TH_TOK__WHILE, line, offset, TH_AST__WHILE, scope->curr_id++);
-  node->data._while.condition = th_ast_acquire(condition);
-  node->data._while.code = th_ast_acquire(code);
-  node->data._while.dowhile = dowhile;
-  return node;
-}
-
-static th_astT* th_ast_init_match(
-  th_astT* const expr, th_astT* const cases,
-  const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
-){
-// no CSE because is pointless.
-  th_astT* const restrict node = th_ast_init__weak(TH_TOK__MATCH, line, offset, TH_AST__MATCH, scope->curr_id++);
-  node->data._match.expr = th_ast_acquire(expr);
-  node->data._match.cases = th_ast_acquire(cases);
+  node->lvl_scope = th_tokeniser_scope_countof(scope);
   return node;
 }
 
 static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, (const uint32_t[]){src->id, 0, 0, tok});
+  const uint32_t key_ast[4] = { src->id, 0, 0, tok};
+
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
   if(cse) return cse;
 
   th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__UNARY, scope->curr_id++);
   node->data._unary.src = th_ast_acquire(src);
+  node->lvl_scope = src->lvl_scope;
+  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
   return node;
 }
 
 static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, (const uint32_t[]){s0->id, s1->id, 0, tok});
+  const uint32_t key_ast[4] = { s0->id, s1->id, 0, tok};
+
+  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
   if(cse) return cse;
 
   th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__BINARY, scope->curr_id++);
   node->data._binary.s0 = th_ast_acquire(s0);
   node->data._binary.s1 = th_ast_acquire(s1);
+  node->lvl_scope = s0->lvl_scope > s1->lvl_scope? s0->lvl_scope: s1->lvl_scope;
+  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
   return node;
 }
 
@@ -122,6 +120,7 @@ static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, 
 // no CSE because is pointless.
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__OPENED_CURLY_BRACKET, line, offset, TH_AST__PROGRAM, scope->curr_id++);
   node->data.program.program = vfastarr_init(sizeof *node->data.program.program);
+  node->lvl_scope = th_tokeniser_scope_countof(scope);
   return node;
 }
 
@@ -129,10 +128,12 @@ static th_astT* th_ast_init_declaration(
   th_astT* const type, th_astT* const expr, th_astT* const var,
   const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
 ){
+// no CSE because is pointless.
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__LET, line, offset, TH_AST__DECLARATION, scope->curr_id++);
   node->data._declaration.type = th_ast_acquire(type);
   node->data._declaration.expr = th_ast_acquire(expr);
   node->data._declaration.var  = th_ast_acquire(var);
+  node->lvl_scope = th_tokeniser_scope_countof(scope);
   return node;
 }
 
@@ -170,17 +171,6 @@ static void th_ast_destroy(th_astT* const restrict node){
       th_ast_destroy(node->data._for.condition);
       th_ast_destroy(node->data._for.update);
       th_ast_destroy(node->data._for.code);
-      break;
-    case TH_AST__DEFER:
-      th_ast_destroy(node->data._defer.code);
-      break;
-    case TH_AST__WHILE:
-      th_ast_destroy(node->data._while.condition);
-      th_ast_destroy(node->data._while.code);
-      break;
-    case TH_AST__MATCH:
-      th_ast_destroy(node->data._match.expr);
-      th_ast_destroy(node->data._match.cases);
       break;
     case TH_AST__UNARY:
       th_ast_destroy(node->data._unary.src);
@@ -229,17 +219,6 @@ static void th_ast_destroy_section(th_astT* const node, const th_astT* const tar
       th_ast_destroy_section(node->data._for.condition, target);
       th_ast_destroy_section(node->data._for.update, target);
       th_ast_destroy_section(node->data._for.code, target);
-      break;
-    case TH_AST__DEFER:
-      th_ast_destroy_section(node->data._defer.code, target);
-      break;
-    case TH_AST__WHILE:
-      th_ast_destroy_section(node->data._while.condition, target);
-      th_ast_destroy_section(node->data._while.code, target);
-      break;
-    case TH_AST__MATCH:
-      th_ast_destroy_section(node->data._match.expr, target);
-      th_ast_destroy_section(node->data._match.cases, target);
       break;
     case TH_AST__UNARY:
       th_ast_destroy_section(node->data._unary.src, target);

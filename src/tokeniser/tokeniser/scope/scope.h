@@ -46,6 +46,8 @@ static void th_tokeniser_scope_init(th_tokeniser_scopeT* const restrict scope){
 // no more than 8 scopes; rarely do programs indent much deeper than this, so this is already a plenty conservative figure.
   vfastext_init_explicit(&scope->internal, 1, 8, sizeof(th_tokeniser_scope__entryT));
   memcpy(scope->internal.arr, &entry, sizeof entry);
+// '1' because '0' is used as special placeholder for nothing.
+  scope->curr_id = 1;
 }
 
 // destroys scope, returns program of last scope.
@@ -300,7 +302,7 @@ static th_nameT th_name_add(
   if(*curr_node)
     return (*curr_node)->obj;
 
-  const th_nameT id = th_variable_name(variables);
+  const th_nameT id = th_variable_name(variables, scope);
   *curr_node = vfastbst_str_node_init(key, s_key, id);
   th_variable_add(variables, id, key, s_key, NULL, state);
   return id;
@@ -322,47 +324,13 @@ static th_nameT th_name_alias(
   return 0;
 }
 
-// returns depth of scope element is in, -1 if missing.
-static size_t th_name_lvl(
-  th_tokeniser_scopeT* const restrict scope,
-  const char* const restrict key, const size_t s_key
-){
+
+// puts element to ast at fixed level.
+static void th_tokeniser_scope_ast_put(th_tokeniser_scopeT* const restrict scope, const size_t curr_level, const uint32_t key[4], void* const restrict node){
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
-
-  for(size_t i = 0; i < c_scopes; i++){
-    const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key, s_key);
-    if(obj) return i;
-  }
-  return -1;
+  vfastbst_128_put(&e_scopes[curr_level].nodes, key, node);
 }
-
-// returns highest depth out of all keys.
-// > HELP! the keys are chasing me!
-// < KEYS KEYS KEYS! O ALGO, O ALGO, O ALGOOOOOOOOOOOO!
-static size_t th_name_lvl_highest(
-  th_tokeniser_scopeT* const restrict scope,
-  const char* key[], const size_t s_key[], const size_t cnt
-){
-  uint8_t* found = alloca((cnt/8) + (cnt%8 != 0));          // 'leddit convinced me alloca le bad!1!' stfu.
-  memset(found, 0, (cnt/8) + (cnt%8 != 0));
-
-  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
-  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
-
-  size_t highest = 0;
-  for(size_t i = 0; i < c_scopes; i++){
-    for(size_t j = 0; j < cnt; j++){
-      if(found[j/8] >> j%8 & 1) continue;
-      const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key[j], s_key[j]);
-      if(obj)
-        found[j/8] |= 1 << j%8;
-      highest = i;
-    }
-  }
-  return highest;
-}
-
 
 // heavily reliant on the assumption that a th_ast_idT == uint32_t underneath.
 // returns NULL if it doesn't find anything.

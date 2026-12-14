@@ -154,7 +154,7 @@ static th_nameT th_value_add(
     return (*curr_node)->obj;
   }
 
-  const th_nameT id = th_variable_name(tokeniser->variables);
+  const th_nameT id = th_variable_name(tokeniser->variables, &tokeniser->scope);
   *curr_node = vfastbst_str_node_init((char*)raw, s_raw, id);
   th_variableT* const restrict var = th_variable_add(tokeniser->variables,
     id,
@@ -180,7 +180,7 @@ static th_nameT th_char_add(
     return (*curr_node)->obj;
   }
 
-  const th_nameT id = th_variable_name(tokeniser->variables);
+  const th_nameT id = th_variable_name(tokeniser->variables, &tokeniser->scope);
   *curr_node = vfastbst_str_node_init(raw, s_raw, id);
   th_variableT* const restrict var = th_variable_add(tokeniser->variables, id, raw, s_raw, th_typevar(TH_TYPE__CHAR8), TH_VARSTATE__IMMEDIATE);
   var->internal.u = *raw;
@@ -201,7 +201,7 @@ static th_nameT th_string_add(
     return (*curr_node)->obj;
   }
 
-  const th_nameT id = th_variable_name(tokeniser->variables);
+  const th_nameT id = th_variable_name(tokeniser->variables, &tokeniser->scope);
   *curr_node = vfastbst_str_node_init(raw, s_raw, id);
   th_variableT* const restrict var = th_variable_add(tokeniser->variables, id, raw, s_raw, th_typevar(TH_TYPE__STRING), TH_VARSTATE__IMMEDIATE);
   var->internal.p = (uintptr_t)rc_make(raw);

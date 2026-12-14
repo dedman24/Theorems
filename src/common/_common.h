@@ -11,6 +11,7 @@
 #include "err/err.h"
 #include "fileops.h"
 #include "err/warn.h"
+#include "variables/name.h"
 #include "variables/variables.h"
 
 

@@ -23,17 +23,10 @@ static th_tokT th_tokeniser_unary_tok(const th_tokT op){
 static th_astT* th_tokeniser_op__get_node(th_tokeniserT* const restrict tokeniser, rcT* const restrict path, th_error_ctxT* const restrict err){
   const th_nameT id_src = th_tokeniser_scope_values_pull(&tokeniser->scope);
   if(!id_src){            // not enough operands.
-    th_tokeniser_scope_values_push(
-      &tokeniser->scope,
-      (th_nameT)th_ast_init_id(0, tokeniser->line, tokeniser->offset, &tokeniser->scope)       // what do we even do here?
-    );
     th_error_report(TH_ERROR__AST_TOO_FEW_OPERANDS, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return NULL;
   }
-
-  if(id_src & 1)
-    return th_ast_init_id(id_src, tokeniser->line, tokeniser->offset, &tokeniser->scope);
-  return (th_astT*)id_src;
+  return th_ast_make_id(id_src, tokeniser->line, tokeniser->offset, &tokeniser->scope);
 }
 
 // generates AST node holding 'tok' as a unary operation.

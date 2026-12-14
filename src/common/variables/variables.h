@@ -12,6 +12,8 @@
 
 #include "../ast/fwd.h"                     // abstract syntax tree, for type handling. allows arbitrarily complex propositions as types.
 
+static th_nameT th_variable_name(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope);
+
 // stdlib includes.
 #include "stddef.h"         // size_t, NULL.
 #include "stdlib.h"         // malloc, free.
@@ -68,10 +70,6 @@ static void th_variable_destroy__rht(vfastrht_objT* const restrict var){
   if(real->type == th_typevar(TH_TYPE__TYPE))
     th_type__internal_destroy(real->internal.type);
   free(real);
-}
-
-static th_nameT th_variable_name(th_variable_ctxT* restrict ctx){
-  return ctx->id_name += 2;
 }
 
 static void th_variable_ctx_destroy(th_variable_ctxT* const restrict ctx, const bool freectx){
