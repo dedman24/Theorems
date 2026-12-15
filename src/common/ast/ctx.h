@@ -8,13 +8,14 @@
 #include "../../tokeniser/tokeniser/scope/ctx.h"      // scope ctx.
 
 static void th_ast_destroy(th_astT* const restrict node);
+static th_astT* th_ast_acquire(th_astT* const restrict node);
 static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_if(th_astT* const condition, th_astT* const success, th_astT* const failure, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_for(th_astT* const init, th_astT* const condition, th_astT* const update, th_astT* const code, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
-static th_astT* th_ast_init_declaration(th_astT* const type, th_astT* const expr, th_astT* const var, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
+static th_astT* th_ast_init_declaration(th_astT* const type, th_astT* const expr, th_variableT* const restrict var, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 
 // is a uint32_t cutting it close?
 // have you seen a program with more than 4B AST nodes in a single TU? no? then it isn't 'cutting it close'.
@@ -50,7 +51,7 @@ typedef struct{
 typedef struct{
   th_astT* type;                      // type.
   th_astT* expr;                      // expression var is equal to.
-  th_astT* var;                       // variable itself.
+  th_variableT* var;                  // variable itself.
 } th_ast__declarationT;
 
 // one for each possible representation an AST node takes.
@@ -66,7 +67,7 @@ typedef enum{
 
 struct th_astS{
 // node metadata.
-  uint32_t rc;                         // reference count; to make tc cheaper we use a DAG instead of an AST, with CSE.
+  int32_t rc;                          // reference count; to make tc cheaper we use a DAG instead of an AST, with CSE.
   th_ast_idT id;                       // ID of node itself, to aide with CSE.
   size_t lvl_scope;                    // scope level of node..
   th_variableT* cached_type;           // cached type of node.

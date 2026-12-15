@@ -48,7 +48,7 @@ static void th_tokeniser_op__binary(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_astT *const restrict src0 = th_tokeniser_op__get_node(tokeniser, path, err),
-           *const restrict src1 = th_tokeniser_op__get_node(tokeniser, path, err);
+          *const restrict src1 = th_tokeniser_op__get_node(tokeniser, path, err);
   if(!src0 || !src1) return;
 
   th_tokeniser_scope_values_push(

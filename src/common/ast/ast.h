@@ -16,6 +16,10 @@ static th_astT* th_ast_acquire(th_astT* const restrict node){
   return node;
 }
 
+static bool th_ast_deacquire(th_astT* const restrict node){
+  return --node->rc <= 0;
+}
+
 // initialises abstract syntax tree normally.
 // does not touch internals.
 // NEVER USE!
@@ -125,14 +129,14 @@ static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, 
 }
 
 static th_astT* th_ast_init_declaration(
-  th_astT* const type, th_astT* const expr, th_astT* const var,
+  th_astT* const type, th_astT* const expr, th_variableT* const restrict var,
   const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
 ){
 // no CSE because is pointless.
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__LET, line, offset, TH_AST__DECLARATION, scope->curr_id++);
   node->data._declaration.type = th_ast_acquire(type);
   node->data._declaration.expr = th_ast_acquire(expr);
-  node->data._declaration.var  = th_ast_acquire(var);
+  node->data._declaration.var  = var;
   node->lvl_scope = th_tokeniser_scope_countof(scope);
   return node;
 }
@@ -159,6 +163,7 @@ static void th_ast_destroy__array(th_astT** const restrict arr){
 }
 
 static void th_ast_destroy(th_astT* const restrict node){
+  if(!th_ast_deacquire(node)) return;
   switch(node->type){
     case TH_AST__ID: break;
     case TH_AST__IF:
@@ -183,63 +188,11 @@ static void th_ast_destroy(th_astT* const restrict node){
       th_ast_destroy__array(node->data.program.program);
       break;
     case TH_AST__DECLARATION:
-      th_ast_destroy(node->data._declaration.type);
-      th_ast_destroy(node->data._declaration.expr);
+      if(node->data._declaration.type) th_ast_destroy(node->data._declaration.type);
+      if(node->data._declaration.expr) th_ast_destroy(node->data._declaration.expr);
       break;
   }
   free(node);
-}
-
-static void th_ast_destroy_section(th_astT* const node, const th_astT* const target);
-
-// destroys th_astT* array initialised with vfastarr.
-// may be passed NULL, still handles it.
-static void th_ast_destroy_section__array(th_astT** const restrict arr, const th_astT* const target){
-  if(!arr) return;
-
-  const size_t count = vfastarr_elcnt(arr, sizeof(*arr));
-  for(size_t i = 0; i < count; i++)
-    th_ast_destroy_section(arr[i], target);
-
-  vfastarr_destroy(arr);
-}
-
-// destroys section of AST until target node.
-static void th_ast_destroy_section(th_astT* const node, const th_astT* const target){
-  if(node == target) return;
-  switch(node->type){
-    case TH_AST__ID: break;
-    case TH_AST__IF:
-      th_ast_destroy_section(node->data._if.condition, target);
-      th_ast_destroy_section(node->data._if.success, target);
-      th_ast_destroy_section(node->data._if.failure, target);
-      break;
-    case TH_AST__FOR:
-      th_ast_destroy_section(node->data._for.init, target);
-      th_ast_destroy_section(node->data._for.condition, target);
-      th_ast_destroy_section(node->data._for.update, target);
-      th_ast_destroy_section(node->data._for.code, target);
-      break;
-    case TH_AST__UNARY:
-      th_ast_destroy_section(node->data._unary.src, target);
-      break;
-    case TH_AST__BINARY:
-      th_ast_destroy_section(node->data._binary.s0, target);
-      th_ast_destroy_section(node->data._binary.s1, target);
-      break;
-    case TH_AST__PROGRAM:
-      th_ast_destroy_section__array(node->data.program.program, target);
-      break;
-    case TH_AST__DECLARATION:
-      th_ast_destroy_section(node->data._declaration.type, target);
-      th_ast_destroy_section(node->data._declaration.expr, target);
-      break;
-  }
-  free(node);
-}
-
-static bool th_ast_equal(const th_astT* ast0, const th_astT* ast1){
-  return true;
 }
 
 #endif

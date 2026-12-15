@@ -33,7 +33,8 @@ static const char* th_tokeniser_op__let(
     EXPR
   } state = NAME;
 
-  th_astT *type = NULL, *expr = NULL, *var = NULL; 
+  th_astT *type = NULL, *expr = NULL;
+  th_variableT *var = NULL; 
 
   while(1){
     size_t len;
@@ -95,7 +96,7 @@ static const char* th_tokeniser_op__let(
     else if(state == NAME){
       if(tok == TH_TOK__COLON){                // I know what to do :DDD.
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        var = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset, &tokeniser->scope);
+        var = th_variable_search(tokeniser->variables, th_tokeniser_scope_values_pull(&tokeniser->scope));
         state = COLON;
       }
       else{

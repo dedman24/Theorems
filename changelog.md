@@ -1,33 +1,31 @@
-### Changelog 2026/12/13.
- - made `th_tokeniser_scopeT.curr_id` initialise to `1` instead of `0`.
- - `if` nodes now allowed inside CSE (as it's not impossible imagining `if(x) y else z` be inside a type).
- - `_match`, `_while` AST node types now just `_binary`.
- - removed `_defer`, to be joined to either `program` or `_unary`, based on whether we allow stuff like `defer free(x);` in place of `defer{free(x);}`.
- - nodes now added to CSE context.
+### Changelog 2026/12/15.
+ - tested code, operations like `1+2;` typecheck without memory leaks.
+ - removed memleaks in repl when.
+ - added populating cached type in AST nodes when tc, with `void` type used for errors.
+ - added typechecking `let` statements.
+ - added typechecking function calls.
 
 ### pending changes.
  - arrays.
  - support for `for`, `exists` keywords in types.
  - support for `let operator`, `let subtype`.
+ - function polymorphism.
+ - subtype coercion.
 
 > `BEGIN snca;`
 
-all of Theorems measures less than 5k CLOC.\
-if I had stayed on cth, I would've never gone this far.\
-I have to 10x how much I'm working on ts if I truly want it however.
+as long as we enforce that the type of anything cannot depend on a `mut`-qualified value, we're fine.
 
-if I could join all nodes into a single type, I would. down to 7 and it's pretty neat; I don't see how we'd remove any more.
+when populating the cached type, we _have_ to have special values for:
+ - no type present.
+ - type is present.
+ - errors out.
 
-after each assignment, we change ID a given variable name evaluates to.\
-this means no AST bullcrap anymore :DDD.
+perhaps we can use a special error variable to denote errors caught during tc? we want errors to be cached too after all.
 
-assignment now is a _ternary_ operator storing the two assignees and the new variable representing the result of the assignment.\
-_can't we just desugar it using `let` statements?_
-I don't think so.
+ugh I should really make a comprehensive list of all that's missing.
 
-TODO TMRW:
- - add proper `mut`, assignment handling.
- - test code, ensure it works.
+operator precedence is quite a tricky subject because nothing is ever going to make anyone happy.\
 
 > `END snca;`
 
@@ -42,7 +40,5 @@ TODO TMRW:
 
 ### Things to add (in no particular order):
  - structs, unions, enums.
- - function polymorphism.
  - working include stuff with `include` operator.
- - more ops (arithmetic & non).
  - looping constructs.

@@ -62,6 +62,7 @@ static th_astT* th_tokeniser_scope_destroy(th_tokeniser_scopeT* const restrict s
     vfastarr_destroy(entry->values);
 
     vfastbst_str_destroy(&entry->names);
+    vfastbst_128_destroy(&entry->nodes);
   }
 
   vfastext_destroy(&scope->internal);
