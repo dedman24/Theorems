@@ -21,4 +21,4 @@ let pull: list: acq &llT(x) -> noignore &llT, u32 = {
 }
 
 // example of proving that something cannot happen.
-let pull_nonull: pull NULL -> void = refl;
+const pull_nonull: pull NULL -> void = refl;

@@ -10,12 +10,12 @@ let add : (a: nat_t, b: nat_t) -> nat_t =
     z       = b,
     succ(x) = add(x, b)~succ();
 
-let add0 : a: nat -> add(a, z) == add(z, a) =
+const add0 : a: nat -> add(a, z) == add(z, a) =
   match(a)
     z       = refl,
     succ(x) = add0(x)~succ();
 
-let add_commutative : (a: nat_t, b: nat_t) -> add(a, b) == add(b, a) =
+const add_commutative : (a: nat_t, b: nat_t) -> add(a, b) == add(b, a) =
   match(a)
     z       = add0(b),
     succ(x) = add_commutative(x, b)~succ();

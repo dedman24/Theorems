@@ -13,18 +13,13 @@
 // POSIX includes.
 #include "sys/types.h"            // ssize_t.
 
-typedef struct{
-  th_astT* tree;
-  uint32_t rc;                    // reference count.
-} th_type__internalT;
-
 typedef enum: uint8_t{
   TH_VARSTATE__NONE      = 0,
   TH_VARSTATE__FREEALL   = 1<<0,
   TH_VARSTATE__FREENAME  = 1<<1,
   TH_VARSTATE__RVALUE    = 1<<2,
   TH_VARSTATE__IMMEDIATE = 1<<3,
-  TH_VARSTATE__COMPOUNDQ = 1<<4,         // to support compound qualifiers.
+  TH_VARSTATE__CONST     = 1<<4
 } th_variable_stateT;
 
 typedef struct th_variableS th_variableT;
@@ -49,7 +44,7 @@ typedef union{
     th_variableT* pr1;                    // projection 1.
     th_variableT* type;                   // type of pr1.
   } pair;
-  th_type__internalT* type;
+  th_astT* type;
 } th_variable__internalT;
 
 struct th_variableS{

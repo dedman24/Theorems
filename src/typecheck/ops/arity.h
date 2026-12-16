@@ -73,7 +73,7 @@ static th_astT* th_typecheck_binary(
     return NULL;
   }
   node->cached_type = result;
-  return result->internal.type->tree;
+  return result->internal.type;
 }
 
 // returns type of expression.
@@ -94,7 +94,7 @@ static th_astT* th_typecheck_unary(
     return NULL;
   }
   node->cached_type = result;
-  return result->internal.type->tree;
+  return result->internal.type;
 }
 
 #endif

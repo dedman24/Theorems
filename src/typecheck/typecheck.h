@@ -23,7 +23,7 @@ static th_astT* th_typecheck__ast(
   if(node->cached_type){
     if(node->cached_type == th_typevar(TH_TYPE__VOID))      // `void` used as placeholder for error types, since it has no inhabitants.
       return NULL;
-    return node->cached_type->internal.type->tree;
+    return node->cached_type->internal.type;
   }
 
   switch(node->type){
@@ -45,7 +45,7 @@ static th_astT* th_typecheck__ast(
     case TH_AST__UNARY:
       return th_typecheck_unary(node, tc, path, err);
     case TH_AST__ID:
-      return th_variable_search(tc->variables, node->data.id)->type->internal.type->tree;
+      return th_variable_search(tc->variables, node->data.id)->type->internal.type;
     default:
       fprintf(stderr, "ERROR: option not currently implemented.\n");
       return NULL;

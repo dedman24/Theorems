@@ -15,7 +15,7 @@ static th_astT* th_ast_init_for(th_astT* const init, th_astT* const condition, t
 static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
-static th_astT* th_ast_init_declaration(th_astT* const type, th_astT* const expr, th_variableT* const restrict var, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
+static th_astT* th_ast_init_declaration(th_astT* const type, th_astT* const expr, th_variableT* const restrict var, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 
 // is a uint32_t cutting it close?
 // have you seen a program with more than 4B AST nodes in a single TU? no? then it isn't 'cutting it close'.

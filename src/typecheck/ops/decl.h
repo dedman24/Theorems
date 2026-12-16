@@ -36,7 +36,7 @@ static th_astT* th_typecheck_declaration(
   }
 
   th_variableT* const restrict v_type = th_variable_init(NULL, 0, th_typevar(TH_TYPE__TYPE), TH_VARSTATE__NONE);
-  v_type->internal.type = th_type__internal_init(type);
+  v_type->internal.type = th_ast_acquire(type);
 
   node->data._declaration.var->type = v_type;
   node->cached_type = v_type;

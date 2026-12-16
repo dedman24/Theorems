@@ -48,7 +48,9 @@ static const char* th_tokeniser_dispatch(
     case TH_TOK__VALUE: th_tokeniser_op__value(tokeniser, code, len, path, err); break;
     case TH_TOK__CHAR: th_tokeniser_op__char(tokeniser, code, len, path, err); break;
     case TH_TOK__NAME: return th_tokeniser_op__name(tokeniser, code, len, path, err);
-    case TH_TOK__LET: return th_tokeniser_op__let(tokeniser, code + len, path, err);
+    case TH_TOK__CONST:
+    case TH_TOK__LET:
+      return th_tokeniser_op__let(tokeniser, code + len, tok, path, err);
     case TH_TOK__IF: return th_tokenise__if(tokeniser, code + len, path, err);
     case TH_TOK__NONE:
       th_error_report(TH_ERROR__TOKENISER_UNKNOWN_TOKEN, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);

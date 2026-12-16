@@ -139,10 +139,9 @@ typedef enum{
   TH_PRIORITY__LOWEST,                                     //
   TH_PRIORITY__SEMICOLON,                                  // ';'.
   TH_PRIORITY__DECLARATION,                                // variable declarations.
-  TH_PRIORITY__COMMA,                                      // ','.
   TH_PRIORITY__COLON,                                      // '::'.
   TH_PRIORITY__ASSIGNMENT,                                 // '='.
-  TH_PRIORITY__IF,                                         // 'if', ternary if.
+  TH_PRIORITY__IF,                                         // 'if'.
   TH_PRIORITY__LOGICAL_OR,                                 // '||'.
   TH_PRIORITY__LOGICAL_XOR,                                // '^^'.
   TH_PRIORITY__LOGICAL_AND,                                // '&&'.
@@ -152,11 +151,15 @@ typedef enum{
   TH_PRIORITY__BITWISE_XOR,                                // '^'.
   TH_PRIORITY__BITWISE_AND,                                // '&'.
   TH_PRIORITY__SHIFTS,                                     // '<<', '>>', '<<<', '>>>'.
+  TH_PRIORITY__COMMA,                                      // ','.
   TH_PRIORITY__SIMPLE_ARITH,                               // '+', binary '-'.
   TH_PRIORITY__COMPLEX_ARITH,                              // '*', '/', '%'.
-  TH_PRIORITY__2,                                          // second highest priority level.
-  TH_PRIORITY__1,                                          // highest priority level.
-  TH_PRIORITY__HIGHEST                                     // highest priority level not assigned to operation; this and __LOWEST mght be useful.
+  TH_PRIORITY__UNARY,                                      // many unary ops.
+  TH_PRIORITY__ARROW,                                      // '->', 'to'.
+  TH_PRIORITY__EQTYPE,                                     // '==='.
+  TH_PRIORITY__DEPENDENT_TYPES,                            // 'for', 'exists'.
+  TH_PRIORITY__FUNCALL,                                    // function calls.
+  TH_PRIORITY__HIGHEST                                     // highest priority level not assigned to operation; think of this as being round brackets.
 } th_priorityT;
 
 bool th_tok_priority(const th_tokT prev, const th_tokT ours);
@@ -168,8 +171,6 @@ extern const char* th_tok_strings[TH_TOK__NONE];
 static const th_priorityT th_priority[] ={
   [TH_TOK__SEMICOLON]            = TH_PRIORITY__SEMICOLON,
   [TH_TOK__DECLARATION]          = TH_PRIORITY__DECLARATION,
-
-  [TH_TOK__COMMA]                = TH_PRIORITY__COMMA,
 
   [TH_TOK__COLON]                = TH_PRIORITY__COLON,
 
@@ -213,6 +214,8 @@ static const th_priorityT th_priority[] ={
   [TH_TOK__ROL]                  = TH_PRIORITY__SHIFTS,
   [TH_TOK__ROR]                  = TH_PRIORITY__SHIFTS,
 
+  [TH_TOK__COMMA]                = TH_PRIORITY__COMMA,
+
   [TH_TOK__PLUS]                 = TH_PRIORITY__SIMPLE_ARITH,
   [TH_TOK__MINUS]                = TH_PRIORITY__SIMPLE_ARITH,
 
@@ -220,16 +223,24 @@ static const th_priorityT th_priority[] ={
   [TH_TOK__SLASH]                = TH_PRIORITY__COMPLEX_ARITH,
   [TH_TOK__PERCENT]              = TH_PRIORITY__COMPLEX_ARITH,
 
-  [TH_TOK__UNARY_PLUS]           = TH_PRIORITY__2,
-  [TH_TOK__UNARY_MINUS]          = TH_PRIORITY__2,
-  [TH_TOK__UNARY_STAR]           = TH_PRIORITY__2,
-  [TH_TOK__UNARY_AMPERSAND]      = TH_PRIORITY__2,
+  [TH_TOK__UNARY_PLUS]           = TH_PRIORITY__UNARY,
+  [TH_TOK__UNARY_MINUS]          = TH_PRIORITY__UNARY,
+  [TH_TOK__UNARY_STAR]           = TH_PRIORITY__UNARY,
+  [TH_TOK__UNARY_AMPERSAND]      = TH_PRIORITY__UNARY,
 
-  [TH_TOK__UNARY_SIZEOF]         = TH_PRIORITY__2,
-  [TH_TOK__UNARY_TYPEOF]         = TH_PRIORITY__2,
-  [TH_TOK__UNARY_COUNTOF]        = TH_PRIORITY__2,
+  [TH_TOK__UNARY_SIZEOF]         = TH_PRIORITY__UNARY,
+  [TH_TOK__UNARY_TYPEOF]         = TH_PRIORITY__UNARY,
+  [TH_TOK__UNARY_COUNTOF]        = TH_PRIORITY__UNARY,
 
-  [TH_TOK__FUNCALL]              = TH_PRIORITY__1,
+  [TH_TOK__TO]                   = TH_PRIORITY__ARROW,
+  [TH_TOK__ARROW]                = TH_PRIORITY__ARROW,
+
+  [TH_TOK__EQTYPE]               = TH_PRIORITY__EQTYPE,
+
+  [TH_TOK__FOR]                  = TH_PRIORITY__DEPENDENT_TYPES,
+  [TH_TOK__EXISTS]               = TH_PRIORITY__DEPENDENT_TYPES,
+
+  [TH_TOK__FUNCALL]              = TH_PRIORITY__FUNCALL,
 };
 
 // returns 'true' if:

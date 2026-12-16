@@ -42,7 +42,7 @@ static th_variableT* th_variable_init(
 
 static void th_variable_clone__internal(th_variableT* const restrict dst, th_variableT* const restrict src){
   if(dst->type == th_typevar(TH_TYPE__TYPE))
-    dst->internal.type = th_type__internal_acquire(src->internal.type);
+    dst->internal.type = th_ast_acquire(src->internal.type);
   else
     dst->internal = src->internal;
 }
@@ -60,7 +60,7 @@ static th_variableT* th_variable_clone(
 static void th_variable_destroy(th_variableT* const restrict real){
   if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
   if(real->type == th_typevar(TH_TYPE__TYPE))
-    th_type__internal_destroy(real->internal.type);
+    th_ast_destroy(real->internal.type);
   free(real);
 }
 
@@ -68,7 +68,7 @@ static void th_variable_destroy__rht(vfastrht_objT* const restrict var){
   th_variableT* const restrict real = (th_variableT*)var;
   if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
   if(real->type == th_typevar(TH_TYPE__TYPE))
-    th_type__internal_destroy(real->internal.type);
+    th_ast_destroy(real->internal.type);
   free(real);
 }
 
@@ -95,13 +95,13 @@ static th_variableT* th_variable_search(th_variable_ctxT* const restrict ctx, co
 static void th_variable_ctx_init__type(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){
   th_variableT* const restrict type = th_variable_add(ctx, TH_TYPE__TYPE, NULL, 0, NULL, TH_VARSTATE__NONE);
   type->type = type;
-  type->internal.type = th_type__internal_init__id(TH_TYPE__TYPE, scope);
+  type->internal.type = th_ast_acquire(th_ast_init_id(TH_TYPE__TYPE, 0, 0, scope));
   th_type__var_arr[TH_TYPE__TYPE/2] = type;
 
   for(size_t i = TH_TYPE_MIN; i < TH_TYPE_MAX; i+=2){
     if(i == TH_TYPE__TYPE) continue;
     th_type__var_arr[i/2] = th_variable_add(ctx, i, th_type__strings[i], strlen(th_type__strings[i]), type, TH_VARSTATE__NONE);
-    th_type__var_arr[i/2]->internal.type = th_type__internal_init__id(i, scope);
+    th_type__var_arr[i/2]->internal.type = th_ast_acquire(th_ast_init_id(i, 0, 0, scope));
   }
 }
 

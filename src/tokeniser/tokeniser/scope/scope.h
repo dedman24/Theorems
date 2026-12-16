@@ -309,6 +309,30 @@ static th_nameT th_name_add(
   return id;
 }
 
+// searches for name, creates nameT if it doesn't find any.
+// returns nameT.
+static th_variableT* th_name_add__var(
+  th_tokeniser_scopeT* const restrict scope, th_variable_ctxT* const restrict variables,
+  const char* const restrict key, const size_t s_key,
+  const th_variable_stateT state
+){
+  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
+
+  for(size_t i = 0; i < c_scopes - 1; i++){
+    const th_nameT obj = vfastbst_str_search(&e_scopes[i].names, key, s_key);
+    if(obj) return th_variable_search(variables, obj);
+  }
+
+  vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&e_scopes[c_scopes - 1].names, key, s_key);
+  if(*curr_node)
+    return th_variable_search(variables, (*curr_node)->obj);
+
+  const th_nameT id = th_variable_name(variables, scope);
+  *curr_node = vfastbst_str_node_init(key, s_key, id);
+  return th_variable_add(variables, id, key, s_key, NULL, state);
+}
+
 // adds name alias to given variable.
 // returns 0 if successful, proper name if it isn't.
 static th_nameT th_name_alias(

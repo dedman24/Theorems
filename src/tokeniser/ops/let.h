@@ -8,14 +8,14 @@
 
 // TODO: greatly rework this function, or at least reason about its correctness.
 static const char* th_tokeniser_op__let(
-  th_tokeniserT* const restrict tokeniser, const char* restrict code,
+  th_tokeniserT* const restrict tokeniser, const char* restrict code, const th_tokT tok,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   if(
     th_tokeniser_scope_ops_sizeof(&tokeniser->scope) != 0 ||
     th_tokeniser_scope_values_sizeof(&tokeniser->scope)
   ){
-    th_error_report(TH_ERROR__LET_WRONG, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+    th_error_report(tok == TH_TOK__CONST? TH_ERROR__CONST_WRONG: TH_ERROR__LET_WRONG, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return code + strcspn(code, ";");
   }
 // let is handled as a state machine.
@@ -34,7 +34,10 @@ static const char* th_tokeniser_op__let(
   } state = NAME;
 
   th_astT *type = NULL, *expr = NULL;
-  th_variableT *var = NULL; 
+  th_variableT* var = NULL; 
+
+  if(tok == TH_TOK__CONST)
+    th_tokeniser_scope_state_and(&tokeniser->scope, TH_TOKENISER__CONST);
 
   while(1){
     size_t len;
@@ -43,14 +46,15 @@ static const char* th_tokeniser_op__let(
     if(tok == TH_TOK__COMMA){
       if(state == NAME || state == COLON)
         th_error_report(TH_ERROR__EXPECTED_EXPRESSION, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
-      if(state == EXPR)
+      if(state == EXPR){
         expr = th_ast_make_id(
           th_tokeniser_scope_values_pull(&tokeniser->scope),
           tokeniser->line, tokeniser->offset, &tokeniser->scope
         );
+      }
       th_tokeniser_scope_values_push(
         &tokeniser->scope,
-        (th_nameT)th_ast_init_declaration(type, expr, var, tokeniser->line, tokeniser->offset, &tokeniser->scope)
+        (th_nameT)th_ast_init_declaration(type, expr, var, tok, tokeniser->line, tokeniser->offset, &tokeniser->scope)
       );
       expr = NULL; type = NULL; var = NULL;
       state = NAME;
@@ -68,7 +72,7 @@ static const char* th_tokeniser_op__let(
       }
       th_tokeniser_scope_values_push(
         &tokeniser->scope,
-        (th_nameT)th_ast_init_declaration(type, expr, var, tokeniser->line, tokeniser->offset, &tokeniser->scope)
+        (th_nameT)th_ast_init_declaration(type, expr, var, tok, tokeniser->line, tokeniser->offset, &tokeniser->scope)
       );
       break;
     }
@@ -94,22 +98,16 @@ static const char* th_tokeniser_op__let(
       state = EXPR;
     }
     else if(state == NAME){
-      if(tok == TH_TOK__COLON){                // I know what to do :DDD.
-        th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
-        var = th_variable_search(tokeniser->variables, th_tokeniser_scope_values_pull(&tokeniser->scope));
-        state = COLON;
-      }
-      else{
-        code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
-        continue;
-      }
-    }
-    else if(state == COLON){
-      if(tok == TH_TOK__EQ)         // type inferred from function.
-        state = EXPR;
+      if(tok == TH_TOK__COLON) state = COLON;
+      else if(tok != TH_TOK__NAME)
+        th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+      else if(var)
+        th_error_report(TH_ERROR__UNEXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else
-        state = TYPE;
+        var = th_name_add__var(&tokeniser->scope, tokeniser->variables, code, len, tok == TH_TOK__CONST? TH_VARSTATE__CONST: TH_VARSTATE__NONE);
     }
+    else if(state == COLON)
+      state = tok == TH_TOK__EQ? EXPR: TYPE;
 // without `else` because state == COLON -> state == TYPE transition is valid.
     if(state == TYPE){
       code = th_tokeniser_dispatch(code, tok, len, tokeniser, path, err);
@@ -117,6 +115,9 @@ static const char* th_tokeniser_op__let(
     }
     code += len;
   }
+
+  if(tok == TH_TOK__CONST)
+    th_tokeniser_scope_state_and(&tokeniser->scope, ~TH_TOKENISER__CONST);
 
   return code;
 }

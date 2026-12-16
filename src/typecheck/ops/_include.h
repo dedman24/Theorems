@@ -17,7 +17,7 @@ static bool th_typecheck_compatible(const th_variableT* const v0, const th_varia
   if(v0 == v1) return true;
   if(v0->internal.type == v1->internal.type) return true;
 // TODO: add proper type comparison algorithm here.
-  return th_typecheck_compatible__ast(v0->internal.type->tree, v1->internal.type->tree, tc);
+  return th_typecheck_compatible__ast(v0->internal.type, v1->internal.type, tc);
 }
 
 #endif

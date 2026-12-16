@@ -129,11 +129,11 @@ static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, 
 }
 
 static th_astT* th_ast_init_declaration(
-  th_astT* const type, th_astT* const expr, th_variableT* const restrict var,
+  th_astT* const type, th_astT* const expr, th_variableT* const restrict var, const th_tokT tok,
   const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope
 ){
 // no CSE because is pointless.
-  th_astT* const restrict node = th_ast_init__weak(TH_TOK__LET, line, offset, TH_AST__DECLARATION, scope->curr_id++);
+  th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__DECLARATION, scope->curr_id++);
   node->data._declaration.type = th_ast_acquire(type);
   node->data._declaration.expr = th_ast_acquire(expr);
   node->data._declaration.var  = var;

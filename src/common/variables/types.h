@@ -96,34 +96,4 @@ static th_variableT* th_typevar(const th_nameT name){
   return th_type__var_arr[name/2];
 }
 
-static th_type__internalT* th_type__internal_init(th_astT* const restrict tree){
-  th_type__internalT* const restrict t = malloc(sizeof(*t));
-  
-  t->tree = th_ast_acquire(tree);
-  t->rc = 1;
-
-  return t;
-}
-static th_type__internalT* th_type__internal_init__id(const th_nameT id, th_tokeniser_scopeT* const restrict scope){
-  th_type__internalT* const restrict t = malloc(sizeof(*t));
-// sets t->tree to this node.
-  t->tree = th_ast_acquire(th_ast_init_id(id, 0, 0, scope));          // is it correct to acquire?
-  t->rc = 1;
-
-  return t;
-}
-
-static th_type__internalT* th_type__internal_acquire(th_type__internalT* const restrict t){
-  t->rc++;
-  return t;
-}
-
-static void th_type__internal_destroy(th_type__internalT* const restrict t){
-  if(--t->rc) return;
-
-  if(t->tree)
-    th_ast_destroy(t->tree);
-  free(t);
-}
-
 #endif

@@ -1,9 +1,7 @@
-### Changelog 2026/12/15.
- - tested code, operations like `1+2;` typecheck without memory leaks.
- - removed memleaks in repl when.
- - added populating cached type in AST nodes when tc, with `void` type used for errors.
- - added typechecking `let` statements.
- - added typechecking function calls.
+### Changelog 2026/12/16.
+ - removed `th_type__internalT` and relevant functions.
+ - reworked operator order once and for all.
+ - added `const` declarations, relevant varstate.
 
 ### pending changes.
  - arrays.
@@ -11,21 +9,19 @@
  - support for `let operator`, `let subtype`.
  - function polymorphism.
  - subtype coercion.
+ - `const` propagation.
 
 > `BEGIN snca;`
 
-as long as we enforce that the type of anything cannot depend on a `mut`-qualified value, we're fine.
+we have to enforce that types can be 'figured out' at compiletime.\
+we still have full theorem proving since theorems are themselves programs checked at compiletime.\
+theorems now have to be introduced using `const`.
 
-when populating the cached type, we _have_ to have special values for:
- - no type present.
- - type is present.
- - errors out.
+`const` requires a tokeniser flag per how we're going to use it.\
+a `const` declaration sets said flag and all contents of said declaration, until it ends, use said flag to set all variables to `const`.\
+does it need to do this? our current approach works pleny fine since tc will execute `const` code anyways.
 
-perhaps we can use a special error variable to denote errors caught during tc? we want errors to be cached too after all.
-
-ugh I should really make a comprehensive list of all that's missing.
-
-operator precedence is quite a tricky subject because nothing is ever going to make anyone happy.\
+`testlist.md` was a good idea-ish but I don't see it going anywhere and I have barely used it so far.
 
 > `END snca;`
 

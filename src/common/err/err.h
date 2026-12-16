@@ -42,6 +42,7 @@ typedef enum{
   TH_ERROR__AST_TOO_FEW_OPERANDS,
   TH_ERROR__EXPECTED_EXPRESSION,
   TH_ERROR__EXPECTED_IDENTIFIER,
+  TH_ERROR__UNEXPECTED_IDENTIFIER,
 
   TH_ERROR__CLOSED_ROUND_BRACKET,
 
@@ -54,6 +55,7 @@ typedef enum{
   TH_ERROR__ASSIGNMENT_IMMEDIATE,
 
   TH_ERROR__LET_WRONG,
+  TH_ERROR__CONST_WRONG,
   TH_ERROR__LET_EXPECTED_ID,
   TH_ERROR__LET_EXPECTED_TYPE,
   TH_ERROR__LET_UNEXPECTED_EQ,
@@ -118,6 +120,7 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__AST_TOO_FEW_OPERANDS]           = "too few operands present for op to be converted into abstract syntax tree format.\n",
   [TH_ERROR__EXPECTED_EXPRESSION]            = "expected expression.\n",
   [TH_ERROR__EXPECTED_IDENTIFIER]            = "expected identifier.\n",
+  [TH_ERROR__UNEXPECTED_IDENTIFIER]          = "unexpected identifier.\n",                // possibly change? very ugly.
 
   [TH_ERROR__CLOSED_ROUND_BRACKET]           = "closed round bracket has no respective opened round bracket.\n",
 
@@ -130,6 +133,7 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__ASSIGNMENT_IMMEDIATE]           = "assignment to immediate is invalid.\n",
 
   [TH_ERROR__LET_WRONG]                      = "'let' statement is not the first thing on this line.\n",
+  [TH_ERROR__CONST_WRONG]                    = "'const' statement is not the first thing on this line.\n",
   [TH_ERROR__LET_EXPECTED_ID]                = "in 'let' statement, expected identifier.\n",
   [TH_ERROR__LET_EXPECTED_TYPE]              = "in 'let' statement, expected ':' symbol.\n",
   [TH_ERROR__LET_UNEXPECTED_EQ]              = "in 'let' statement, present unexpected '=' symbol.\n",
