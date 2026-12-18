@@ -14,7 +14,6 @@
 #include "../common/ansi_colours.h"       // all manners of colours.
 #include "../tokeniser/tokeniser.h"       // tokeniser stuff.
 #include "../typecheck/typecheck.h"       // typechecker.
-#include "../interpreter/interpreter.h"   // interpreterT.
 
 // stdlib includes.
 #include "stdio.h"              // fgetc, stdin, stderr.
@@ -29,10 +28,8 @@ static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* 
     fprintf(stdout, "NULL :: NULL\n");
     return;
   }
-  const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type->internal.type);
+  const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type->internal);
   switch(dispatch){
-    case TH_DISPATCH__U: fprintf(stdout, "%lu", var->internal.u); break;
-    case TH_DISPATCH__I: fprintf(stdout, "%ld", var->internal.i); break;
     default:
       fputs("sorry, output of this type isn't implemented yet :PPP.\n", stderr);
   }

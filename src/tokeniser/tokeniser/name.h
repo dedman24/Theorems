@@ -42,7 +42,7 @@ static th_variable__internalT* th_value_decode(
   *type_raw = type;
 
   int bytes_read, args_read;
-  th_variable__internalT* const restrict raw = malloc(sizeof(*raw));
+  th_variable__internalT* const restrict raw = malloc(sizeof *raw);
   const bool negated = data[0] == '-';
 // I love C.
   enum{ HEX, DECIMAL, OCTAL, BINARY } encoding;

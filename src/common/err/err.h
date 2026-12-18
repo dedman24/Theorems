@@ -40,6 +40,7 @@ typedef enum{
   TH_ERROR__NONE,
   TH_ERROR__IMPOSSIBILITY,
   TH_ERROR__AST_TOO_FEW_OPERANDS,
+  TH_ERROR__EXPECTED_CONST,
   TH_ERROR__EXPECTED_EXPRESSION,
   TH_ERROR__EXPECTED_IDENTIFIER,
   TH_ERROR__UNEXPECTED_IDENTIFIER,
@@ -54,14 +55,11 @@ typedef enum{
   TH_ERROR__ASSIGNMENT_RVALUE,
   TH_ERROR__ASSIGNMENT_IMMEDIATE,
 
-  TH_ERROR__LET_WRONG,
-  TH_ERROR__CONST_WRONG,
-  TH_ERROR__LET_EXPECTED_ID,
-  TH_ERROR__LET_EXPECTED_TYPE,
-  TH_ERROR__LET_UNEXPECTED_EQ,
-  TH_ERROR__LET_REDEFINITION,
-  TH_ERROR__LET_INVALID_TYPE,
-  TH_ERROR__LET_INCOMPATIBLE_TYPE,
+  TH_ERROR__DECL_WRONG,
+  TH_ERROR__DECL_EXPECTED_TYPE,
+  TH_ERROR__DECL_UNEXPECTED_EQ,
+  TH_ERROR__DECL_REDEFINITION,
+  TH_ERROR__DECL_INVALID_TYPE,
 
   TH_ERROR__TOKENISER_INVALID_UNARY,
   TH_ERROR__TOKENISER_UNKNOWN_TOKEN,
@@ -81,9 +79,9 @@ typedef enum{
   TH_ERROR__VALUE_FORMAT_UNIMPLEMENTED,
   TH_ERROR__VALUE_UNKNOWN_ESCAPE_SEQUENCE,
 
-  TH_ERROR__TYPEIS_SECOND_ARG,
   TH_ERROR__TYPE_UNARY,
   TH_ERROR__TYPE_BINARY,
+  TH_ERROR__TYPE_BINARY_EXPECTED,
 
   TH_ERROR__QUALIFIER_NONE,
 
@@ -91,11 +89,6 @@ typedef enum{
   TH_ERROR__INTERPRETER_OP_UNIMPLEMENTED,
   TH_ERROR__INTERPRETER_TYPE_UNSUPPORTED,
   TH_ERROR__INTERPRETER_VARIABLE_MISSING,
-
-  TH_ERROR__INCLUDE_NO_LEADING_QUOTES,
-  TH_ERROR__INCLUDE_NO_TRAILING_QUOTES,
-  TH_ERROR__INCLUDE_SELF_REFERENCE,
-  TH_ERROR__INCLUDE_UNKNOWN_FILE,
 
   TH_ERROR__PARSE_UNIMPLEMENTED_OPTION,
   TH_ERROR__PARSE_REPEATED_OPTION,
@@ -107,7 +100,6 @@ typedef enum{
 typedef enum{
   TH_ERROR__COMPILER,
   TH_ERROR__COMPILER_DESTRUCTION,            // while ctx is being destroyed.
-  TH_ERROR__TYPECHECKER,
   TH_ERROR__PARSE
 } th_error_categoryT;
 
@@ -118,6 +110,7 @@ const char* const restrict th_error_strings[] = {
                                                  "contact devs. " 
                                                  ANSI_COLOUR_RED "ERROR CODE: %08xh" ANSI_COLOUR_RESET ".\n",
   [TH_ERROR__AST_TOO_FEW_OPERANDS]           = "too few operands present for op to be converted into abstract syntax tree format.\n",
+  [TH_ERROR__EXPECTED_CONST]                 = "variable '%.*s' used in context where a 'const' one only can.\n",
   [TH_ERROR__EXPECTED_EXPRESSION]            = "expected expression.\n",
   [TH_ERROR__EXPECTED_IDENTIFIER]            = "expected identifier.\n",
   [TH_ERROR__UNEXPECTED_IDENTIFIER]          = "unexpected identifier.\n",                // possibly change? very ugly.
@@ -132,14 +125,11 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__ASSIGNMENT_RVALUE]              = "assignment to rvalue is invalid.\n",
   [TH_ERROR__ASSIGNMENT_IMMEDIATE]           = "assignment to immediate is invalid.\n",
 
-  [TH_ERROR__LET_WRONG]                      = "'let' statement is not the first thing on this line.\n",
-  [TH_ERROR__CONST_WRONG]                    = "'const' statement is not the first thing on this line.\n",
-  [TH_ERROR__LET_EXPECTED_ID]                = "in 'let' statement, expected identifier.\n",
-  [TH_ERROR__LET_EXPECTED_TYPE]              = "in 'let' statement, expected ':' symbol.\n",
-  [TH_ERROR__LET_UNEXPECTED_EQ]              = "in 'let' statement, present unexpected '=' symbol.\n",
-  [TH_ERROR__LET_REDEFINITION]               = "in 'let' statement, variable '%.*s' is redefined.\n",
-  [TH_ERROR__LET_INVALID_TYPE]               = "in 'let' statement, first argument expected to be of type 'type', while instead of type '%s'.\n",
-  [TH_ERROR__LET_INCOMPATIBLE_TYPE]          = "in 'let' statement, expected type is '%s', while effective type is '%s'.\n",
+  [TH_ERROR__DECL_WRONG]                     = "declaration is not the first thing on this line.\n",
+  [TH_ERROR__DECL_EXPECTED_TYPE]             = "in declaration, expected ':' symbol.\n",
+  [TH_ERROR__DECL_UNEXPECTED_EQ]             = "in declaration, present unexpected '=' symbol.\n",
+  [TH_ERROR__DECL_REDEFINITION]              = "in declaration, variable '%.*s' is redefined.\n",
+  [TH_ERROR__DECL_INVALID_TYPE]              = "in declaration, first argument expected to be of type 'type', while instead of type '%s'.\n",
 
   [TH_ERROR__TOKENISER_INVALID_UNARY]        = "token used as if it were unary, but no unary op associated with it.\n",
   [TH_ERROR__TOKENISER_UNKNOWN_TOKEN]        = "unknown token met during tokenisation; possibly an issue with the compiler.\n",
@@ -148,9 +138,9 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__INDENTATION_DEPTH_NEGATIVE]     = "scope depth is negative, due to extra '}'.\n",
   [TH_ERROR__INDENTATION_DEPTH_TOO_HIGH]     = "at end of tokenisation, indentation depth is not 0.\n",
 
-  [TH_ERROR__TYPEIS_SECOND_ARG]              = "in '::', second argument is not type.\n",
   [TH_ERROR__TYPE_UNARY]                     = "unary operator '%s' is undefined on type '%s'.\n",
   [TH_ERROR__TYPE_BINARY]                    = "binary operator '%s' is undefined on types '%s', '%s'.\n",
+  [TH_ERROR__TYPE_BINARY_EXPECTED]           = "in '%s', type '%s' is given while '%s' is expected.\n",
 
   [TH_ERROR__QUALIFIER_NONE]                 = "unknown qualifier.\n",
 
@@ -169,11 +159,6 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__VALUE_FORMAT_UNKNOWN]           = "value assumes invalid format.\n",
   [TH_ERROR__VALUE_FORMAT_UNIMPLEMENTED]     = "value assumes format that not yet implemented in the compiler.\n",   // lmfao what a copout.
   [TH_ERROR__VALUE_UNKNOWN_ESCAPE_SEQUENCE]  = "unknown escape sequence.\n",
-
-  [TH_ERROR__INCLUDE_NO_LEADING_QUOTES]      = "'include' not followed by double-quote symbol (\").\n",
-  [TH_ERROR__INCLUDE_NO_TRAILING_QUOTES]     = "path specified by 'include' not followed by double-quote symbol (\").\n",
-  [TH_ERROR__INCLUDE_SELF_REFERENCE]         = "source file includes itself.\n",
-  [TH_ERROR__INCLUDE_UNKNOWN_FILE]           = "in 'include', file '%s' does not exist.\n",
 
   [TH_ERROR__PARSE_UNIMPLEMENTED_OPTION]     = "command-line option '%s' is not implemented yet.\n",
   [TH_ERROR__PARSE_REPEATED_OPTION]          = "command-line option '%s' is repeated twice.\n",

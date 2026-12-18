@@ -31,12 +31,18 @@ static th_astT* th_typecheck_funcall(
 }
 
 // `:` is a compile-time judgement that enforces equality between operations.
-// 
 static th_astT* th_typecheck_colon(
-  th_astT* const expected, th_astT* const actual, th_typecheckerT* const restrict tc,
+  th_astT* const restrict node, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
+// this is not a memleak as the result of th_normalise can always be 'dropped' so to say.
+  th_astT* const actual = th_typecheck__ast(node->data._binary.s1, tc, path, err);
+  th_variableT* const restrict v_expected = th_normalise(node->data._binary.s0, tc->variables, path, err);
+  th_astT* const expected = v_expected->internal;
 
+  if(!th_typecheck_compatible__ast(actual, expected, tc))
+    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], actual, expected);
+  return expected;
 }
 
 // returns type of expression.
@@ -44,36 +50,27 @@ static th_astT* th_typecheck_binary(
   th_astT* const restrict node, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  th_astT* const s0 = th_typecheck__ast(node->data._binary.s0, tc, path, err);
-  if(!s0){
-    node->cached_type = th_typevar(TH_TYPE__VOID);
-    return NULL;
-  }
-  th_astT* const s1 = th_typecheck__ast(node->data._binary.s1, tc, path, err);
-  if(!s1){
-    node->cached_type = th_typevar(TH_TYPE__VOID);
-    return NULL;
-  }
-// function calls are a special case.
-  if(node->op == TH_TOK__FUNCALL){
-    th_astT* const rtype = th_typecheck_funcall(s0, s1, tc, path, err);
-    if(!rtype) node->cached_type = th_typevar(TH_TYPE__VOID);
-    return rtype;
-  }
-  else if(node->op == TH_TOK__COLON){
-    th_astT* const rtype = th_typecheck_colon(s0, s1, tc, path, err);
-    if(!rtype) node->cached_type = th_typevar(TH_TYPE__VOID);
+  if(node->op == TH_TOK__COLON){
+    th_astT* const rtype = th_typecheck_colon(node, tc, path, err);
     return rtype;
   }
 
-  th_variableT* const result = th_ast_bbst_search_rtype(tc->b_ops[node->op], (const th_astT*[]){s0, s1});
+  th_astT* const s0 = th_typecheck__ast(node->data._binary.s0, tc, path, err);
+  if(!s0) return NULL;
+  th_astT* const s1 = th_typecheck__ast(node->data._binary.s1, tc, path, err);
+  if(!s1) return NULL;
+// function calls are a special case.
+  if(node->op == TH_TOK__FUNCALL){
+    th_astT* const rtype = th_typecheck_funcall(s0, s1, tc, path, err);
+    return rtype;
+  }
+
+  th_variableT* const result = th_ast_bbst_search(tc->variables->b_ops[th_variable_ctx_b_ops_idx(node->op)], (const th_astT*[]){s0, s1});
   if(!result){
     th_error_report__str_type_2(TH_ERROR__TYPE_BINARY, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], s0, s1);
-    node->cached_type = th_typevar(TH_TYPE__VOID);
     return NULL;
   }
-  node->cached_type = result;
-  return result->internal.type;
+  return result->type->internal;
 }
 
 // returns type of expression.
@@ -82,19 +79,14 @@ static th_astT* th_typecheck_unary(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_astT* const restrict src = th_typecheck__ast(node->data._unary.src, tc, path, err);
-  if(!src){
-    node->cached_type = th_typevar(TH_TYPE__VOID);
-    return NULL;
-  }
+  if(!src) return NULL;
 
-  th_variableT* const result = th_ast_ubst_search_rtype(tc->u_ops[node->op], src);
+  th_variableT* const result = th_ast_ubst_search(tc->variables->u_ops[th_variable_ctx_u_ops_idx(node->op)], src);
   if(!result){
     th_error_report__str_type(TH_ERROR__TYPE_UNARY, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], src);
-    node->cached_type = th_typevar(TH_TYPE__VOID);
     return NULL;
   }
-  node->cached_type = result;
-  return result->internal.type;
+  return result->type->internal;
 }
 
 #endif

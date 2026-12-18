@@ -20,7 +20,6 @@ typedef enum{
 
 typedef enum{
   TH_WARNING__COMPILER,
-  TH_WARNING__TYPECHECKER,
   TH_WARNING__PARSE
 } th_warning_categoryT;
 

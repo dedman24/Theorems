@@ -15,7 +15,7 @@ static const char* th_tokeniser_op__let(
     th_tokeniser_scope_ops_sizeof(&tokeniser->scope) != 0 ||
     th_tokeniser_scope_values_sizeof(&tokeniser->scope)
   ){
-    th_error_report(tok == TH_TOK__CONST? TH_ERROR__CONST_WRONG: TH_ERROR__LET_WRONG, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+    th_error_report(TH_ERROR__DECL_WRONG, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
     return code + strcspn(code, ";");
   }
 // let is handled as a state machine.
@@ -36,8 +36,7 @@ static const char* th_tokeniser_op__let(
   th_astT *type = NULL, *expr = NULL;
   th_variableT* var = NULL; 
 
-  if(tok == TH_TOK__CONST)
-    th_tokeniser_scope_state_and(&tokeniser->scope, TH_TOKENISER__CONST);
+  th_tokeniser_scope_state_or(&tokeniser->scope, TH_TOKENISER__CSE);
 
   while(1){
     size_t len;
@@ -88,7 +87,7 @@ static const char* th_tokeniser_op__let(
     }
     else if(tok == TH_TOK__ASSIGNMENT){
       if(state != COLON && state != TYPE)
-        th_error_report(TH_ERROR__LET_UNEXPECTED_EQ, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+        th_error_report(TH_ERROR__DECL_UNEXPECTED_EQ, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(state == TYPE){
         th_tokeniser_dispatch(NULL, TH_TOK__DECLARATION, 0, tokeniser, path, err);
         type = th_ast_make_id(th_tokeniser_scope_values_pull(&tokeniser->scope), tokeniser->line, tokeniser->offset, &tokeniser->scope);
@@ -100,7 +99,7 @@ static const char* th_tokeniser_op__let(
     else if(state == NAME){
       if(tok == TH_TOK__COLON) state = COLON;
       else if(tok != TH_TOK__NAME)
-        th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
+        th_error_report(TH_ERROR__DECL_EXPECTED_TYPE, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else if(var)
         th_error_report(TH_ERROR__UNEXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, tokeniser->line, tokeniser->offset, err);
       else
@@ -116,8 +115,7 @@ static const char* th_tokeniser_op__let(
     code += len;
   }
 
-  if(tok == TH_TOK__CONST)
-    th_tokeniser_scope_state_and(&tokeniser->scope, ~TH_TOKENISER__CONST);
+  th_tokeniser_scope_state_and(&tokeniser->scope, ~TH_TOKENISER__CSE);
 
   return code;
 }

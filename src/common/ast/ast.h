@@ -43,8 +43,11 @@ static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_
 
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__NAME, line, offset, TH_AST__ID, scope->curr_id++);
   node->data.id = id;
-  node->lvl_scope = th_name_extract_scope(id);
-  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
+    node->lvl_scope = th_name_extract_scope(id);
+    th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+  }
   return node;
 }
 
@@ -66,15 +69,18 @@ static th_astT* th_ast_init_if(
   node->data._if.condition = th_ast_acquire(condition); 
   node->data._if.success   = th_ast_acquire(success);
   node->data._if.failure   = th_ast_acquire(failure);
+
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
 // gets highest scope level.
-  const size_t l0 = condition->lvl_scope;
-  const size_t l1 = success? success->lvl_scope: 0;
-  const size_t l2 = failure? failure->lvl_scope: 0;
-  node->lvl_scope = 
-    l0 > l1?
-      l0 > l2? l0: l2:
-      l1 > l2? l1: l2;
-  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+    const size_t l0 = condition->lvl_scope;
+    const size_t l1 = success? success->lvl_scope: 0;
+    const size_t l2 = failure? failure->lvl_scope: 0;
+    node->lvl_scope = 
+      l0 > l1?
+        l0 > l2? l0: l2:
+        l1 > l2? l1: l2;
+    th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+  }
   return node;
 }
 
@@ -100,8 +106,11 @@ static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const t
 
   th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__UNARY, scope->curr_id++);
   node->data._unary.src = th_ast_acquire(src);
-  node->lvl_scope = src->lvl_scope;
-  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
+    node->lvl_scope = src->lvl_scope;
+    th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+  }
   return node;
 }
 
@@ -114,8 +123,11 @@ static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const t
   th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__BINARY, scope->curr_id++);
   node->data._binary.s0 = th_ast_acquire(s0);
   node->data._binary.s1 = th_ast_acquire(s1);
-  node->lvl_scope = s0->lvl_scope > s1->lvl_scope? s0->lvl_scope: s1->lvl_scope;
-  th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
+    node->lvl_scope = s0->lvl_scope > s1->lvl_scope? s0->lvl_scope: s1->lvl_scope;
+    th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
+  }
   return node;
 }
 

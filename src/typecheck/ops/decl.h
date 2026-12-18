@@ -10,37 +10,29 @@ static th_astT* th_typecheck_declaration(
   th_astT* type = NULL;
   if(node->data._declaration.type){
     type = th_typecheck__ast(node->data._declaration.type, tc, path, err);
-    if(!type){
-      node->cached_type = th_typevar(TH_TYPE__VOID);
-      return NULL;
-    }
+    if(!type) return NULL;
   }
   th_astT* expr = NULL;
   if(node->data._declaration.expr){
     expr = th_typecheck__ast(node->data._declaration.expr, tc, path, err);
-    if(!expr){
-      node->cached_type = th_typevar(TH_TYPE__VOID);
-      return NULL;
-    }
+    if(!expr) return NULL;
   }
   if(!type && !expr){
-    th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, node->line, node->offset, err);
-    node->cached_type = th_typevar(TH_TYPE__VOID);
+    th_error_report(TH_ERROR__EXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, node->line, node->offset, err);
     return NULL;
   }
   else if(!type) type = expr;
   else if(expr && !th_typecheck_compatible__ast(type, expr, tc)){
-    th_error_report(TH_ERROR__LET_EXPECTED_TYPE, TH_ERROR__COMPILER, path, node->line, node->offset, err);
-    node->cached_type = th_typevar(TH_TYPE__VOID);
+    th_error_report(TH_ERROR__EXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, node->line, node->offset, err);
     return NULL;
   }
 
+  th_astT* const normalised_type = th_normalise(type, tc->variables, path, err);
   th_variableT* const restrict v_type = th_variable_init(NULL, 0, th_typevar(TH_TYPE__TYPE), TH_VARSTATE__NONE);
-  v_type->internal.type = th_ast_acquire(type);
+  v_type->internal.type = th_ast_acquire(normalised_type);
 
   node->data._declaration.var->type = v_type;
-  node->cached_type = v_type;
-  return type;
+  return normalised_type;
 }
 
 #endif

@@ -14,42 +14,19 @@
 #include "sys/types.h"            // ssize_t.
 
 typedef enum: uint8_t{
-  TH_VARSTATE__NONE      = 0,
-  TH_VARSTATE__FREEALL   = 1<<0,
-  TH_VARSTATE__FREENAME  = 1<<1,
-  TH_VARSTATE__RVALUE    = 1<<2,
-  TH_VARSTATE__IMMEDIATE = 1<<3,
-  TH_VARSTATE__CONST     = 1<<4
+  TH_VARSTATE__NONE       = 0,
+  TH_VARSTATE__FREEALL    = 1<<0,
+  TH_VARSTATE__FREENAME   = 1<<1,
+  TH_VARSTATE__RVALUE     = 1<<2,
+  TH_VARSTATE__IMMEDIATE  = 1<<3,
+  TH_VARSTATE__CONST      = 1<<4,
 } th_variable_stateT;
 
 typedef struct th_variableS th_variableT;
 
-// the following are all the type primitives in Theorems:
-//  types, represented as an AST.
-//  dependent pairs.
-// product types are represented through the AST.
-// normal product elements are represented as dependent pairs with 'type' being a constant and not of function type.
-
-// internal representation/actual contents of variables & types.
-typedef union{
-  uintmax_t u;
-  intmax_t i;
-  double f;
-
-  bool b;
-  uintptr_t p;
-
-  struct{
-    th_variableT* pr0;                    // projection 0.
-    th_variableT* pr1;                    // projection 1.
-    th_variableT* type;                   // type of pr1.
-  } pair;
-  th_astT* type;
-} th_variable__internalT;
-
 struct th_variableS{
   const char* name;                       // string name of variable.
-  th_variable__internalT internal;        // internal contents of variable.
+  th_astT* internal;                      // internal contents of variable.
   size_t s_name;                          // length of name in bytes.
   struct th_variableS* type;              // ptr to variable holding type.
   th_variable_stateT state;               // internal state of variable.
@@ -57,8 +34,19 @@ struct th_variableS{
 
 typedef struct{
   vfastrhtT* correspondences;
+  th_ast_bbstT* b_ops[TH_TOK__BINARY_OPS_CNT];
+  th_ast_ubstT* u_ops[TH_TOK__UNARY_OPS_CNT];
   th_nameT id_name;
 } th_variable_ctxT;
+
+static inline size_t th_variable_ctx_b_ops_idx(const th_tokT op){
+  return op;
+}
+
+static inline size_t th_variable_ctx_u_ops_idx(const th_tokT op){
+  return op - TH_TOK__UNARY_START;
+}
+
 
 static th_variableT* th_variable_add(
   th_variable_ctxT* const restrict ctx,

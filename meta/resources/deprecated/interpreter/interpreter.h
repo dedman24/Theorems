@@ -4,9 +4,9 @@
 //#include "ops/_ops.h"             // operations.
 #include "../common/_common.h"    // variable ctx & more.
 
-// recursively interprets ast pointed by program.
+// normalises AST pointed by program, returns result.
 // returns single th_variableT that holds type of expression.
-static th_variableT* th_normalise(th_astT* const restrict node, th_variable_ctxT* const restrict variables, rcT* const restrict path, th_error_ctxT* const restrict err){
+static th_astT* th_normalise(th_astT* const restrict node, th_variable_ctxT* const restrict variables, rcT* const restrict path, th_error_ctxT* const restrict err){
 //  switch(node->type){
 //    case TH_AST__PROGRAM:
 //      const size_t c_program = vfastarr_elcnt(node->data.program.program, sizeof(*node->data.program.program));

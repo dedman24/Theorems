@@ -19,13 +19,6 @@ static th_astT* th_typecheck__ast(
   th_astT* const restrict node, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-// type caching to make tc faster :DDD.
-  if(node->cached_type){
-    if(node->cached_type == th_typevar(TH_TYPE__VOID))      // `void` used as placeholder for error types, since it has no inhabitants.
-      return NULL;
-    return node->cached_type->internal.type;
-  }
-
   switch(node->type){
     case TH_AST__DECLARATION:
       return th_typecheck_declaration(node, tc, path, err);
@@ -34,10 +27,7 @@ static th_astT* th_typecheck__ast(
       th_astT* last = NULL;
       for(size_t i = 0; i < c_program; i++){
         last = th_typecheck__ast(node->data.program.program[i], tc, path, err);
-        if(!last){
-          node->cached_type = th_typevar(TH_TYPE__VOID);
-          return NULL;
-        }
+        if(!last) return NULL;
       }
       return last;
     case TH_AST__BINARY:

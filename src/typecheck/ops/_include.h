@@ -3,6 +3,7 @@
 
 #include "_ctx.h"
 #include "../../common/_common.h"
+#include "../../normalise/normalise.h"
 
 static th_astT* th_typecheck__ast(
   th_astT* const restrict node, th_typecheckerT* const restrict tc,
@@ -15,9 +16,9 @@ static bool th_typecheck_compatible__ast(const th_astT* const a0, const th_astT*
 
 static bool th_typecheck_compatible(const th_variableT* const v0, const th_variableT* const v1, th_typecheckerT* const restrict tc){
   if(v0 == v1) return true;
-  if(v0->internal.type == v1->internal.type) return true;
+  if(v0->internal == v1->internal) return true;
 // TODO: add proper type comparison algorithm here.
-  return th_typecheck_compatible__ast(v0->internal.type, v1->internal.type, tc);
+  return th_typecheck_compatible__ast(v0->internal, v1->internal, tc);
 }
 
 #endif

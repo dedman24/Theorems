@@ -70,7 +70,7 @@ struct th_astS{
   int32_t rc;                          // reference count; to make tc cheaper we use a DAG instead of an AST, with CSE.
   th_ast_idT id;                       // ID of node itself, to aide with CSE.
   size_t lvl_scope;                    // scope level of node..
-  th_variableT* cached_type;           // cached type of node.
+  th_variableT* cached_norm;           // cached normalisation of node.
 // node data.
   th_tokT op;
   th_fposT line;

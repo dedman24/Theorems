@@ -6,10 +6,7 @@ const make_nat_is_make_rat : (x: rat_t) -> make_nat(x).num/make_nat(x).den == x 
 const make_rat_even_frac : (x: real_t, num_even: make_rat(x).num : even_t, den_even: make_rat(x).den : even_t, proof: rat_t) -> void;
 
 const sqrt2_irrational : x : sqrt(2) : rat_t -> void = {
-// what is 'assert' here? why can't one just write 'assert math.sqrt(2) !: math.rat_t; return @refl;'?
-// when is 'assert' valid? ensure it doesn't lead to soundness holes.
-// needed otherwse make_rat doesn't typecheck.
-  assert math.sqrt(2) :: math.rat_t;
+  assert(sqrt(2) : math.rat_t);
 
   let a, b = math.make_rat(math.sqrt(2));
   let equality = math.make_nat_is_make_rat(math.sqrt(2))**2 * b**2;               // : a**2 == 2*b**2.
