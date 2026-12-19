@@ -5,7 +5,6 @@
 
 #include "ctx.h"                            // important data types.
 #include "types.h"                          // type handling.
-#include "basics.h"                         // basic operations.
 #include "../tok.h"                         // th__representation_tokT.
 #include "../linking/rc.h"                  // reference-counted strings.
 #include "../linking/vfastarr.h"            // vfastarr functions.
@@ -79,26 +78,18 @@ static th_variableT* th_variable_search(th_variable_ctxT* const restrict ctx, co
 }
 
 static void th_variable_ctx_init__type(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){
-  th_variableT* const restrict type = th_variable_add(ctx, TH_TYPE__TYPE, NULL, 0, NULL, TH_VARSTATE__NONE);
-  type->type = type;
-  type->internal = th_ast_acquire(th_ast_init_id(TH_TYPE__TYPE, 0, 0, scope));
-  th_type__var_arr[TH_TYPE__TYPE/2] = type;
-
-  for(size_t i = TH_TYPE_MIN; i < TH_TYPE_MAX; i+=2){
-    if(i == TH_TYPE__TYPE) continue;
-    th_type__var_arr[i/2] = th_variable_add(ctx, i, th_type__strings[i], strlen(th_type__strings[i]), type, TH_VARSTATE__NONE);
-    th_type__var_arr[i/2]->internal = th_ast_acquire(th_ast_init_id(i, 0, 0, scope));
-  }
+  th_type__var = th_variable_add(ctx, TH_TYPE__TYPE, NULL, 0, NULL, TH_VARSTATE__NONE);
+  th_type__var->type = th_type__var;
+  th_type__var->internal = th_ast_acquire(th_ast_init_id(TH_TYPE__TYPE, 0, 0, scope));
 }
 
 static th_variable_ctxT* th_variable_ctx_init(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){
   if(!ctx) ctx = malloc(sizeof(*ctx));
 
   ctx->correspondences = vfastrht_table_init();
-  ctx->id_name = TH_NAME__ID_START;
+  ctx->id_name = TH_TYPE__START;
 // order is important; ctx_init__type MUST be ahead of any other init function.
   th_variable_ctx_init__type(ctx, scope);
-  th_variable_ctx_init__basic(ctx);
   memset(ctx->b_ops, 0, sizeof ctx->b_ops);
   memset(ctx->u_ops, 0, sizeof ctx->u_ops);
 

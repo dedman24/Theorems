@@ -1,35 +1,41 @@
-### Changelog 2026/12/18.
- - CSE perfomed in `let` statements only; CSE in all is expensive & with little benefit.
- - added `th_typecheck_colon`.
- - reworked `cached_type` into `cached_norm`.
- - made internals of variables `th_astT*`.
- - started work on normalisation stuff.
- - deprecated interpreter.
- - made single `th_ast_bbst_search`, `th_ast_ubst_search`.
-
+### Changelog 2026/12/19.
+ - updated `README.md`.
  - types of variables, whenever possible, assigned in tokeniser.
+ - removed initialising types except for `type` itself.
+ - removed initialising `true`, `false` and other literals.
+ - added `private` keyword, fixed any token stuff.
+ - finally removed the assumption that no AST node is allocated in typechecking, as it is impossible not to.
+ - added typechecking and normalising the `,` operator.
+ - simplified and changed operator precedence, hopefully for the last time.
 
 ### pending changes.
- - arrays.
- - support for `for`, `exists` keywords in types.
- - support for `let operator`, `let subtype`.
- - function polymorphism.
- - subtype coercion.
- - `const` propagation.
+ - fix `name.h` crying about variable internals.
+ - finish typechecking functions.
+ - add normalisations of functions, which do _not_ support currying, only calling through pairs.
+
+### things code assumes & where.
+ - `th_normalise__backend`: when one normalises something, that thing has also been typechecked.
+ - `th_normalise_funcall`: functions _must_ name their arguments.
+ - `th_normalise_funcall`: `fun->type->internal->lvl_scope` is the `lvl_scope` of where the function is declared.
+ - `th_normalise__backend`: all variables allocated are preserved until variable ctx itself is destroyed.
 
 > `BEGIN snca;`
 
-adding every AST node to a BST gets very expensive very quickly.
+until we decide on an appropriate internal representation of values, there's nothing we can do about `name.h` being evil with us.\
+this means we have to formalise all of integer math (-_-) and then do smth with code.\
+we also have to completely rework our model of variable internals... TwT
 
-I still don't know how to implement a typechecker, which you could've guessed by a lack of progess this week.
+`private` is to be a keyword used like `subtype` is.\
+`let private operator & : A -> B -> C` specified an operator valid only within this file. idk why anyone would want to combine these but...\
+`const private operator ...` is valid and it looks like shit, so idrk but:
+ - why would an operator be `const` anyways?
+ - why would one declare an operator `private`?
 
-I think the main issue is that there's a constant restructuring of code (CLOC has been at 4500-4700 for a long time) but nothing is actually added.\
-I need to add more stuff.
+this syntax is like the 0.01% rarity you see in the most random codebase and it doesn't even look _that_ ugly.\
+the best way to do this is to have all private stuff be in its own file and have it be included as `let private x : namespace = include ...;`.
 
-why not have _everything_ be an AST node, down to variable internals?\
-normalisation is returning a new AST.\
-some definitions, like the inductive definitions of the naturals, tend to become quite inefficient this way (the number `65536` would occupy ~5MiB). we can make this more efficient by introducting a _special form of normalisations_ where whenever a chain of constructors is present we denote an element as just the constructor & how many times it is applied.\
-I find this really cool.
+certain operators, namely those implementing the very basic primitives Theorems relies on, cannot be implemented & typechecked as we do now.\
+for example, `,` does not operate like `+` does; given _any_ two values `x: A` and `y: B` the value `x, y` is of type `A, B`.
 
 > `END snca;`
 
@@ -39,11 +45,14 @@ I find this really cool.
  - hex, octal, binary values do not work.
  - no leading 0 making values octal.
  - `th_type_str_construct` may be inaccurate in reporting what the actual type is.
- - `th_value_decode` and our handling of floats is broken (kind of, not yet but will be once we add more stuff).
- - `th_string_add` is severely broken due to our simplification of the basic types. handle it :///.
- - code doesn't compile due to our simplification of type internals to just `th_astT*`. why would it? formalise important types & fix it.
 
 ### Things to add (in no particular order):
+ - `const` propagation.
  - structs, unions, enums.
  - working include stuff with `include` operator.
  - looping constructs.
+ - arrays, perhaps as a primitive at the same level as type pairs.
+ - support for `for`, `exists` keywords in types.
+ - support for `let operator`, `let subtype`, `let private`.
+ - function polymorphism.
+ - subtype coercion.

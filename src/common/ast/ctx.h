@@ -8,6 +8,7 @@
 #include "../../tokeniser/tokeniser/scope/ctx.h"      // scope ctx.
 
 static void th_ast_destroy(th_astT* const restrict node);
+static void th_ast_clear_cached_norm(th_astT* const restrict node, const size_t lvl_curr);
 static th_astT* th_ast_acquire(th_astT* const restrict node);
 static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_if(th_astT* const condition, th_astT* const success, th_astT* const failure, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);

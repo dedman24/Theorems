@@ -9,91 +9,16 @@
 // stdlib includes.
 #include "string.h"                 // strlen.
 
-// default types for the 'Theorems' programming language.
 enum{
-// all must be odd.
-  TH_TYPE_MIN            = 1,                  // all predefined TH types are in the interval [TH_TYPE_MIN, TH_TYPE_MAX).
-  TH_TYPE__CHAR8         = 1,                  // starts from 1 or otherwise encounters issues.
-  TH_TYPE__CHAR16        = 3,
-  TH_TYPE__CHAR32        = 7,
-  TH_TYPE__STRING        = 5,
-
-  TH_TYPE__U8            = 9,
-  TH_TYPE__U16           = 11,
-  TH_TYPE__U32           = 13,
-  TH_TYPE__U64           = 15,
-
-  TH_TYPE__I8            = 17,
-  TH_TYPE__I16           = 19,
-  TH_TYPE__I32           = 21,
-  TH_TYPE__I64           = 23,
-
-  TH_TYPE__F8            = 25,
-  TH_TYPE__F16           = 27,
-  TH_TYPE__F32           = 29,
-  TH_TYPE__F64           = 31,
-
-  TH_TYPE__SSIZE         = 33,
-  TH_TYPE__SIZE          = 35,
-
-  TH_TYPE__SIGNED        = 37,
-  TH_TYPE__UNSIGNED      = 39,
-
-  TH_TYPE__BOOLEAN       = 41,
-  TH_TYPE__TYPE          = 43,
-
-  TH_TYPE__VOID          = 45,
-
-  TH_TYPE_MAX            = 47,
+  TH_TYPE__TYPE          = 1,
+  TH_TYPE__START         = 3,
 };
-
-// 'bool' considered integer type for C compatibility.
-static bool th_type__isint(const th_nameT type){
-  return
-    type >= TH_TYPE__CHAR8 && type <= TH_TYPE__CHAR32 ||
-    type >= TH_TYPE__U8    && type <= TH_TYPE__I64;    
-}
 
 // possibly avoid c-like type names?
-const char* const restrict th_type__strings[] = {
-  [TH_TYPE__CHAR8]         = "char8_t",
-  [TH_TYPE__CHAR16]        = "char16_t",
-  [TH_TYPE__CHAR32]        = "char32_t",
-  [TH_TYPE__STRING]        = "string",
-
-  [TH_TYPE__U8]            = "u8",
-  [TH_TYPE__U16]           = "u16",
-  [TH_TYPE__U32]           = "u32",
-  [TH_TYPE__U64]           = "u64",
-
-  [TH_TYPE__I8]            = "i8",
-  [TH_TYPE__I16]           = "i16",
-  [TH_TYPE__I32]           = "i32",
-  [TH_TYPE__I64]           = "i64",
-
-  [TH_TYPE__F8]            = "f8",
-  [TH_TYPE__F16]           = "f16",
-  [TH_TYPE__F32]           = "f32",
-  [TH_TYPE__F64]           = "f64",
-
-  [TH_TYPE__SSIZE]         = "ssize_t",
-  [TH_TYPE__SIZE]          = "size_t",
-
-  [TH_TYPE__SIGNED]        = "signed",
-  [TH_TYPE__UNSIGNED]      = "unsigned",
-
-  [TH_TYPE__BOOLEAN]       = "bool",
+const char* const restrict th_type__string[] = {
   [TH_TYPE__TYPE]          = "type",
-
-  [TH_TYPE__VOID]          = "void",
 };
 
-// NEVER TOUCH THIS!!!
-th_variableT* th_type__var_arr[TH_TYPE_MAX/2];
-
-static th_variableT* th_typevar(const th_nameT name){
-  if(name >= TH_TYPE_MAX) return NULL;
-  return th_type__var_arr[name/2];
-}
+th_variableT* th_type__var;
 
 #endif

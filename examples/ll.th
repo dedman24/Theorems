@@ -1,6 +1,6 @@
 // linked lists.
 
-let llT: unsigned x -> type = struct(
+let llT: (x: unsigned) -> type = struct(
   prev : llT(x-1),
   obj  : u32
 );
@@ -14,7 +14,7 @@ let push: (list: acq &llT(x), obj: u32) -> noignore &llT(x+1) = {
   return head;
 }
 
-let pull: list: acq &llT(x) -> noignore &llT, u32 = {
+let pull: (list: acq &llT(x)) -> (noignore &llT, u32) = {
   let prev = list.prev, obj = list.obj;
   del list;
   return prev, obj;

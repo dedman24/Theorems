@@ -24,87 +24,88 @@ static uint32_t th_name_extract_scope(const th_nameT lvl){
 }
 
 typedef enum{
-  TH_TOK__ENUM = 79,
-  TH_TOK__DOUBLE_QUOTE = 80,
-  TH_TOK__OPENED_ROUND_BRACKET = 82,
-  TH_TOK__SHR = 1,
-  TH_TOK__AMPERSAND = 16,
-  TH_TOK__OPENED_SINGLE_LINE_COMMENT = 3,
-  TH_TOK__WHILE = 83,
-  TH_TOK__STRUCT = 85,
-  TH_TOK__EXISTS = 30,
-  TH_TOK__SLASH = 42,
-  TH_TOK__ASSIGN_SHR = 107,
-  TH_TOK__OPENED_ANGLE_BRACKET = 108,
-  TH_TOK__LET = 109,
-  TH_TOK__UNARY_INCREMENT = 19,
-  TH_TOK__COMMA = 18,
-  TH_TOK__ASSIGN_ROR = 81,
-  TH_TOK__ASSIGNMENT = 44,
-  TH_TOK__STAR = 28,
-  TH_TOK__DOT = 32,
-  TH_TOK__ROR = 75,
-  TH_TOK__CLOSED_ANGLE_BRACKET = 40,
-  TH_TOK__OPENED_CURLY_BRACKET = 46,
-  TH_TOK__MATCH = 87,
-  TH_TOK__OPERATOR = 95,
-  TH_TOK__QUESTION = 48,
-  TH_TOK__ASSIGN_SHL = 73,
-  TH_TOK__DOTDOT = 121,
-  TH_TOK__CARAT = 84,
-  TH_TOK__RETURN = 103,
-  TH_TOK__MINUS = 110,
-  TH_TOK__CLOSED_SQUARE_BRACKET = 112,
-  TH_TOK__XORL = 45,
-  TH_TOK__EXCLAMATION = 116,
-  TH_TOK__ASSIGN_SLASH = 68,
-  TH_TOK__SHL = 69,
-  TH_TOK__SIZEOF = 104,
-  TH_TOK__ASSIGN_AMPERSAND = 119,
-  TH_TOK__OPENED_MULTI_LINE_COMMENT = 124,
-  TH_TOK__UNARY_DECREMENT = 71,
-  TH_TOK__COLON = 50,
-  TH_TOK__NEQ = 41,
-  TH_TOK__ARROW = 6,
-  TH_TOK__ASSIGN_MINUS = 38,
-  TH_TOK__ANDL = 105,
-  TH_TOK__ELSE = 60,
-  TH_TOK__IF = 114,
-  TH_TOK__SUBTYPE = 0,
-  TH_TOK__LTEQ = 67,
-  TH_TOK__LAMBDA = 2,
-  TH_TOK__CLOSED_CURLY_BRACKET = 52,
-  TH_TOK__EQTYPE = 11,
-  TH_TOK__TO = 20,
-  TH_TOK__ASSIGN_CARAT = 25,
-  TH_TOK__ASSIGN_STAR = 61,
-  TH_TOK__PLUS = 58,
-  TH_TOK__BAR = 88,
-  TH_TOK__FOR = 22,
-  TH_TOK__ASSIGN_ROL = 13,
-  TH_TOK__POW = 117,
-  TH_TOK__SEMICOLON = 100,
-  TH_TOK__TILDE = 118,
-  TH_TOK__ASSIGN_PLUS = 76,
-  TH_TOK__ASSIGN_BAR = 27,
-  TH_TOK__BACKSLASH = 24,
-  TH_TOK__DO = 126,
-  TH_TOK__ASSIGN_PERCENT = 14,
-  TH_TOK__CONST = 111,
-  TH_TOK__ORL = 49,
-  TH_TOK__GTEQ = 101,
-  TH_TOK__DEFER = 43,
-  TH_TOK__EQ = 5,
-  TH_TOK__OPENED_SQUARE_BRACKET = 86,
-  TH_TOK__ROL = 7,
-  TH_TOK__BREAK = 37,
-  TH_TOK__PERCENT = 62,
-  TH_TOK__TYPEOF = 113,
-  TH_TOK__COUNTOF = 70,
-  TH_TOK__INCLUDE = 47,
-  TH_TOK__CLOSED_ROUND_BRACKET = 64,
-  TH_TOK__CONTINUE = 17,
-  TH_TOK__QUOTE = 56,
+  TH_TOK__STRUCT = 97,
+  TH_TOK__EXISTS = 88,
+  TH_TOK__DEFER = 15,
+  TH_TOK__CONTINUE = 103,
+  TH_TOK__UNARY_INCREMENT = 58,
+  TH_TOK__PRIVATE = 104,
+  TH_TOK__SIZEOF = 92,
+  TH_TOK__MINUS = 115,
+  TH_TOK__SHR = 64,
+  TH_TOK__DO = 78,
+  TH_TOK__RETURN = 81,
+  TH_TOK__CARAT = 65,
+  TH_TOK__OPENED_CURLY_BRACKET = 67,
+  TH_TOK__ASSIGN_SHR = 118,
+  TH_TOK__OPENED_SINGLE_LINE_COMMENT = 122,
+  TH_TOK__ASSIGN_CARAT = 119,
+  TH_TOK__DOT = 123,
+  TH_TOK__ASSIGN_AMPERSAND = 124,
+  TH_TOK__DOUBLE_QUOTE = 125,
+  TH_TOK__OPENED_ANGLE_BRACKET = 127,
+  TH_TOK__ASSIGN_MINUS = 16,
+  TH_TOK__ARROW = 4,
+  TH_TOK__TYPEOF = 82,
+  TH_TOK__TO = 93,
+  TH_TOK__FOR = 18,
+  TH_TOK__ASSIGN_SHL = 17,
+  TH_TOK__IF = 72,
+  TH_TOK__ASSIGN_PERCENT = 40,
+  TH_TOK__CLOSED_SQUARE_BRACKET = 83,
+  TH_TOK__GTEQ = 22,
+  TH_TOK__TILDE = 41,
+  TH_TOK__UNARY_DECREMENT = 126,
+  TH_TOK__PLUS = 47,
+  TH_TOK__XORL = 76,
+  TH_TOK__ASSIGNMENT = 23,
+  TH_TOK__EXCLAMATION = 63,
+  TH_TOK__CLOSED_ROUND_BRACKET = 69,
+  TH_TOK__ASSIGN_PLUS = 110,
+  TH_TOK__NEQ = 54,
+  TH_TOK__LTEQ = 49,
+  TH_TOK__LAMBDA = 1,
+  TH_TOK__ENUM = 101,
+  TH_TOK__ASSIGN_STAR = 100,
+  TH_TOK__COLON = 51,
+  TH_TOK__CLOSED_ANGLE_BRACKET = 53,
+  TH_TOK__COUNTOF = 77,
+  TH_TOK__ANDL = 86,
+  TH_TOK__WHILE = 71,
+  TH_TOK__BAR = 9,
+  TH_TOK__QUOTE = 11,
+  TH_TOK__ELSE = 26,
+  TH_TOK__ASSIGN_ROL = 79,
+  TH_TOK__ORL = 20,
+  TH_TOK__BACKSLASH = 5,
+  TH_TOK__STAR = 27,
+  TH_TOK__CONST = 33,
+  TH_TOK__ROL = 32,
+  TH_TOK__ROR = 106,
+  TH_TOK__MATCH = 7,
+  TH_TOK__OPENED_SQUARE_BRACKET = 13,
+  TH_TOK__BREAK = 19,
+  TH_TOK__ASSIGN_SLASH = 14,
+  TH_TOK__PERCENT = 35,
+  TH_TOK__OPENED_ROUND_BRACKET = 109,
+  TH_TOK__EQTYPE = 2,
+  TH_TOK__POW = 38,
+  TH_TOK__QUESTION = 73,
+  TH_TOK__SUBTYPE = 114,
+  TH_TOK__SLASH = 111,
+  TH_TOK__CLOSED_CURLY_BRACKET = 89,
+  TH_TOK__INCLUDE = 52,
+  TH_TOK__AMPERSAND = 75,
+  TH_TOK__EQ = 34,
+  TH_TOK__ASSIGN_BAR = 91,
+  TH_TOK__DOTDOT = 6,
+  TH_TOK__LET = 116,
+  TH_TOK__OPENED_MULTI_LINE_COMMENT = 80,
+  TH_TOK__SHL = 10,
+  TH_TOK__SEMICOLON = 99,
+  TH_TOK__COMMA = 85,
+  TH_TOK__ASSIGN_ROR = 25,
+  TH_TOK__OPERATOR = 107,
   TH_TOK__NONE = 128,
 
   TH_TOK__UNARY_PLUS,
@@ -139,24 +140,19 @@ typedef enum{
   TH_PRIORITY__LOWEST,                                     //
   TH_PRIORITY__SEMICOLON,                                  // ';'.
   TH_PRIORITY__DECLARATION,                                // variable declarations.
-  TH_PRIORITY__COLON,                                      // '::'.
+  TH_PRIORITY__COLON,                                      // ':'.
+  TH_PRIORITY__COMMA,                                      // ','.
+  TH_PRIORITY__ARROW,                                      // '->', 'to'.
+  TH_PRIORITY__EQTYPE,                                     // '==='.
   TH_PRIORITY__ASSIGNMENT,                                 // '='.
   TH_PRIORITY__IF,                                         // 'if'.
-  TH_PRIORITY__LOGICAL_OR,                                 // '||'.
-  TH_PRIORITY__LOGICAL_XOR,                                // '^^'.
-  TH_PRIORITY__LOGICAL_AND,                                // '&&'.
-  TH_PRIORITY__EQUALITY,                                   // '==', '!='.
-  TH_PRIORITY__RELATIONS,                                  // '>', '>=', '<', '<='.
-  TH_PRIORITY__BITWISE_OR,                                 // '|'.
-  TH_PRIORITY__BITWISE_XOR,                                // '^'.
-  TH_PRIORITY__BITWISE_AND,                                // '&'.
+  TH_PRIORITY__LOGICAL,                                    // '&&', '||', '^^'.
+  TH_PRIORITY__EQUALITY,                                   // '==', '!=', '>', '>=', '<', '<='.
+  TH_PRIORITY__BITWISE,                                    // '&', '|', '^'.
   TH_PRIORITY__SHIFTS,                                     // '<<', '>>', '<<<', '>>>'.
-  TH_PRIORITY__COMMA,                                      // ','.
   TH_PRIORITY__SIMPLE_ARITH,                               // '+', binary '-'.
   TH_PRIORITY__COMPLEX_ARITH,                              // '*', '/', '%'.
   TH_PRIORITY__UNARY,                                      // many unary ops.
-  TH_PRIORITY__ARROW,                                      // '->', 'to'.
-  TH_PRIORITY__EQTYPE,                                     // '==='.
   TH_PRIORITY__DEPENDENT_TYPES,                            // 'for', 'exists'.
   TH_PRIORITY__FUNCALL,                                    // function calls.
   TH_PRIORITY__HIGHEST                                     // highest priority level not assigned to operation; think of this as being round brackets.
@@ -173,6 +169,11 @@ static const th_priorityT th_priority[] ={
   [TH_TOK__DECLARATION]          = TH_PRIORITY__DECLARATION,
 
   [TH_TOK__COLON]                = TH_PRIORITY__COLON,
+
+  [TH_TOK__COMMA]                = TH_PRIORITY__COMMA,
+  [TH_TOK__TO]                   = TH_PRIORITY__ARROW,
+  [TH_TOK__ARROW]                = TH_PRIORITY__ARROW,
+  [TH_TOK__EQTYPE]               = TH_PRIORITY__EQTYPE,
 
   [TH_TOK__ASSIGNMENT]           = TH_PRIORITY__ASSIGNMENT,
   [TH_TOK__ASSIGN_STAR]          = TH_PRIORITY__ASSIGNMENT,
@@ -193,28 +194,26 @@ static const th_priorityT th_priority[] ={
   [TH_TOK__COLON]                = TH_PRIORITY__IF,
   [TH_TOK__QUESTION]             = TH_PRIORITY__IF,
 
-  [TH_TOK__ORL]                  = TH_PRIORITY__LOGICAL_OR,
-  [TH_TOK__XORL]                 = TH_PRIORITY__LOGICAL_XOR,
-  [TH_TOK__ANDL]                 = TH_PRIORITY__LOGICAL_AND,
+  [TH_TOK__ORL]                  = TH_PRIORITY__LOGICAL,
+  [TH_TOK__XORL]                 = TH_PRIORITY__LOGICAL,
+  [TH_TOK__ANDL]                 = TH_PRIORITY__LOGICAL,
   
   [TH_TOK__EQ]                   = TH_PRIORITY__EQUALITY,
   [TH_TOK__NEQ]                  = TH_PRIORITY__EQUALITY,
 
-  [TH_TOK__OPENED_ANGLE_BRACKET] = TH_PRIORITY__RELATIONS,
-  [TH_TOK__CLOSED_ANGLE_BRACKET] = TH_PRIORITY__RELATIONS,
-  [TH_TOK__GTEQ]                 = TH_PRIORITY__RELATIONS,
-  [TH_TOK__LTEQ]                 = TH_PRIORITY__RELATIONS,
+  [TH_TOK__OPENED_ANGLE_BRACKET] = TH_PRIORITY__EQUALITY,
+  [TH_TOK__CLOSED_ANGLE_BRACKET] = TH_PRIORITY__EQUALITY,
+  [TH_TOK__GTEQ]                 = TH_PRIORITY__EQUALITY,
+  [TH_TOK__LTEQ]                 = TH_PRIORITY__EQUALITY,
 
-  [TH_TOK__BAR]                  = TH_PRIORITY__BITWISE_OR,
-  [TH_TOK__CARAT]                = TH_PRIORITY__BITWISE_XOR,
-  [TH_TOK__AMPERSAND]            = TH_PRIORITY__BITWISE_AND,
+  [TH_TOK__BAR]                  = TH_PRIORITY__BITWISE,
+  [TH_TOK__CARAT]                = TH_PRIORITY__BITWISE,
+  [TH_TOK__AMPERSAND]            = TH_PRIORITY__BITWISE,
 
   [TH_TOK__SHL]                  = TH_PRIORITY__SHIFTS,
   [TH_TOK__SHR]                  = TH_PRIORITY__SHIFTS,
   [TH_TOK__ROL]                  = TH_PRIORITY__SHIFTS,
   [TH_TOK__ROR]                  = TH_PRIORITY__SHIFTS,
-
-  [TH_TOK__COMMA]                = TH_PRIORITY__COMMA,
 
   [TH_TOK__PLUS]                 = TH_PRIORITY__SIMPLE_ARITH,
   [TH_TOK__MINUS]                = TH_PRIORITY__SIMPLE_ARITH,
@@ -232,11 +231,6 @@ static const th_priorityT th_priority[] ={
   [TH_TOK__UNARY_TYPEOF]         = TH_PRIORITY__UNARY,
   [TH_TOK__UNARY_COUNTOF]        = TH_PRIORITY__UNARY,
 
-  [TH_TOK__TO]                   = TH_PRIORITY__ARROW,
-  [TH_TOK__ARROW]                = TH_PRIORITY__ARROW,
-
-  [TH_TOK__EQTYPE]               = TH_PRIORITY__EQTYPE,
-
   [TH_TOK__FOR]                  = TH_PRIORITY__DEPENDENT_TYPES,
   [TH_TOK__EXISTS]               = TH_PRIORITY__DEPENDENT_TYPES,
 
@@ -251,8 +245,8 @@ bool th_tok_priority(const th_tokT prev, const th_tokT ours){
 // NOTE: has to be changed each time some new token is added. be _very_ conservative in what you add!
 // all elements here are left associative.
   const uint8_t assoiativity[16] = {
-    [7]  = shl_mod8(TH_TOK__PLUS),
-    [13] = shl_mod8(TH_TOK__MINUS)
+    [5]  = shl_mod8(TH_TOK__PLUS),
+    [14] = shl_mod8(TH_TOK__MINUS)
   };
 
   if(assoiativity[ours/8] >> ours%8 & 1)
@@ -267,14 +261,14 @@ static th_tokT th_tok__hash(const char* str, const size_t len){
   if(len > TH_TOK__NONE - 1) return 0;
 // associated values generated for hash function.
   const uint8_t associated_values[] = {
-    186,174,7,141,147,103,238,237,210,39,105,46,13,30,207,240,
-    216,203,137,105,140,175,38,147,155,46,23,163,4,49,133,70,
-    74,99,209,251,81,72,49,69,18,9,247,134,114,224,185,126,
-    84,85,35,41,105,72,156,78,101,43,194,155,125,191,31,129,
-    215,228,62,47,172,124,3,148,124,7,88,255,225,204,146,250,
-    223,3,231,51,95,101,227,124,234,209,225,84,181,33,211,184,
-    114,44,95,196,226,65,139,222,240,96,176,174,232,184,251,149,
-    36,123,254,239,120,76,164,246,251,29,107,128,213,3,164,53
+    136,49,60,28,203,91,5,178,74,98,228,6,117,180,36,12,
+    120,183,238,234,179,68,93,167,242,204,58,83,209,130,54,222,
+    56,199,102,63,130,57,141,45,94,74,245,255,210,161,165,31,
+    196,198,48,34,18,135,24,197,31,243,193,25,66,51,167,204,
+    177,122,34,189,77,120,187,30,136,1,167,76,196,86,241,199,
+    156,132,153,15,20,80,130,18,198,62,106,174,234,17,8,0,
+    57,77,156,35,154,160,36,222,247,232,51,20,47,150,250,248,
+    13,32,82,51,169,128,166,182,49,244,46,73,236,84,60,26
   };
   const size_t indices[] = {
     5, 0
@@ -369,6 +363,7 @@ const char* th_tok_strings[TH_TOK__NONE] = {
   [TH_TOK__CONTINUE] = "continue",
   [TH_TOK__EQTYPE] = "===",
   [TH_TOK__OPERATOR] = "operator"
+  [TH_TOK__PRIVATE] = "private"
 };
 
 static th_tokT th_tok__search(const char* const restrict str, const size_t len){

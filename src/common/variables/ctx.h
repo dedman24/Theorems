@@ -25,10 +25,10 @@ typedef enum: uint8_t{
 typedef struct th_variableS th_variableT;
 
 struct th_variableS{
-  const char* name;                       // string name of variable.
   th_astT* internal;                      // internal contents of variable.
-  size_t s_name;                          // length of name in bytes.
   struct th_variableS* type;              // ptr to variable holding type.
+  const char* name;                       // string name of variable.
+  uint32_t s_name;                        // length of name in bytes.
   th_variable_stateT state;               // internal state of variable.
 };
 

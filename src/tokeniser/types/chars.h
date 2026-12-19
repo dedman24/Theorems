@@ -9,7 +9,7 @@
 
 // basic function which reads 1 character & returns it, how many bytes were consumed & so on.
 // ischar ~ whether we're processing a single character (set to true) or a string (set to false).
-static char th_vtype_char(
+static th_astT* th_vtype_char(
   const char* const restrict data, const size_t s_data, const bool isquote, size_t* const restrict bytes_read,
   th_error_ctxT* const restrict err, rcT* const restrict path, const th_fposT line, const th_fposT offset
 ){

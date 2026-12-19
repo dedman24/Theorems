@@ -10,15 +10,19 @@ static th_variableT* th_normalise__backend(
 ){
   if(node->cached_norm) return node->cached_norm;
 
+  th_variableT* result;
   switch(node->type){
-    case TH_AST__ID: return th_normalise_id(node, variables, path, err);
+    case TH_AST__ID: result = th_normalise_id(node, variables, path, err); break;
     case TH_AST__IF:
     case TH_AST__FOR:
-    case TH_AST__UNARY: return th_normalise_unary(node, variables, path, err);
-    case TH_AST__BINARY: return th_normalise_binary(node, variables, path, err);
+    case TH_AST__UNARY: result = th_normalise_unary(node, variables, path, err); break;
+    case TH_AST__BINARY: result = th_normalise_binary(node, variables, path, err); break;
     case TH_AST__PROGRAM:
     case TH_AST__DECLARATION:
   }
+
+  node->cached_norm = result;
+  return result;
 }
 
 // normalises AST node, returns variableT that can always be 'dropped'/silently ignored without calling a destructor.

@@ -31,10 +31,11 @@ static int th_value_decode__binary(
 }
 
 // returns NULL on error, reports proper error when this happens so that underlying function doesn't have to.
-static th_variable__internalT* th_value_decode(
+static th_astT* th_value_decode(
   const char* restrict data, size_t s_data, size_t* const restrict s_raw, th_nameT* const restrict type_raw,
   th_error_ctxT* const restrict err, rcT* const restrict path, const th_fposT line, const th_fposT offset
 ){
+/*
   size_t s_format_specifier;                      // values can be terminated by format specifier; its length has to be accounted for.
   const th_nameT type = th_vtype(data, s_data, &s_format_specifier, err, path, line, offset);
   if(type == TH_TYPE__VOID) 
@@ -134,6 +135,8 @@ static th_variable__internalT* th_value_decode(
   if(bytes_read != s_data)
     th_error_report__u32(TH_ERROR__VALUE_TOO_FEW_BYTES, TH_ERROR__COMPILER, path, line, offset, err, bytes_read);
   return raw;
+*/
+  return NULL;
 }
 
 // searches for value, creates nameID if it doesn't find any.
@@ -144,13 +147,13 @@ static th_nameT th_value_add(
 ){
   size_t s_raw;
   th_nameT type_raw;
-  th_variable__internalT* const restrict raw = th_value_decode(data, s_data, &s_raw, &type_raw, err, path, line, offset);
+  th_astT* const restrict raw = th_value_decode(data, s_data, &s_raw, &type_raw, err, path, line, offset);
   if(!raw)
     return 0;
 
   vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&tokeniser->immed, (const char*)raw, s_raw);
   if(*curr_node){
-    free(raw);
+    th_ast_destroy(raw);
     return (*curr_node)->obj;
   }
 
@@ -158,10 +161,10 @@ static th_nameT th_value_add(
   *curr_node = vfastbst_str_node_init((char*)raw, s_raw, id);
   th_variableT* const restrict var = th_variable_add(tokeniser->variables,
     id,
-    (const char*)raw, s_raw, th_typevar(type_raw),                 // typevar is safe to be used here because value_decode is guaranteed to return a normal integer type.
+    raw->id, s_raw, th_typevar(type_raw),                 // typevar is safe to be used here because value_decode is guaranteed to return a normal integer type.
     TH_VARSTATE__FREENAME | TH_VARSTATE__IMMEDIATE
   );
-  var->internal = *raw;
+  var->internal = th_ast_acquire(raw);
 
   return id;
 }
@@ -171,19 +174,18 @@ static th_nameT th_char_add(
   th_error_ctxT* const restrict err, rcT* const restrict path, const th_fposT line, const th_fposT offset
 ){
   size_t s_raw;
-  char* const restrict raw = malloc(1);
-  *raw = th_vtype_char(data, s_data, true, &s_raw, err, path, line, offset);
+  th_astT* const restrict internal = th_vtype_char(data, s_data, true, &s_raw, err, path, line, offset);
 
   vfastbst_str_nodeT** const restrict curr_node = vfastbst_str_put_half(&tokeniser->immed, raw, s_raw);
   if(*curr_node){
-    free(raw);
+    th_ast_destroy(internal);
     return (*curr_node)->obj;
   }
 
   const th_nameT id = th_variable_name(tokeniser->variables, &tokeniser->scope);
   *curr_node = vfastbst_str_node_init(raw, s_raw, id);
-  th_variableT* const restrict var = th_variable_add(tokeniser->variables, id, raw, s_raw, th_typevar(TH_TYPE__CHAR8), TH_VARSTATE__IMMEDIATE);
-  var->internal.u = *raw;
+  th_variableT* const restrict var = th_variable_add(tokeniser->variables, id, NULL, s_raw, th_typevar(TH_TYPE__CHAR8), TH_VARSTATE__IMMEDIATE);
+  var->internal = th_ast_acquire(internal);
 
   return id;
 }

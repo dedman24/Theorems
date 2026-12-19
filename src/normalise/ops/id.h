@@ -13,8 +13,6 @@ static th_variableT* th_normalise_id(
     th_error_report__str_size(TH_ERROR__EXPECTED_CONST, TH_ERROR__COMPILER, path, node->line, node->offset, err, var->name, var->s_name);
 
   th_variableT* const internals = th_normalise__backend(var->internal, variables, path, err);
-
-  node->cached_norm = internals;
   return internals;
 }
 

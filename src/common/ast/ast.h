@@ -37,9 +37,10 @@ static th_astT* th_ast_init__weak(const th_tokT op, const th_fposT line, const t
 
 static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
   const uint32_t key_ast[4] = { th_name_extract_id(id), 0, 0, TH_TOK__NAME };
-  
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
-  if(cse) return cse;
+  if(scope){
+    th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
+    if(cse) return cse;
+  }
 
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__NAME, line, offset, TH_AST__ID, scope->curr_id++);
   node->data.id = id;
@@ -61,26 +62,25 @@ static th_astT* th_ast_init_if(
     failure? failure->id: 0,
     TH_TOK__IF
   };
-
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
-  if(cse) return cse;
+  if(scope){
+    th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
+    if(cse) return cse;
+  }
 
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__IF, line, offset, TH_AST__IF, scope->curr_id++);
   node->data._if.condition = th_ast_acquire(condition); 
   node->data._if.success   = th_ast_acquire(success);
   node->data._if.failure   = th_ast_acquire(failure);
-
-  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
 // gets highest scope level.
-    const size_t l0 = condition->lvl_scope;
-    const size_t l1 = success? success->lvl_scope: 0;
-    const size_t l2 = failure? failure->lvl_scope: 0;
-    node->lvl_scope = 
-      l0 > l1?
-        l0 > l2? l0: l2:
-        l1 > l2? l1: l2;
+  const size_t l0 = condition->lvl_scope;
+  const size_t l1 = success? success->lvl_scope: 0;
+  const size_t l2 = failure? failure->lvl_scope: 0;
+  node->lvl_scope = 
+    l0 > l1?
+      l0 > l2? l0: l2:
+      l1 > l2? l1: l2;
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE))
     th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
-  }
   return node;
 }
 
@@ -100,34 +100,34 @@ static th_astT* th_ast_init_for(
 
 static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
   const uint32_t key_ast[4] = { src->id, 0, 0, tok};
-
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
-  if(cse) return cse;
+  if(scope){
+    th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
+    if(cse) return cse;
+  }
 
   th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__UNARY, scope->curr_id++);
   node->data._unary.src = th_ast_acquire(src);
 
-  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
-    node->lvl_scope = src->lvl_scope;
+  node->lvl_scope = src->lvl_scope;
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE))
     th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
-  }
   return node;
 }
 
 static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope){
   const uint32_t key_ast[4] = { s0->id, s1->id, 0, tok};
-
-  th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
-  if(cse) return cse;
+  if(scope){
+    th_astT* const restrict cse = th_tokeniser_scope_ast_search(scope, key_ast);
+    if(cse) return cse;
+  }
 
   th_astT* const restrict node = th_ast_init__weak(tok, line, offset, TH_AST__BINARY, scope->curr_id++);
   node->data._binary.s0 = th_ast_acquire(s0);
   node->data._binary.s1 = th_ast_acquire(s1);
 
-  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
-    node->lvl_scope = s0->lvl_scope > s1->lvl_scope? s0->lvl_scope: s1->lvl_scope;
+  node->lvl_scope = s0->lvl_scope > s1->lvl_scope? s0->lvl_scope: s1->lvl_scope;
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE))
     th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
-  }
   return node;
 }
 
@@ -205,6 +205,48 @@ static void th_ast_destroy(th_astT* const restrict node){
       break;
   }
   free(node);
+}
+
+static void th_ast_clear_cached_norm__array(th_astT** const restrict arr, const size_t lvl_curr){
+  if(!arr) return;
+
+  const size_t count = vfastarr_elcnt(arr, sizeof(*arr));
+  for(size_t i = 0; i < count; i++){
+    if(arr[i])
+      th_ast_clear_cached_norm(arr[i], lvl_curr);
+  }
+}
+
+static void th_ast_clear_cached_norm(th_astT* const restrict node, const size_t lvl_curr){
+  if(!node->cached_norm || node->lvl_scope < lvl_curr) return;
+  switch(node->type){
+    case TH_AST__ID: break;
+    case TH_AST__IF:
+      th_ast_clear_cached_norm(node->data._if.condition, lvl_curr);
+      th_ast_clear_cached_norm(node->data._if.success, lvl_curr);
+      th_ast_clear_cached_norm(node->data._if.failure, lvl_curr);
+      break;
+    case TH_AST__FOR:
+      th_ast_clear_cached_norm(node->data._for.init, lvl_curr);
+      th_ast_clear_cached_norm(node->data._for.condition, lvl_curr);
+      th_ast_clear_cached_norm(node->data._for.update, lvl_curr);
+      th_ast_clear_cached_norm(node->data._for.code, lvl_curr);
+      break;
+    case TH_AST__UNARY:
+      th_ast_clear_cached_norm(node->data._unary.src, lvl_curr);
+      break;
+    case TH_AST__BINARY:
+      th_ast_clear_cached_norm(node->data._binary.s0, lvl_curr);
+      th_ast_clear_cached_norm(node->data._binary.s1, lvl_curr);
+      break;
+    case TH_AST__PROGRAM:
+      th_ast_clear_cached_norm__array(node->data.program.program, lvl_curr);
+      break;
+    case TH_AST__DECLARATION:
+      if(node->data._declaration.type) th_ast_clear_cached_norm(node->data._declaration.type, lvl_curr);
+      if(node->data._declaration.expr) th_ast_clear_cached_norm(node->data._declaration.expr, lvl_curr);
+      break;
+  }
 }
 
 #endif

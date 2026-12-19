@@ -15,7 +15,10 @@ static th_astT* th_typecheck_declaration(
   th_astT* expr = NULL;
   if(node->data._declaration.expr){
     expr = th_typecheck__ast(node->data._declaration.expr, tc, path, err);
-    if(!expr) return NULL;
+    if(!expr){
+      if(type) th_ast_destroy(type);
+      return NULL;
+    } 
   }
   if(!type && !expr){
     th_error_report(TH_ERROR__EXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, node->line, node->offset, err);
@@ -24,15 +27,19 @@ static th_astT* th_typecheck_declaration(
   else if(!type) type = expr;
   else if(expr && !th_typecheck_compatible__ast(type, expr, tc)){
     th_error_report(TH_ERROR__EXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, node->line, node->offset, err);
+    th_ast_destroy(type);
+    th_ast_destroy(expr);
     return NULL;
   }
 
-  th_astT* const normalised_type = th_normalise(type, tc->variables, path, err);
-  th_variableT* const restrict v_type = th_variable_init(NULL, 0, th_typevar(TH_TYPE__TYPE), TH_VARSTATE__NONE);
-  v_type->internal.type = th_ast_acquire(normalised_type);
+  th_variableT* const restrict v_normalised = th_normalise(type, tc->variables, path, err);
 
-  node->data._declaration.var->type = v_type;
-  return normalised_type;
+  node->data._declaration.var->type = v_normalised;
+// CASES:
+//  type XOR expr exist -> destroy one, check that the latter is not equal to the former.
+  th_ast_destroy(type);
+  if(expr != type) th_ast_destroy(expr);
+  return th_ast_acquire(v_normalised->internal);
 }
 
 #endif
