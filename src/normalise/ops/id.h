@@ -3,7 +3,7 @@
 
 #include "_includes.h"
 
-static th_variableT* th_normalise_id(
+static th_astT* th_normalise_id(
   th_astT* const restrict node, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
@@ -12,7 +12,7 @@ static th_variableT* th_normalise_id(
   if(!(var->state & TH_VARSTATE__CONST))
     th_error_report__str_size(TH_ERROR__EXPECTED_CONST, TH_ERROR__COMPILER, path, node->line, node->offset, err, var->name, var->s_name);
 
-  th_variableT* const internals = th_normalise__backend(var->internal, variables, path, err);
+  th_variableT* const internals = th_normalise(var->internal, variables, path, err);
   return internals;
 }
 

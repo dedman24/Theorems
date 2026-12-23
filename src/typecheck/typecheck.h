@@ -36,7 +36,7 @@ static th_astT* th_typecheck__ast(
       return th_typecheck_unary(node, tc, path, err);
     case TH_AST__ID:
       return th_ast_acquire(
-        th_variable_search(tc->variables, node->data.id)->type->internal
+        th_variable_search(tc->variables, node->data.id)->type
       );
     default:
       fprintf(stderr, "ERROR: option not currently implemented.\n");

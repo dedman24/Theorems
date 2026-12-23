@@ -26,7 +26,7 @@ typedef struct th_variableS th_variableT;
 
 struct th_variableS{
   th_astT* internal;                      // internal contents of variable.
-  struct th_variableS* type;              // ptr to variable holding type.
+  th_astT* type;                          // ptr to astT of type.
   const char* name;                       // string name of variable.
   uint32_t s_name;                        // length of name in bytes.
   th_variable_stateT state;               // internal state of variable.
@@ -51,7 +51,7 @@ static inline size_t th_variable_ctx_u_ops_idx(const th_tokT op){
 static th_variableT* th_variable_add(
   th_variable_ctxT* const restrict ctx,
   const th_nameT id, const char* const restrict name, const size_t s_name,
-  th_variableT* const type, const th_variable_stateT state
+  th_astT* const restrict type, const th_variable_stateT state
 );
 
 #endif

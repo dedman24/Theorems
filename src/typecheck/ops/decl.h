@@ -32,14 +32,12 @@ static th_astT* th_typecheck_declaration(
     return NULL;
   }
 
-  th_variableT* const restrict v_normalised = th_normalise(type, tc->variables, path, err);
+  th_astT* const normalised = th_normalise(type, tc->variables, path, err);
+  node->data._declaration.var->type = th_ast_acquire(normalised);
 
-  node->data._declaration.var->type = v_normalised;
-// CASES:
-//  type XOR expr exist -> destroy one, check that the latter is not equal to the former.
   th_ast_destroy(type);
   if(expr != type) th_ast_destroy(expr);
-  return th_ast_acquire(v_normalised->internal);
+  return th_ast_acquire(normalised);
 }
 
 #endif

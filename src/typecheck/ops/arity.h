@@ -19,29 +19,50 @@
 // it is dead simple. anything else would be too complex and rather unintuitive tbh.
 // since it's the simplest subtype coercion algorithm that I can think of, it also means that changes _shouldn't_ break any existing program.
 
-// NOTE: doesn't work for dependent function types.
 static th_astT* th_typecheck_funcall(
   th_astT* const arg, th_astT* const fun, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  if(fun->op != TH_TOK__ARROW)
-    return NULL;
-// NOTE: doesn't work for dependent function types.
-  th_astT* const result = th_typecheck_compatible__ast(fun->data._binary.s1, arg, tc)?
-    th_ast_acquire(fun->data._binary.s0): NULL;
+// function arg is of format 'A -> B'.
+// compatibility is just checking that arg == A using th_typecheck_compatible__ast.
+  th_astT* const expected = fun->data._binary.s1;
+  if(th_typecheck_compatible__ast(expected, arg, tc))
+    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, th_tok_strings[fun->op], arg, expected);
+
+  th_astT* const rvalue = th_ast_acquire(fun->data._binary.s0);
   th_ast_destroy(arg);
   th_ast_destroy(fun);
-  return th_ast_acquire(result);
+  return rvalue;
 }
 
-static th_astT* th_typecheck_comma(
-  th_astT* const s0, th_astT* const s1, th_typecheckerT* const restrict tc,
+// optimised version for specifically 2 args
+static th_astT* th_typecheck_funcall__2(
+  th_astT* const arg0, th_astT* const arg1, th_astT* const fun, th_typecheckerT* const restrict tc,
+  rcT* const restrict path, th_error_ctxT* const restrict err
+){
+// similar reasoning as normal typecheck.
+  th_astT* const expected = fun->data._binary.s1;
+  if(th_typecheck_compatible__ast(expected->data._binary.s0, arg0, tc))
+    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, th_tok_strings[fun->op], arg0, expected->data._binary.s0);
+  if(th_typecheck_compatible__ast(expected->data._binary.s1, arg0, tc))
+    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, th_tok_strings[fun->op], arg0, expected->data._binary.s1);
+
+  th_astT* const rvalue = th_ast_acquire(fun->data._binary.s0);
+  th_ast_destroy(arg0);
+  th_ast_destroy(arg1);
+  th_ast_destroy(fun);
+  return rvalue;
+  return NULL;
+}
+
+static th_astT* th_typecheck_special(
+  const th_tokT tok, th_astT* const s0, th_astT* const s1, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
 // guaranteed to not delete null because of above
   th_ast_deacquire(s0);
   th_ast_deacquire(s1);
-  return th_ast_init_binary(s0, s1, TH_TOK__COMMA, 0, 0, NULL);
+  return th_ast_init_binary(s0, s1, tok, 0, 0, NULL);
 }
 
 // `:` is a compile-time judgement that enforces equality between operations.
@@ -50,8 +71,7 @@ static th_astT* th_typecheck_colon(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_astT* const actual = th_typecheck__ast(node->data._binary.s1, tc, path, err);
-  th_variableT* const restrict v_expected = th_normalise(node->data._binary.s0, tc->variables, path, err);
-  th_astT* const expected = v_expected->internal;
+  th_astT* const expected = th_normalise(node->data._binary.s0, tc->variables, path, err);
 
   if(!th_typecheck_compatible__ast(actual, expected, tc))
     th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], actual, expected);
@@ -76,7 +96,13 @@ static th_astT* th_typecheck_binary(
   }
 // function calls are a special case.
   if(node->op == TH_TOK__FUNCALL) return th_typecheck_funcall(s0, s1, tc, path, err);
-  else if(node->op == TH_TOK__COMMA) return th_typecheck_comma(s0, s1, tc, path, err);
+  else if(
+    node->op == TH_TOK__COMMA ||
+    node->op == TH_TOK__ARROW
+  )
+    return th_typecheck_special(node->op, s0, s1, tc, path, err);
+  else if(node->op == TH_TOK__TO)
+    return th_typecheck_special(TH_TOK__ARROW, s0, s1, tc, path, err);
 
   th_variableT* const result = th_ast_bbst_search(tc->variables->b_ops[th_variable_ctx_b_ops_idx(node->op)], (const th_astT*[]){s0, s1});
   if(!result){
@@ -88,7 +114,7 @@ static th_astT* th_typecheck_binary(
 
   th_ast_destroy(s0);
   th_ast_destroy(s1);
-  return th_ast_acquire(result->type->internal);
+  return th_typecheck_funcall__2(s0, s1, result->type, tc, path, err);
 }
 
 // returns type of expression.
@@ -105,7 +131,7 @@ static th_astT* th_typecheck_unary(
     th_ast_destroy(src);
     return NULL;
   }
-  return th_ast_acquire(result->type->internal);
+  return th_typecheck_funcall(src, result->type, tc, path, err);
 }
 
 #endif

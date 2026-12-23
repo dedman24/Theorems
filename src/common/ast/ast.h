@@ -45,10 +45,9 @@ static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_
   th_astT* const restrict node = th_ast_init__weak(TH_TOK__NAME, line, offset, TH_AST__ID, scope->curr_id++);
   node->data.id = id;
 
-  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE)){
-    node->lvl_scope = th_name_extract_scope(id);
+  node->lvl_scope = th_name_extract_scope(id);
+  if(th_tokeniser_scope_state_test(scope, TH_TOKENISER__CSE))
     th_tokeniser_scope_ast_put(scope, node->lvl_scope, key_ast, node);
-  }
   return node;
 }
 
@@ -176,6 +175,9 @@ static void th_ast_destroy__array(th_astT** const restrict arr){
 
 static void th_ast_destroy(th_astT* const restrict node){
   if(!th_ast_deacquire(node)) return;
+  if(node->cached_norm)
+    th_ast_destroy(node->cached_norm);
+
   switch(node->type){
     case TH_AST__ID: break;
     case TH_AST__IF:

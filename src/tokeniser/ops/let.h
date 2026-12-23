@@ -55,16 +55,8 @@ static const char* th_tokeniser_op__let(
         &tokeniser->scope,
         (th_nameT)th_ast_init_declaration(type, expr, var, tok, tokeniser->line, tokeniser->offset, &tokeniser->scope)
       );
-      if(type){
-        var->type = th_variable_add(
-          tokeniser->variables,
-          th_variable_name(tokeniser->variables, &tokeniser->scope),
-          NULL, 0,
-          th_type__var,
-          TH_VARSTATE__NONE
-        );
-        var->type->internal = th_ast_acquire(type);
-      }
+      if(type)
+        var->type = th_ast_acquire(type);
       expr = NULL; type = NULL; var = NULL;
       state = NAME;
     }

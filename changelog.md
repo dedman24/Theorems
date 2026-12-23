@@ -1,17 +1,11 @@
-### Changelog 2026/12/19.
- - updated `README.md`.
- - types of variables, whenever possible, assigned in tokeniser.
- - removed initialising types except for `type` itself.
- - removed initialising `true`, `false` and other literals.
- - added `private` keyword, fixed any token stuff.
- - finally removed the assumption that no AST node is allocated in typechecking, as it is impossible not to.
- - added typechecking and normalising the `,` operator.
- - simplified and changed operator precedence, hopefully for the last time.
+### Changelog 2026/12/21.
+ - made typechecker go through function calls for binary & unary operations, just like how normaliser does it.
+ - added `->`, `to` keyword handling.
+ - changed var field to be an `astT`.
 
 ### pending changes.
  - fix `name.h` crying about variable internals.
- - finish typechecking functions.
- - add normalisations of functions, which do _not_ support currying, only calling through pairs.
+ - finish typechecking functions
 
 ### things code assumes & where.
  - `th_normalise__backend`: when one normalises something, that thing has also been typechecked.
@@ -21,21 +15,16 @@
 
 > `BEGIN snca;`
 
-until we decide on an appropriate internal representation of values, there's nothing we can do about `name.h` being evil with us.\
-this means we have to formalise all of integer math (-_-) and then do smth with code.\
-we also have to completely rework our model of variable internals... TwT
+I should start studying HoTT again. such a nice book.
 
-`private` is to be a keyword used like `subtype` is.\
-`let private operator & : A -> B -> C` specified an operator valid only within this file. idk why anyone would want to combine these but...\
-`const private operator ...` is valid and it looks like shit, so idrk but:
- - why would an operator be `const` anyways?
- - why would one declare an operator `private`?
+I wanted to implement de brujin indices in functions to make calls faster but I'm eventually going to rewrite the frontend in Theorems anyways.\
+remember it as a possible optimisation :DDD.\
+ -> no, it's quite slow & inefficient anyways; the alternative isn't that bad.
 
-this syntax is like the 0.01% rarity you see in the most random codebase and it doesn't even look _that_ ugly.\
-the best way to do this is to have all private stuff be in its own file and have it be included as `let private x : namespace = include ...;`.
+the issue is that I don't do as much as I could.\
+I can't even say 'I tried my hardest and failed anyways'. I don't even do my best. I hate this so much.
 
-certain operators, namely those implementing the very basic primitives Theorems relies on, cannot be implemented & typechecked as we do now.\
-for example, `,` does not operate like `+` does; given _any_ two values `x: A` and `y: B` the value `x, y` is of type `A, B`.
+normalisation requires a rework, so I think I'll do typecheck for now and worry about it later on when I know what to do with it.
 
 > `END snca;`
 

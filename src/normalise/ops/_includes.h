@@ -3,7 +3,7 @@
 
 #include "../../common/_common.h"
 
-static th_variableT* th_normalise__backend(
+static th_astT* th_normalise(
   th_astT* const restrict node, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
 );

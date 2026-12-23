@@ -3,14 +3,14 @@
 
 #include "ops/_ops.h"
 
-// normalises node.
-static th_variableT* th_normalise__backend(
+// normalises AST node, returns variableT that can always be 'dropped'/silently ignored without calling a destructor.
+static th_astT* th_normalise(
   th_astT* const restrict node, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   if(node->cached_norm) return node->cached_norm;
 
-  th_variableT* result;
+  th_astT* result;
   switch(node->type){
     case TH_AST__ID: result = th_normalise_id(node, variables, path, err); break;
     case TH_AST__IF:
@@ -21,22 +21,7 @@ static th_variableT* th_normalise__backend(
     case TH_AST__DECLARATION:
   }
 
-  node->cached_norm = result;
-  return result;
-}
-
-// normalises AST node, returns variableT that can always be 'dropped'/silently ignored without calling a destructor.
-static th_variableT* th_normalise(
-  th_astT* const restrict node, th_variable_ctxT* const restrict variables,
-  rcT* const restrict path, th_error_ctxT* const restrict err
-){
-  th_variableT* const restrict result = th_normalise__backend(node, variables, path, err);
-// if VARSTATE__FREEALL is set, we have to free the variable.
-  if(result->state & TH_VARSTATE__FREEALL){
-    vfastrht_put(variables->correspondences, th_variable_name(variables, NULL), result);
-    result->state &= ~TH_VARSTATE__FREEALL;
-  }
-
+  node->cached_norm = th_ast_acquire(result);
   return result;
 }
 
