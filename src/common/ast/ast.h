@@ -175,8 +175,8 @@ static void th_ast_destroy__array(th_astT** const restrict arr){
 
 static void th_ast_destroy(th_astT* const restrict node){
   if(!th_ast_deacquire(node)) return;
-  if(node->cached_norm)
-    th_ast_destroy(node->cached_norm);
+  if(th_normalise_r_populated(node->cached_norm))
+    th_normalise_r_destroy(node->cached_norm);
 
   switch(node->type){
     case TH_AST__ID: break;
@@ -220,7 +220,7 @@ static void th_ast_clear_cached_norm__array(th_astT** const restrict arr, const 
 }
 
 static void th_ast_clear_cached_norm(th_astT* const restrict node, const size_t lvl_curr){
-  if(!node->cached_norm || node->lvl_scope < lvl_curr) return;
+  if(!th_normalise_r_populated(node->cached_norm) || node->lvl_scope < lvl_curr) return;
   switch(node->type){
     case TH_AST__ID: break;
     case TH_AST__IF:

@@ -1,11 +1,9 @@
-### Changelog 2026/12/21.
- - made typechecker go through function calls for binary & unary operations, just like how normaliser does it.
- - added `->`, `to` keyword handling.
- - changed var field to be an `astT`.
+### Changelog 2026/12/25.
+ - worked on normalisation.
 
 ### pending changes.
  - fix `name.h` crying about variable internals.
- - finish typechecking functions
+ - finish typechecking functions, currently does not populate (meta?) variables, doesn't handle dependent function types.
 
 ### things code assumes & where.
  - `th_normalise__backend`: when one normalises something, that thing has also been typechecked.
@@ -13,18 +11,14 @@
  - `th_normalise_funcall`: `fun->type->internal->lvl_scope` is the `lvl_scope` of where the function is declared.
  - `th_normalise__backend`: all variables allocated are preserved until variable ctx itself is destroyed.
 
-> `BEGIN snca;`
+> `BEGIN snca;` 
 
-I should start studying HoTT again. such a nice book.
+MERRY CHRISTMAS! the grind never stops.
 
-I wanted to implement de brujin indices in functions to make calls faster but I'm eventually going to rewrite the frontend in Theorems anyways.\
-remember it as a possible optimisation :DDD.\
- -> no, it's quite slow & inefficient anyways; the alternative isn't that bad.
+I want to have norm be finished by the end of the week.\
+I now know what I want it to do. it isn't even that complex.
 
-the issue is that I don't do as much as I could.\
-I can't even say 'I tried my hardest and failed anyways'. I don't even do my best. I hate this so much.
-
-normalisation requires a rework, so I think I'll do typecheck for now and worry about it later on when I know what to do with it.
+LORD help me.
 
 > `END snca;`
 

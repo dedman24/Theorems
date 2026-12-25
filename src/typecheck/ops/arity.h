@@ -52,7 +52,6 @@ static th_astT* th_typecheck_funcall__2(
   th_ast_destroy(arg1);
   th_ast_destroy(fun);
   return rvalue;
-  return NULL;
 }
 
 static th_astT* th_typecheck_special(

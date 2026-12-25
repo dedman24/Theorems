@@ -1,15 +1,15 @@
 #ifndef TH_COMMON_AST_CTX_H_INCLUDED
 #define TH_COMMON_AST_CTX_H_INCLUDED
 
-#include "fwd.h"                                      // fwd decl of th_astT.
+#include "fwd.h"                                      // fwd decl of astT.
 #include "../tok.h"                                   // nameT.
 #include "../fposT.h"                                 // fposT.
 #include "../variables/ctx.h"
+#include "../../normalise/ops/_rtype.h"               // normalise_rT.
 #include "../../tokeniser/tokeniser/scope/ctx.h"      // scope ctx.
 
-static void th_ast_destroy(th_astT* const restrict node);
+// those fwd declarations that only involve astT are in 'fwd.h'.
 static void th_ast_clear_cached_norm(th_astT* const restrict node, const size_t lvl_curr);
-static th_astT* th_ast_acquire(th_astT* const restrict node);
 static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_if(th_astT* const condition, th_astT* const success, th_astT* const failure, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_for(th_astT* const init, th_astT* const condition, th_astT* const update, th_astT* const code, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
@@ -71,7 +71,7 @@ struct th_astS{
   int32_t rc;                          // reference count; to make tc cheaper we use a DAG instead of an AST, with CSE.
   th_ast_idT id;                       // ID of node itself, to aide with CSE.
   size_t lvl_scope;                    // scope level of node..
-  th_astT* cached_norm;                // cached normalisation of node.
+  th_normalise_rT cached_norm;         // cached normalisation of node.
 // node data.
   th_tokT op;
   th_fposT line;

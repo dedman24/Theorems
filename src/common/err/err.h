@@ -4,13 +4,14 @@
 // this library handles errors.
 
 #include "../fposT.h"                   // fpos type.
-#include "../ast/ctx.h"                 // abstract syntax tree stuff.
-#include "../ast/typing.h"              // th_type_str_construct.
+#include "../ast/fwd.h"                 // abstract syntax tree stuff.
 #include "../linking/rc.h"              // reference-counted strings.
 #include "../ansi_colours.h"            // terminal colours.
+#include "../variables/ctx.h"           // types & qualifiers.
 #include "../linking/vfastarr.h"        // array type & ops.
 #include "../../parse/version.h"        // TH_VERSION_STR.
-#include "../variables/variables.h"     // types & qualifiers.
+static void* th_type_str_construct(const th_astT* const restrict ast_type, th_variable_ctxT* const restrict variables);
+
 
 // stdlib includes.
 #include "stdio.h"                      // puts, printf.
