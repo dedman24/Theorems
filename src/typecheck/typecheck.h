@@ -19,29 +19,26 @@ static th_astT* th_typecheck__ast(
   th_astT* const restrict node, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
+  if(node->cached_type)
+    return th_ast_acquire(node->cached_type);
+
+  th_astT* result;
   switch(node->type){
-    case TH_AST__DECLARATION:
-      return th_typecheck_declaration(node, tc, path, err);
+    case TH_AST__DECLARATION: result = th_typecheck_declaration(node, tc, path, err); break;
     case TH_AST__PROGRAM:
       const size_t c_program = vfastarr_elcnt(node->data.program.program, sizeof *node->data.program.program);
-      th_astT* last = NULL;
       for(size_t i = 0; i < c_program; i++){
-        last = th_typecheck__ast(node->data.program.program[i], tc, path, err);
-        if(!last) return NULL;
+        result = th_typecheck__ast(node->data.program.program[i], tc, path, err);
+        if(!result) NULL;     // TODO: handle this edge case.
       }
-      return last;
-    case TH_AST__BINARY:
-      return th_typecheck_binary(node, tc, path, err);
-    case TH_AST__UNARY:
-      return th_typecheck_unary(node, tc, path, err);
-    case TH_AST__ID:
-      return th_ast_acquire(
-        th_variable_search(tc->variables, node->data.id)->type
-      );
-    default:
-      fprintf(stderr, "ERROR: option not currently implemented.\n");
-      return NULL;
+      break;
+    case TH_AST__BINARY: result = th_typecheck_binary(node, tc, path, err); break;
+    case TH_AST__UNARY: result = th_typecheck_unary(node, tc, path, err); break;
+    case TH_AST__ID: result = th_ast_acquire(th_variable_search(tc->variables, node->data.id)->type); break;
   }
+
+  node->cached_type = th_ast_acquire(result);
+  return result;
 }
 
 static bool th_typecheck(

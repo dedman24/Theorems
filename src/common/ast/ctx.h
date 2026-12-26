@@ -9,7 +9,7 @@
 #include "../../tokeniser/tokeniser/scope/ctx.h"      // scope ctx.
 
 // those fwd declarations that only involve astT are in 'fwd.h'.
-static void th_ast_clear_cached_norm(th_astT* const restrict node, const size_t lvl_curr);
+static void th_ast_clear_cache(th_astT* const restrict node, const size_t lvl_curr);
 static th_astT* th_ast_init_id(const th_nameT id, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_if(th_astT* const condition, th_astT* const success, th_astT* const failure, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_for(th_astT* const init, th_astT* const condition, th_astT* const update, th_astT* const code, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
@@ -17,11 +17,6 @@ static th_astT* th_ast_init_unary(th_astT* const src, const th_tokT tok, const t
 static th_astT* th_ast_init_binary(th_astT* const s0, th_astT* const s1, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_program(const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
 static th_astT* th_ast_init_declaration(th_astT* const type, th_astT* const expr, th_variableT* const restrict var, const th_tokT tok, const th_fposT line, const th_fposT offset, th_tokeniser_scopeT* const restrict scope);
-
-// is a uint32_t cutting it close?
-// have you seen a program with more than 4B AST nodes in a single TU? no? then it isn't 'cutting it close'.
-// actually effective range is 28b. is that enough? I doubt it, for _very large programs_.
-typedef uint32_t th_ast_idT;
 
 typedef struct{
   th_astT* condition;
@@ -72,6 +67,7 @@ struct th_astS{
   th_ast_idT id;                       // ID of node itself, to aide with CSE.
   size_t lvl_scope;                    // scope level of node..
   th_normalise_rT cached_norm;         // cached normalisation of node.
+  th_astT* cached_type;                // cached type of node.
 // node data.
   th_tokT op;
   th_fposT line;

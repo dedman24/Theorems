@@ -2,7 +2,7 @@
 #define TH_COMMON_VARIABLE_NAME_H_INCLUDED
 
 #include "variables.h"
-#include "../../tokeniser/tokeniser/scope/scope.h"
+#include "../../tokeniser/tokeniser/scope/ctx.h"
 
 // upper half of nameT is just the scope the variable comes from.
 // this is to construct `lvl_scope` in `th_ast_init_id`.

@@ -26,5 +26,12 @@ static th_normalise_rT th_normalise__backend(
   return result;
 }
 
+static inline th_astT* th_normalise(
+  th_astT* const restrict node, th_variable_ctxT* const restrict variables,
+  rcT* const restrict path, th_error_ctxT* const restrict err
+){
+  return th_normalise__backend(node, variables, path, err).ast;
+}
+
 
 #endif

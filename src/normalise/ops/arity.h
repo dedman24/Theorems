@@ -4,24 +4,44 @@
 #include "_includes.h"
 #include "_rtype.h"
 
-// how should normalisation of functions work?
-// we assume typechecking has already been performed and that code typechecks.
-// - clone variables into function args.
-// - normalise function.
-// ISSUE: old normalisation cache impedes us from doing this.
-// we have to clear old normalisations.
+static void th_normalise_funcall__clone(th_astT* const dst, th_astT* const src, th_variable_ctxT* const restrict variables){
+  switch(dst->type){
+    case TH_AST__ID:
+      th_variableT* const v_src = th_variable_search(variables, src->data.id);
+      th_variableT* const v_dst = th_variable_search(variables, dst->data.id);
+// alright to do this without acquire or anything because function parameters by themselves can _never_ be populated.
+      v_dst->internal = v_src->internal;
+      v_dst->replacement = src->data.id;          // so that when processing `src->data.id` replaces `dst->data.id` in normalised AST.
+      break;
+    case TH_AST__BINARY:
+      th_normalise_funcall__clone(dst->data._binary.s0, src->data._binary.s0, variables);
+      th_normalise_funcall__clone(dst->data._binary.s1, src->data._binary.s1, variables);
+      break;
+// TODO: populate rest.
+  }
+}
 
 // performs normalisation on function calls.
 static th_normalise_rT th_normalise_funcall(
-  th_variableT* const fun, const th_normalise_rT arg, th_variable_ctxT* const restrict variables,
+  th_astT* const fun, th_astT* const funtype, const th_normalise_rT arg, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
-);
+){
+// function type guaranteed to store scope lvl function is in since function MUST have some args and those args MUST be named.
+  th_ast_clear_cache(fun, fun->cached_type->lvl_scope);
+  th_normalise_funcall__clone(funtype, arg.ast, variables);
+  return th_normalise__backend(fun, variables, path, err);      // already replaces names by itself.
+}
 
 // special function call normalisation used with binary ops, faster than normal case, expects two args.
 static th_normalise_rT th_normalise_funcall__2(
-  th_variableT* const fun, const th_normalise_rT arg0, const th_normalise_rT arg1, th_variable_ctxT* const restrict variables,
+  th_astT* const fun, th_astT* const funtype, const th_normalise_rT arg0, const th_normalise_rT arg1, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
-);
+){
+  th_ast_clear_cache(fun, fun->cached_type->lvl_scope);
+  th_normalise_funcall__clone(funtype->data._binary.s0, arg0.ast, variables);
+  th_normalise_funcall__clone(funtype->data._binary.s1, arg1.ast, variables);
+  return th_normalise__backend(fun, variables, path, err);
+}
 
 static th_normalise_rT th_normalise_comma(
 // make s0, s1 ptrs so that they're passed in registers? -> this function's inlined anyways, doesn't matter.
@@ -39,12 +59,9 @@ static th_normalise_rT th_normalise_comma(
     return th_normalise_r_make(self, p_flags);
   }
   th_astT* const restrict r_node = th_ast_init_binary(s0.ast, s1.ast, TH_TOK__COMMA, 0, 0, NULL);
-  th_normalise_r_destroy(s0);
-  th_normalise_r_destroy(s1);
-  return th_normalise_r_make(
-    r_node,
-    p_flags
-  );
+  th_ast_deacquire(s0.ast);
+  th_ast_deacquire(s1.ast);
+  return th_normalise_r_make(r_node, p_flags);
 }
 
 static th_normalise_rT th_normalise_colon(
@@ -60,12 +77,11 @@ static th_normalise_rT th_normalise_binary(
   th_astT* const restrict node, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-// cannot return NULL as error anymore.
   const th_normalise_rT s0 = th_normalise__backend(node->data._binary.s0, variables, path, err);
-  const th_normalise_rT s1 = th_normalise__backend(node->data._binary.s0, variables, path, err);
+  const th_normalise_rT s1 = th_normalise__backend(node->data._binary.s1, variables, path, err);
 
   if(node->op == TH_TOK__FUNCALL)
-    return th_normalise_funcall(s1, s0, variables, path, err);
+    return th_normalise_funcall(s1.ast, node->data._binary.s1->cached_type, s0, variables, path, err);
   if(node->op == TH_TOK__COMMA)
     return th_normalise_comma(s1, s0, node, variables, path, err);
   else if(node->op == TH_TOK__COLON)
@@ -73,9 +89,12 @@ static th_normalise_rT th_normalise_binary(
 
   th_variableT* const restrict fun = th_ast_bbst_search(
     variables->b_ops[th_variable_ctx_u_ops_idx(node->op)],
-    (const th_astT*[]){s0->type->internal, s1->type->internal}
+    (const th_astT*[]){
+      node->data._binary.s0->cached_type,
+      node->data._binary.s1->cached_type
+    }
   );
-  return th_normalise_funcall__2(fun, s0, s1, variables, path, err);
+  return th_normalise_funcall__2(fun->internal, fun->type, s0, s1, variables, path, err);
 }
 
 static th_normalise_rT th_normalise_unary(
@@ -83,8 +102,11 @@ static th_normalise_rT th_normalise_unary(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_normalise_rT src = th_normalise__backend(node->data._unary.src, variables, path, err);
-  th_variableT* const restrict fun = th_ast_ubst_search(variables->u_ops[th_variable_ctx_u_ops_idx(node->op)], src->type->internal);
-  return th_normalise_funcall(fun, src, variables, path, err);
+  th_variableT* const restrict fun = th_ast_ubst_search(
+    variables->u_ops[th_variable_ctx_u_ops_idx(node->op)],
+    node->data._unary.src->cached_type
+  );
+  return th_normalise_funcall(fun->internal, fun->type, src, variables, path, err);
 }
 
 #endif

@@ -66,7 +66,6 @@ static th_variableT* th_normalise_funcall__2(
   th_variableT* const restrict result = th_variable_add(variables, th_variable_name(variables, NULL), NULL, 0, t_result, TH_VARSTATE__NONE);
   result->internal = th_ast_acquire(normalised->internal);
   return result;
-  return NULL;
 }
 
 static th_normalise_rT th_normalise_comma(

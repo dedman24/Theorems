@@ -14,6 +14,7 @@ typedef enum{
   TH_TOKENISER__FOR            = (1<<2),
   TH_TOKENISER__WHILE          = (1<<3),
   TH_TOKENISER__CSE            = (1<<4),        // performs Common Subexpression Elimination with this set, doesn't if unset.
+  TH_TOKENISER__LET       = (1<<5),        // sets all created variables with `TH_VARSTATE__FUNCTION`.
 
   TH_TOKENISER_STATE_INIT      = TH_TOKENISER__UNARY_ALLOWED
 } th_tokeniser_stateE;

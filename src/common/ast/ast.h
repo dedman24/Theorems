@@ -16,7 +16,7 @@ static th_astT* th_ast_acquire(th_astT* const restrict node){
   return node;
 }
 
-static bool th_ast_deacquire(th_astT* const restrict node){
+static inline bool th_ast_deacquire(th_astT* const restrict node){
   return --node->rc <= 0;
 }
 
@@ -177,6 +177,8 @@ static void th_ast_destroy(th_astT* const restrict node){
   if(!th_ast_deacquire(node)) return;
   if(th_normalise_r_populated(node->cached_norm))
     th_normalise_r_destroy(node->cached_norm);
+  if(node->cached_type)
+    th_ast_destroy(node->cached_type);
 
   switch(node->type){
     case TH_AST__ID: break;
@@ -209,44 +211,46 @@ static void th_ast_destroy(th_astT* const restrict node){
   free(node);
 }
 
-static void th_ast_clear_cached_norm__array(th_astT** const restrict arr, const size_t lvl_curr){
+static void th_ast_clear_cache__array(th_astT** const restrict arr, const size_t lvl_curr){
   if(!arr) return;
 
   const size_t count = vfastarr_elcnt(arr, sizeof(*arr));
   for(size_t i = 0; i < count; i++){
     if(arr[i])
-      th_ast_clear_cached_norm(arr[i], lvl_curr);
+      th_ast_clear_cache(arr[i], lvl_curr);
   }
 }
 
-static void th_ast_clear_cached_norm(th_astT* const restrict node, const size_t lvl_curr){
+static void th_ast_clear_cache(th_astT* const restrict node, const size_t lvl_curr){
   if(!th_normalise_r_populated(node->cached_norm) || node->lvl_scope < lvl_curr) return;
+  th_normalise_r_destroy(node->cached_norm);
+  th_ast_destroy(node->cached_type);
   switch(node->type){
     case TH_AST__ID: break;
     case TH_AST__IF:
-      th_ast_clear_cached_norm(node->data._if.condition, lvl_curr);
-      th_ast_clear_cached_norm(node->data._if.success, lvl_curr);
-      th_ast_clear_cached_norm(node->data._if.failure, lvl_curr);
+      th_ast_clear_cache(node->data._if.condition, lvl_curr);
+      th_ast_clear_cache(node->data._if.success, lvl_curr);
+      th_ast_clear_cache(node->data._if.failure, lvl_curr);
       break;
     case TH_AST__FOR:
-      th_ast_clear_cached_norm(node->data._for.init, lvl_curr);
-      th_ast_clear_cached_norm(node->data._for.condition, lvl_curr);
-      th_ast_clear_cached_norm(node->data._for.update, lvl_curr);
-      th_ast_clear_cached_norm(node->data._for.code, lvl_curr);
+      th_ast_clear_cache(node->data._for.init, lvl_curr);
+      th_ast_clear_cache(node->data._for.condition, lvl_curr);
+      th_ast_clear_cache(node->data._for.update, lvl_curr);
+      th_ast_clear_cache(node->data._for.code, lvl_curr);
       break;
     case TH_AST__UNARY:
-      th_ast_clear_cached_norm(node->data._unary.src, lvl_curr);
+      th_ast_clear_cache(node->data._unary.src, lvl_curr);
       break;
     case TH_AST__BINARY:
-      th_ast_clear_cached_norm(node->data._binary.s0, lvl_curr);
-      th_ast_clear_cached_norm(node->data._binary.s1, lvl_curr);
+      th_ast_clear_cache(node->data._binary.s0, lvl_curr);
+      th_ast_clear_cache(node->data._binary.s1, lvl_curr);
       break;
     case TH_AST__PROGRAM:
-      th_ast_clear_cached_norm__array(node->data.program.program, lvl_curr);
+      th_ast_clear_cache__array(node->data.program.program, lvl_curr);
       break;
     case TH_AST__DECLARATION:
-      if(node->data._declaration.type) th_ast_clear_cached_norm(node->data._declaration.type, lvl_curr);
-      if(node->data._declaration.expr) th_ast_clear_cached_norm(node->data._declaration.expr, lvl_curr);
+      if(node->data._declaration.type) th_ast_clear_cache(node->data._declaration.type, lvl_curr);
+      if(node->data._declaration.expr) th_ast_clear_cache(node->data._declaration.expr, lvl_curr);
       break;
   }
 }

@@ -20,9 +20,13 @@ typedef enum: uint8_t{
   TH_VARSTATE__RVALUE     = 1<<2,
   TH_VARSTATE__IMMEDIATE  = 1<<3,
   TH_VARSTATE__CONST      = 1<<4,
+  TH_VARSTATE__FUNCTION   = 1<<5
 } th_variable_stateT;
 
 typedef struct th_variableS th_variableT;
+
+// I tried so hard to keep variableS without a nameT field.
+// it was function normalisation that defeated me.
 
 struct th_variableS{
   th_astT* internal;                      // internal contents of variable.
@@ -30,6 +34,7 @@ struct th_variableS{
   const char* name;                       // string name of variable.
   uint32_t s_name;                        // length of name in bytes.
   th_variable_stateT state;               // internal state of variable.
+  th_nameT replacement;                   // used in normalisation.
 };
 
 typedef struct{

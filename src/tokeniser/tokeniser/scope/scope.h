@@ -6,6 +6,8 @@
 #include "ctx.h"                    // actual scope stuff.
 #include "../ctx.h"
 #include "../state.h"
+#include "../../../common/ast/ctx.h"
+#include "../../../common/variables/name.h"
 #include "../../../common/linking/vfastbst/vfastbst_str.h"
 #include "../../../common/linking/vfastbst/vfastbst_128.h"
 
@@ -37,12 +39,6 @@ static void th_tokeniser_scope_init(th_tokeniser_scopeT* const restrict scope){
     .nodes   = VFASTBST_128_INIT,
     .state   = TH_TOKENISER_STATE_INIT
   };
-
-  vfastbst_str_put(&entry.names, th_variable_name__true,  strlen(th_variable_name__true),  TH_NAME__TRUE);
-  vfastbst_str_put(&entry.names, th_variable_name__false, strlen(th_variable_name__false), TH_NAME__FALSE);
-
-  for(size_t i = TH_TYPE_MIN; i < TH_TYPE_MAX; i += 2)
-    vfastbst_str_put(&entry.names, th_type__strings[i], strlen(th_type__strings[i]), i);
 // no more than 8 scopes; rarely do programs indent much deeper than this, so this is already a plenty conservative figure.
   vfastext_init_explicit(&scope->internal, 1, 8, sizeof(th_tokeniser_scope__entryT));
   memcpy(scope->internal.arr, &entry, sizeof entry);
@@ -402,6 +398,13 @@ static void th_tokeniser_scope_state_andor(th_tokeniser_scopeT* const restrict s
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   ((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].state = 
     ((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].state & operand0 | operand1;
+}
+
+
+// if name is encountered within `let` statement belonging to type of what's being declared, then it has to be tagged with TH_VARSTATE__FUNCTION.
+static th_variable_stateT th_tokeniser_scope_varstate_get(th_tokeniser_scopeT* const restrict scope){
+  const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
+  return ((th_tokeniser_scope__entryT*)scope->internal.arr)[c_scopes-1].state & TH_TOKENISER__LET? TH_VARSTATE__FUNCTION: TH_VARSTATE__NONE;
 }
 
 #endif

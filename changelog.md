@@ -1,24 +1,26 @@
-### Changelog 2026/12/25.
+### Changelog 2026/12/26.
  - worked on normalisation.
+ - added `cached_type` field in ASTs, proper handling in normaliser and in typechecker.\
+   populated in typechecker _and_ in normaliser (wherever possible).
+ - added normalisations of functions.
+ - added support for function declarations (`let`-leve scope, `TH_VARSTATE__FUNCTION` set for variables inside function arguments during tokenisation).
 
 ### pending changes.
  - fix `name.h` crying about variable internals.
  - finish typechecking functions, currently does not populate (meta?) variables, doesn't handle dependent function types.
 
-### things code assumes & where.
- - `th_normalise__backend`: when one normalises something, that thing has also been typechecked.
+### things code assumes & where:
+ - `th_normalise__backend`: when one normalises something, that thing has also been typechecked & populated with appropriate types.
  - `th_normalise_funcall`: functions _must_ name their arguments.
  - `th_normalise_funcall`: `fun->type->internal->lvl_scope` is the `lvl_scope` of where the function is declared.
  - `th_normalise__backend`: all variables allocated are preserved until variable ctx itself is destroyed.
 
 > `BEGIN snca;` 
 
-MERRY CHRISTMAS! the grind never stops.
+I miss the past.
 
-I want to have norm be finished by the end of the week.\
-I now know what I want it to do. it isn't even that complex.
-
-LORD help me.
+I think I'll be able to finish the dttc within the end of the year at most.\
+bugfixing will never truly end though.
 
 > `END snca;`
 

@@ -12,6 +12,9 @@ static th_normalise_rT th_normalise_id(
   if(var->state & TH_VARSTATE__CONST)
     return th_normalise_r_make(var->internal, TH_NORM__NONE);
 // var is not const, therefore computation gets stuck. returns itself.
+// 'itself' is smth else when `varstate` has `TH_VARSTATE__FUNCTION` set.
+  if(var->state & TH_VARSTATE__FUNCTION)
+    return th_normalise_r_make(th_ast_init_id(var->replacement, node->line, node->offset, NULL), TH_NORM__STUCK);
   return th_normalise_r_make(node, TH_NORM__SELF | TH_NORM__STUCK);
 }
 
