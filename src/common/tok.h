@@ -362,7 +362,7 @@ const char* th_tok_strings[TH_TOK__NONE] = {
   [TH_TOK__DOT] = ".",
   [TH_TOK__CONTINUE] = "continue",
   [TH_TOK__EQTYPE] = "===",
-  [TH_TOK__OPERATOR] = "operator"
+  [TH_TOK__OPERATOR] = "operator",
   [TH_TOK__PRIVATE] = "private"
 };
 

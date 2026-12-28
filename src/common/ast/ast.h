@@ -261,9 +261,8 @@ static void th_ast_clone__funcall(th_astT* const dst, th_astT* const src, th_var
     case TH_AST__ID:
       th_variableT* const v_src = th_variable_search(variables, src->data.id);
       th_variableT* const v_dst = th_variable_search(variables, dst->data.id);
-      if(v_dst->internal)
-        th_ast_destroy(v_dst->internal);
-      v_dst->internal = th_ast_acquire(v_src->internal);
+      th_variable_internal_destroy(v_dst->internal);
+      v_dst->internal = th_variable_internal_acquire(v_src->internal);
       v_dst->replacement = src->data.id;          // so that when processing `src->data.id` replaces `dst->data.id` in normalised AST.
       break;
     case TH_AST__IF:

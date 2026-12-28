@@ -271,7 +271,6 @@ static th_nameT th_name_search(
   const size_t c_scopes = vfastext_countof(&scope->internal, sizeof(th_tokeniser_scope__entryT));
   th_tokeniser_scope__entryT* const e_scopes = scope->internal.arr;
 
-  vfastbst_str_nodeT** restrict curr_node = NULL;
   for(size_t i = 0; i < c_scopes; i++){
     const th_nameT seek = vfastbst_str_search(&e_scopes[i].names, key, s_key);
     if(seek)

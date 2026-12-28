@@ -1,5 +1,5 @@
-#ifndef TH_COMMON_VARIABLE_NAME_H_INCLUDED
-#define TH_COMMON_VARIABLE_NAME_H_INCLUDED
+#ifndef TH_COMMON_VARIABLES_NAME_H_INCLUDED
+#define TH_COMMON_VARIABLES_NAME_H_INCLUDED
 
 #include "variables.h"
 #include "../../tokeniser/tokeniser/scope/ctx.h"

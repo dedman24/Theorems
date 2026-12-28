@@ -1,11 +1,11 @@
-### Changelog 2026/12/28.
- - added typechecking for function calls.
- - finished `th_normalise_funcall__clone`.
+### Changelog 2026/12/28::2.
+ - added separate efficient and canonical representations to variables.
+ - fixed `name.h` crying about variable internals.
 
 ### pending changes.
- - fix `name.h` crying about variable internals.
  - add typechecking implicit types in functions.
  - two different `th_variableT` representations: one with `replacement` field and one without.
+ - proper handling of `=` with types & in normalisation & whatnot.
 
 ### things code assumes & where:
  - `th_normalise__backend`: when one normalises something, that thing has also been typechecked & populated with appropriate types.
@@ -17,6 +17,9 @@
 
 I MUST WORK HARDER!!!\
 I don't even have that much stuff to do outside of this. LORD help me.
+
+should `char` types be like `char8_t`, `char16_t`, `char32_t` or as `char8`, `char16`, `char32`?\
+idk. decide though. might be best without `_t` prefix, I'm sorry C.
 
 > `END snca;`
 

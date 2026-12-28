@@ -9,7 +9,7 @@
 
 // basic function which reads 1 character & returns it, how many bytes were consumed & so on.
 // ischar ~ whether we're processing a single character (set to true) or a string (set to false).
-static th_astT* th_vtype_char(
+static char th_vtype_char(
   const char* const restrict data, const size_t s_data, const bool isquote, size_t* const restrict bytes_read,
   th_error_ctxT* const restrict err, rcT* const restrict path, const th_fposT line, const th_fposT offset
 ){
@@ -52,24 +52,24 @@ static th_astT* th_vtype_char(
       if(bytes_read) *bytes_read = s_value;
       return value;
     }
-    default:                          // arbitrary decimal value of the format \... or an error if not a digit.
+    default:{                         // arbitrary decimal value of the format \... or an error if not a digit.
       if(data[1] < '0' || data[1] > '9'){
         th_error_report(TH_ERROR__VALUE_UNKNOWN_ESCAPE_SEQUENCE, TH_ERROR__COMPILER, path, line, offset, err);
         if(bytes_read) *bytes_read = 2;
         return 0;
-      }{
+      }
       int value, s_value;
       const int c_args = sscanf(data + 2, "%d%n", &value, &s_value);
       if(!c_args || s_value != s_data - 3 /* final quote & first 2 chars we skipped over */ && isquote)
         th_error_report(TH_ERROR__VALUE_CHAR_TOO_SHORT, TH_ERROR__COMPILER, path, line, offset, err);
       if(bytes_read) *bytes_read = s_value;
       return value;
-      }
+    }
   }
 } 
 
-static char* th_vtype_string(
-  const char* const restrict data, const size_t s_data, size_t* const restrict s_raw,
+static th_variable_internalT th_vtype_string(
+  const char* const restrict data, const size_t s_data, size_t* const restrict s_internal,
   th_error_ctxT* const restrict err, rcT* const restrict path, const th_fposT line, const th_fposT offset
 ){
   vfastextT arr; vfastext_init(&arr, sizeof(char));
@@ -83,8 +83,8 @@ static char* th_vtype_string(
     i += bytes_read;
   }
 
-  *s_raw = arr.size;
-  return vfastext_extract(&arr);
+  *s_internal = arr.size;
+  return (th_variable_internalT){ .efficient.p = vfastext_extract(&arr), .canonical = NULL };
 }
 
 #endif

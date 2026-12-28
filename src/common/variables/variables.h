@@ -3,13 +3,13 @@
 
 // handles variables, variable ctx.
 
-#include "ctx.h"                            // important data types.
-#include "types.h"                          // type handling.
-#include "../tok.h"                         // th__representation_tokT.
-#include "../linking/rc.h"                  // reference-counted strings.
-#include "../linking/vfastarr.h"            // vfastarr functions.
+#include "ctx.h"                                  // important data types.
+#include "../tok.h"                               // th__representation_tokT.
+#include "../ast/ctx.h"                           // abstract syntax tree stuff.
+#include "../linking/rc.h"                        // reference-counted strings.
+#include "../linking/vfastarr.h"                  // vfastarr functions.
+#include "../../tokeniser/tokeniser/scope/ctx.h"  // tokeniser scope.
 
-#include "../ast/fwd.h"                     // abstract syntax tree, for type handling. allows arbitrarily complex propositions as types.
 
 static th_nameT th_variable_name(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope);
 
@@ -31,13 +31,14 @@ static th_variableT* th_variable_init(
   var->s_name = s_name;
   var->type = th_ast_acquire(type);
   var->state = state;
+  var->internal = TH_VARIABLE_INTERNAL_INITIALISER;
 
   return var;
 }
 
 static void th_variable_destroy(th_variableT* const restrict real){
   if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
-  th_ast_destroy(real->internal);
+  th_variable_internal_destroy(real->internal);
   th_ast_destroy(real->type);
   free(real);
 }
@@ -45,7 +46,7 @@ static void th_variable_destroy(th_variableT* const restrict real){
 static void th_variable_destroy__rht(vfastrht_objT* const restrict var){
   th_variableT* const restrict real = (th_variableT*)var;
   if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
-  th_ast_destroy(real->internal);
+  th_variable_internal_destroy(real->internal);
   free(real);
 }
 
@@ -76,8 +77,8 @@ static th_variableT* th_variable_search(th_variable_ctxT* const restrict ctx, co
 
 static void th_variable_ctx_init__type(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){
   th_type__var = th_variable_add(ctx, TH_TYPE__TYPE, NULL, 0, NULL, TH_VARSTATE__NONE);
-  th_type__var->type = th_ast_acquire(th_type__var->internal);
-  th_type__var->internal = th_ast_acquire(th_ast_init_id(TH_TYPE__TYPE, 0, 0, scope));
+  th_type__var->type = th_ast_acquire(th_type__var->internal.canonical);
+  th_type__var->internal = th_variable_internal_init__canonical(th_ast_init_id(TH_TYPE__TYPE, 0, 0, scope));
 }
 
 static th_variable_ctxT* th_variable_ctx_init(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope){

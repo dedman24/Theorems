@@ -45,6 +45,7 @@ typedef enum{
   TH_ERROR__EXPECTED_EXPRESSION,
   TH_ERROR__EXPECTED_IDENTIFIER,
   TH_ERROR__UNEXPECTED_IDENTIFIER,
+  TH_ERROR__MISSING_STDCOMPILER,
 
   TH_ERROR__CLOSED_ROUND_BRACKET,
 
@@ -117,6 +118,8 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__EXPECTED_EXPRESSION]            = "expected expression.\n",
   [TH_ERROR__EXPECTED_IDENTIFIER]            = "expected identifier.\n",
   [TH_ERROR__UNEXPECTED_IDENTIFIER]          = "unexpected identifier.\n",                // possibly change? very ugly.
+// in case one ever wanted to write their own stdcompiler...
+  [TH_ERROR__MISSING_STDCOMPILER]            = "the 'stdcompiler' basic definitions package is missing and no apt substitute is present.\n",
 
   [TH_ERROR__CLOSED_ROUND_BRACKET]           = "closed round bracket has no respective opened round bracket.\n",
 
