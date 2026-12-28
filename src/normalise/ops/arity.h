@@ -77,7 +77,7 @@ static th_normalise_rT th_normalise_binary(
       node->data._binary.s1->cached_type
     }
   );
-  return th_normalise_funcall__2(fun->internal, fun->type, s0, s1, variables, path, err);
+  return th_normalise_funcall__2(fun->internal.canonical, fun->type, s0, s1, variables, path, err);
 }
 
 static th_normalise_rT th_normalise_unary(
@@ -89,7 +89,7 @@ static th_normalise_rT th_normalise_unary(
     variables->u_ops[th_variable_ctx_u_ops_idx(node->op)],
     node->data._unary.src->cached_type
   );
-  return th_normalise_funcall(fun->internal, fun->type, src, variables, path, err);
+  return th_normalise_funcall(fun->internal.canonical, fun->type, src, variables, path, err);
 }
 
 #endif

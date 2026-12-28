@@ -28,7 +28,7 @@ static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* 
     fprintf(stdout, "NULL :: NULL\n");
     return;
   }
-  const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type->internal);
+  const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type);
   switch(dispatch){
     default:
       fputs("sorry, output of this type isn't implemented yet :PPP.\n", stderr);

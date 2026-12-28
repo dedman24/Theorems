@@ -1,6 +1,7 @@
 ### Changelog 2026/12/28::2.
  - added separate efficient and canonical representations to variables.
  - fixed `name.h` crying about variable internals.
+ - code finally compiles :DD although untested.
 
 ### pending changes.
  - add typechecking implicit types in functions.
@@ -20,6 +21,9 @@ I don't even have that much stuff to do outside of this. LORD help me.
 
 should `char` types be like `char8_t`, `char16_t`, `char32_t` or as `char8`, `char16`, `char32`?\
 idk. decide though. might be best without `_t` prefix, I'm sorry C.
+
+perhaps we should have that a form is always canonical and only sometimes efficient? might make code simpler.\
+NO!
 
 > `END snca;`
 

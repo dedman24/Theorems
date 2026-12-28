@@ -33,8 +33,8 @@ static inline void th_variable_internal_destroy(th_variable_internalT internal){
 }
 
 // makes internal variable canonical from non-canonical wherever canonical one is needed (and unpopulated).
-static void th_variable_internal_canonise(th_variable_internalT* const restrict internal){
-// idk depends on internal representation.
+static th_astT* th_variable_internal_canonise(th_variable_internalT* const restrict internal){
+  if(internal->canonical) return internal->canonical;
 }
 
 #endif

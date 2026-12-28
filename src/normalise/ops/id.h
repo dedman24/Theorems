@@ -10,7 +10,7 @@ static th_normalise_rT th_normalise_id(
   th_variableT* const restrict var = th_variable_search(variables, node->id);
 // variable is const, one knows its contents already.
   if(var->state & TH_VARSTATE__CONST)
-    return th_normalise_r_make(var->internal, TH_NORM__NONE);
+    return th_normalise_r_make(th_variable_internal_canonise(&var->internal), TH_NORM__NONE);
 // var is not const, therefore computation gets stuck. returns itself.
 // 'itself' is smth else when `varstate` has `TH_VARSTATE__FUNCTION` set.
   if(var->state & TH_VARSTATE__FUNCTION)
