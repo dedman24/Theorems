@@ -19,41 +19,56 @@
 // it is dead simple. anything else would be too complex and rather unintuitive tbh.
 // since it's the simplest subtype coercion algorithm that I can think of, it also means that changes _shouldn't_ break any existing program.
 
-// NOTE: again, funcall, funcall__2 don't work for dependent function typesss. TwT.
-
 static th_astT* th_typecheck_funcall(
-  th_astT* const arg, th_astT* const fun, th_typecheckerT* const restrict tc,
+  th_astT* const fun, th_astT* const arg, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-// function arg is of format 'A -> B'.
-// compatibility is just checking that arg == A using th_typecheck_compatible__ast.
-  th_astT* const expected = fun->data._binary.s1;
-  if(th_typecheck_compatible__ast(expected, arg, tc))
-    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, th_tok_strings[fun->op], arg, expected);
+// TODO: handle edge case.
+  if(fun->op != TH_TOK__ARROW){
+    th_error_report(TH_ERROR__TYPE_FUNCALL, TH_ERROR__COMPILER, path, fun->line, fun->offset, err);
+    return NULL;
+  }
+  th_ast_clear_cache(fun, fun->lvl_scope);
+  th_ast_clone__funcall(fun, arg, tc->variables);
+  th_astT* const expected = th_typecheck__ast(fun, tc, path, err);
 
-  th_astT* const rvalue = th_ast_acquire(fun->data._binary.s0);
-  th_ast_destroy(arg);
-  th_ast_destroy(fun);
-  return rvalue;
+  if(!th_typecheck_compatible__ast(expected, fun->data._binary.s1, tc))
+    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, "funcall", arg, expected->data._binary.s1);
+
+  th_astT* const t_return = th_ast_acquire(expected->data._binary.s0);
+  th_ast_destroy(expected);
+
+  th_astT* const t_return_normalised = th_normalise(t_return, tc->variables, path, err);
+  th_ast_destroy(t_return);
+
+  return t_return_normalised;
 }
 
 // optimised version for specifically 2 args
 static th_astT* th_typecheck_funcall__2(
-  th_astT* const arg0, th_astT* const arg1, th_astT* const fun, th_typecheckerT* const restrict tc,
+  th_astT* const fun, th_astT* const arg0, th_astT* const arg1, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-// similar reasoning as normal typecheck.
-  th_astT* const expected = fun->data._binary.s1;
-  if(th_typecheck_compatible__ast(expected->data._binary.s0, arg0, tc))
-    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, th_tok_strings[fun->op], arg0, expected->data._binary.s0);
-  if(th_typecheck_compatible__ast(expected->data._binary.s1, arg0, tc))
-    th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, th_tok_strings[fun->op], arg0, expected->data._binary.s1);
+// TODO: handle edge case.
+  if(fun->op != TH_TOK__ARROW){
+    th_error_report(TH_ERROR__TYPE_FUNCALL, TH_ERROR__COMPILER, path, fun->line, fun->offset, err);
+    return NULL;
+  }
+  th_ast_clear_cache(fun, fun->lvl_scope);
+  th_ast_clone__funcall(fun->data._binary.s0, arg0, tc->variables);
+  th_ast_clone__funcall(fun->data._binary.s1, arg1, tc->variables);
+  th_astT* const expected = th_typecheck__ast(fun, tc, path, err);
 
-  th_astT* const rvalue = th_ast_acquire(fun->data._binary.s0);
-  th_ast_destroy(arg0);
-  th_ast_destroy(arg1);
-  th_ast_destroy(fun);
-  return rvalue;
+  if(!th_typecheck_compatible__ast(expected, fun->data._binary.s1, tc))
+    th_error_report__str_type_3(TH_ERROR__TYPE_FUNCALL_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, "funcall", arg0, arg1, expected->data._binary.s1);
+
+  th_astT* const t_return = th_ast_acquire(expected->data._binary.s0);
+  th_ast_destroy(expected);
+
+  th_astT* const t_return_normalised = th_normalise(t_return, tc->variables, path, err);
+  th_ast_destroy(t_return);
+
+  return t_return_normalised;
 }
 
 static th_astT* th_typecheck_special(
@@ -92,7 +107,7 @@ static th_astT* th_typecheck_binary(
   th_astT* const s1 = th_typecheck__ast(node->data._binary.s1, tc, path, err);
 
 // function calls are a special case.
-  if(node->op == TH_TOK__FUNCALL) return th_typecheck_funcall(s0, s1, tc, path, err);
+  if(node->op == TH_TOK__FUNCALL) return th_typecheck_funcall(s1, s0, tc, path, err);
   else if(
     node->op == TH_TOK__COMMA ||
     node->op == TH_TOK__ARROW
@@ -104,7 +119,7 @@ static th_astT* th_typecheck_binary(
   th_variableT* const result = th_ast_bbst_search(tc->variables->b_ops[th_variable_ctx_b_ops_idx(node->op)], (const th_astT*[]){s0, s1});
   if(!result)       // TODO: fix this edge case.
     th_error_report__str_type_2(TH_ERROR__TYPE_BINARY, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], s0, s1);
-  return th_typecheck_funcall__2(s0, s1, result->type, tc, path, err);
+  return th_typecheck_funcall__2(result->type, s0, s1, tc, path, err);
 }
 
 // returns type of expression.
@@ -118,7 +133,7 @@ static th_astT* th_typecheck_unary(
   th_variableT* const result = th_ast_ubst_search(tc->variables->u_ops[th_variable_ctx_u_ops_idx(node->op)], src);
   if(!result)       // TODO: fix this edge case.
     th_error_report__str_type(TH_ERROR__TYPE_UNARY, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], src);
-  return th_typecheck_funcall(src, result->type, tc, path, err);
+  return th_typecheck_funcall(result->type, src, tc, path, err);
 }
 
 #endif

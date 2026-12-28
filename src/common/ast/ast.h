@@ -255,4 +255,46 @@ static void th_ast_clear_cache(th_astT* const restrict node, const size_t lvl_cu
   }
 }
 
+// clones src to dst, specific to function calls.
+static void th_ast_clone__funcall(th_astT* const dst, th_astT* const src, th_variable_ctxT* const restrict variables){
+  switch(dst->type){
+    case TH_AST__ID:
+      th_variableT* const v_src = th_variable_search(variables, src->data.id);
+      th_variableT* const v_dst = th_variable_search(variables, dst->data.id);
+      if(v_dst->internal)
+        th_ast_destroy(v_dst->internal);
+      v_dst->internal = th_ast_acquire(v_src->internal);
+      v_dst->replacement = src->data.id;          // so that when processing `src->data.id` replaces `dst->data.id` in normalised AST.
+      break;
+    case TH_AST__IF:
+      th_ast_clone__funcall(dst->data._if.condition, src->data._if.condition, variables);
+      th_ast_clone__funcall(dst->data._if.success, src->data._if.success, variables);
+      th_ast_clone__funcall(dst->data._if.failure, src->data._if.failure, variables);
+      break;
+    case TH_AST__FOR:
+      th_ast_clone__funcall(dst->data._for.init, src->data._for.init, variables);
+      th_ast_clone__funcall(dst->data._for.condition, src->data._for.condition, variables);
+      th_ast_clone__funcall(dst->data._for.update, src->data._for.update, variables);
+      th_ast_clone__funcall(dst->data._for.code, src->data._for.code, variables);
+      break;
+    case TH_AST__UNARY:
+      th_ast_clone__funcall(dst->data._unary.src, src->data._unary.src, variables);
+      break;
+    case TH_AST__BINARY:
+      th_ast_clone__funcall(dst->data._binary.s0, src->data._binary.s0, variables);
+      th_ast_clone__funcall(dst->data._binary.s1, src->data._binary.s1, variables);
+      break;
+    case TH_AST__PROGRAM:
+      const size_t c_program = vfastarr_elcnt(dst->data.program.program, sizeof *dst->data.program.program);
+      for(size_t i = 0; i < c_program; i++)
+        th_ast_clone__funcall(dst->data.program.program[i], src->data.program.program[i], variables);
+      break;
+    case TH_AST__DECLARATION:
+      dst->data._declaration.var = src->data._declaration.var;
+      th_ast_clone__funcall(dst->data._declaration.type, src->data._declaration.type, variables);
+      th_ast_clone__funcall(dst->data._declaration.expr, src->data._declaration.expr, variables);
+      break;
+  }
+}
+
 #endif

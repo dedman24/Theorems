@@ -4,23 +4,6 @@
 #include "_includes.h"
 #include "_rtype.h"
 
-static void th_normalise_funcall__clone(th_astT* const dst, th_astT* const src, th_variable_ctxT* const restrict variables){
-  switch(dst->type){
-    case TH_AST__ID:
-      th_variableT* const v_src = th_variable_search(variables, src->data.id);
-      th_variableT* const v_dst = th_variable_search(variables, dst->data.id);
-// alright to do this without acquire or anything because function parameters by themselves can _never_ be populated.
-      v_dst->internal = v_src->internal;
-      v_dst->replacement = src->data.id;          // so that when processing `src->data.id` replaces `dst->data.id` in normalised AST.
-      break;
-    case TH_AST__BINARY:
-      th_normalise_funcall__clone(dst->data._binary.s0, src->data._binary.s0, variables);
-      th_normalise_funcall__clone(dst->data._binary.s1, src->data._binary.s1, variables);
-      break;
-// TODO: populate rest.
-  }
-}
-
 // performs normalisation on function calls.
 static th_normalise_rT th_normalise_funcall(
   th_astT* const fun, th_astT* const funtype, const th_normalise_rT arg, th_variable_ctxT* const restrict variables,
@@ -28,7 +11,7 @@ static th_normalise_rT th_normalise_funcall(
 ){
 // function type guaranteed to store scope lvl function is in since function MUST have some args and those args MUST be named.
   th_ast_clear_cache(fun, fun->cached_type->lvl_scope);
-  th_normalise_funcall__clone(funtype, arg.ast, variables);
+  th_ast_clone__funcall(funtype, arg.ast, variables);
   return th_normalise__backend(fun, variables, path, err);      // already replaces names by itself.
 }
 
@@ -38,8 +21,8 @@ static th_normalise_rT th_normalise_funcall__2(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_ast_clear_cache(fun, fun->cached_type->lvl_scope);
-  th_normalise_funcall__clone(funtype->data._binary.s0, arg0.ast, variables);
-  th_normalise_funcall__clone(funtype->data._binary.s1, arg1.ast, variables);
+  th_ast_clone__funcall(funtype->data._binary.s0, arg0.ast, variables);
+  th_ast_clone__funcall(funtype->data._binary.s1, arg1.ast, variables);
   return th_normalise__backend(fun, variables, path, err);
 }
 

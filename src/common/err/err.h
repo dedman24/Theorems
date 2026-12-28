@@ -80,9 +80,11 @@ typedef enum{
   TH_ERROR__VALUE_FORMAT_UNIMPLEMENTED,
   TH_ERROR__VALUE_UNKNOWN_ESCAPE_SEQUENCE,
 
+  TH_ERROR__TYPE_FUNCALL,
   TH_ERROR__TYPE_UNARY,
   TH_ERROR__TYPE_BINARY,
   TH_ERROR__TYPE_BINARY_EXPECTED,
+  TH_ERROR__TYPE_FUNCALL_EXPECTED,
 
   TH_ERROR__QUALIFIER_NONE,
 
@@ -139,9 +141,11 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__INDENTATION_DEPTH_NEGATIVE]     = "scope depth is negative, due to extra '}'.\n",
   [TH_ERROR__INDENTATION_DEPTH_TOO_HIGH]     = "at end of tokenisation, indentation depth is not 0.\n",
 
+  [TH_ERROR__TYPE_FUNCALL]                   = "function call on non-function type.\n",
   [TH_ERROR__TYPE_UNARY]                     = "unary operator '%s' is undefined on type '%s'.\n",
   [TH_ERROR__TYPE_BINARY]                    = "binary operator '%s' is undefined on types '%s', '%s'.\n",
   [TH_ERROR__TYPE_BINARY_EXPECTED]           = "in '%s', type '%s' is given while '%s' is expected.\n",
+  [TH_ERROR__TYPE_FUNCALL_EXPECTED]          = "in '%s', type '%s -> %s' is given while '%s' is expected.\n",
 
   [TH_ERROR__QUALIFIER_NONE]                 = "unknown qualifier.\n",
 
@@ -362,6 +366,28 @@ static void th_error_report__str_type_2(
   char* const restrict message = malloc(len_message + 1);
   sprintf(message, th_error_strings[type], string, t0_data, t1_data);
   vfastarr_destroy(t0_data); vfastarr_destroy(t1_data);
+
+  const size_t idx_final = vfastarr_elcnt(ctx->errors, sizeof(*ctx->errors));
+  ctx->errors = vfastarr_extend(ctx->errors, 1, sizeof(*ctx->errors));
+  th_error_init(ctx->errors + idx_final, message, category, path, line, offset);
+}
+
+static void th_error_report__str_type_3(
+  const th_error_typeT type, const th_error_categoryT category, rcT* const restrict path,
+  const th_fposT line, const th_fposT offset,
+  th_error_ctxT* const restrict ctx,
+  th_variable_ctxT* const restrict variables,
+  const char* const string, const th_astT *const ast0, const th_astT *const ast1, const th_astT *const ast2 
+){
+  char* const restrict t0_data = th_type_str_construct(ast0, variables),
+      * const restrict t1_data = th_type_str_construct(ast1, variables),
+      * const restrict t2_data = th_type_str_construct(ast2, variables);
+  const size_t s_t0_data = vfastarr_size(t0_data) - 1, s_t1_data = vfastarr_size(t1_data) - 1;
+
+  const size_t len_message = strlen(th_error_strings[type]) + strlen(string) + s_t0_data + s_t1_data;
+  char* const restrict message = malloc(len_message + 1);
+  sprintf(message, th_error_strings[type], string, t0_data, t1_data, t2_data);
+  vfastarr_destroy(t0_data); vfastarr_destroy(t1_data); vfastarr_destroy(t2_data);
 
   const size_t idx_final = vfastarr_elcnt(ctx->errors, sizeof(*ctx->errors));
   ctx->errors = vfastarr_extend(ctx->errors, 1, sizeof(*ctx->errors));
