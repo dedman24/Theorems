@@ -16,34 +16,11 @@
 #include "../typecheck/typecheck.h"       // typechecker.
 
 // stdlib includes.
-#include "stdio.h"              // fgetc, stdin, stderr.
+#include "stdio.h"              // fgetc, stdin, stderr, stdout.
 #include "inttypes.h"           // integer type output.
 
 // posix stuff.
 #include "unistd.h"             // isatty.
-#include <stdio.h>
-
-static void th_repl__result(th_variableT* const restrict var, th_variable_ctxT* const restrict ctx){
-  if(var == NULL){
-    fprintf(stdout, "NULL :: NULL\n");
-    return;
-  }
-  const th_typecheck_dispatchE dispatch = th_typecheck_dispatch_get(var->type);
-  switch(dispatch){
-    default:
-      fputs("sorry, output of this type isn't implemented yet :PPP.\n", stderr);
-  }
-  fputs(" :: ", stdout);
-/*  {
-    size_t s_type_name;
-    char* const restrict type_name = th_type_str_construct(var->type->internal.type->tree, ctx, &s_type_name);
-    fprintf(stdout, "%.*s", (int)s_type_name, type_name);
-    vfastarr_destroy(type_name);
-  }*/
-  fputc('\n', stdout);
-  if(var->state & TH_VARSTATE__FREEALL)
-    th_variable_destroy(var);
-}
 
 static bool th_repl__line(const char* const restrict code, th_tokeniserT* const restrict tokeniser){
   const size_t s_code = vfastarr_size(code);

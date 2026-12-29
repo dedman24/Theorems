@@ -83,17 +83,17 @@ static th_astT* th_typecheck_special(
 
 // `:` is a compile-time judgement that enforces equality between operations.
 static th_astT* th_typecheck_colon(
-  th_astT* const restrict node, th_typecheckerT* const restrict tc,
-  rcT* const restrict path, th_error_ctxT* const restrict err
+  th_astT* const restrict node, th_astT* const actual, th_astT* const t_expected, 
+  th_typecheckerT* const restrict tc, rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  th_astT* const actual = th_typecheck__ast(node->data._binary.s1, tc, path, err);
+  th_ast_destroy(t_expected);
   th_astT* const expected = th_normalise(node->data._binary.s0, tc->variables, path, err);
 
   if(!th_typecheck_compatible__ast(actual, expected, tc))
     th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], actual, expected);
   
   th_ast_destroy(actual);
-  return th_ast_acquire(expected);
+  return expected;
 }
 
 // returns type of expression.
@@ -101,13 +101,12 @@ static th_astT* th_typecheck_binary(
   th_astT* const restrict node, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
-  if(node->op == TH_TOK__COLON) return th_typecheck_colon(node, tc, path, err);
-
   th_astT* const s0 = th_typecheck__ast(node->data._binary.s0, tc, path, err);
   th_astT* const s1 = th_typecheck__ast(node->data._binary.s1, tc, path, err);
 
 // function calls are a special case.
-  if(node->op == TH_TOK__FUNCALL) return th_typecheck_funcall(s1, s0, tc, path, err);
+  if(node->op == TH_TOK__COLON) return th_typecheck_colon(node, s0, s1, tc, path, err);
+  else if(node->op == TH_TOK__FUNCALL) return th_typecheck_funcall(s1, s0, tc, path, err);
   else if(
     node->op == TH_TOK__COMMA ||
     node->op == TH_TOK__ARROW

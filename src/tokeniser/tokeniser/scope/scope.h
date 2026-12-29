@@ -39,6 +39,8 @@ static void th_tokeniser_scope_init(th_tokeniser_scopeT* const restrict scope){
     .nodes   = VFASTBST_128_INIT,
     .state   = TH_TOKENISER_STATE_INIT
   };
+  vfastbst_str_put(&entry.names, th_type__string, strlen(th_type__string), TH_TYPE__TYPE);
+
 // no more than 8 scopes; rarely do programs indent much deeper than this, so this is already a plenty conservative figure.
   vfastext_init_explicit(&scope->internal, 1, 8, sizeof(th_tokeniser_scope__entryT));
   memcpy(scope->internal.arr, &entry, sizeof entry);

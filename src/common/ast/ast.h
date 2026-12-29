@@ -24,7 +24,7 @@ static inline bool th_ast_deacquire(th_astT* const restrict node){
 // does not touch internals.
 // NEVER USE!
 static th_astT* th_ast_init__weak(const th_tokT op, const th_fposT line, const th_fposT offset, const th_ast_typeT type, const th_ast_idT id){
-  th_astT* const restrict node = calloc(1, sizeof(*node));
+  th_astT* const restrict node = calloc(1, sizeof *node);
 
   node->id = id;
   node->op = op;

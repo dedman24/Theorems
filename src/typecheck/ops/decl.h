@@ -37,7 +37,7 @@ static th_astT* th_typecheck_declaration(
 
   th_ast_destroy(type);
   if(expr != type) th_ast_destroy(expr);
-  return th_ast_acquire(normalised);
+  return normalised;
 }
 
 #endif

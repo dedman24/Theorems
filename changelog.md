@@ -1,29 +1,24 @@
-### Changelog 2026/12/28::2.
- - added separate efficient and canonical representations to variables.
- - fixed `name.h` crying about variable internals.
- - code finally compiles :DD although untested.
+### Changelog 2026/12/29.
+ - added initialisation of `type` variable, only thing present at start.
+ - started work in debugging `Theorems`.
+ - fixed `th_typecheck_colon` not typechecking before normalising type's expression.
 
 ### pending changes.
- - add typechecking implicit types in functions.
- - two different `th_variableT` representations: one with `replacement` field and one without.
- - proper handling of `=` with types & in normalisation & whatnot.
+ - fix ugly memory leak regarding `./th repl 'type : type;`.
+ - support in tc, normaliser, tokeniser for `enum` keyword (explicit introduction rules).
+ - support for multiple universes, `type: type` not valid or at least universes are properly populated.
+ - `const` statements in normaliser.
+ - actually using the fast internal representation.
 
 ### things code assumes & where:
  - `th_normalise__backend`: when one normalises something, that thing has also been typechecked & populated with appropriate types.
  - `th_normalise_funcall`: functions _must_ name their arguments.
- - `th_normalise_funcall`: `fun->type->internal->lvl_scope` is the `lvl_scope` of where the function is declared.
- - `th_normalise__backend`: all variables allocated are preserved until variable ctx itself is destroyed.
 
-> `BEGIN snca;` 
+> `BEGIN snca;`
 
-I MUST WORK HARDER!!!\
-I don't even have that much stuff to do outside of this. LORD help me.
-
-should `char` types be like `char8_t`, `char16_t`, `char32_t` or as `char8`, `char16`, `char32`?\
-idk. decide though. might be best without `_t` prefix, I'm sorry C.
-
-perhaps we should have that a form is always canonical and only sometimes efficient? might make code simpler.\
-NO!
+we can't really test the code without basic definitions built in.\
+at least, it becomes much harder.\
+we NEED low-level support for the `enum` keyword at least.
 
 > `END snca;`
 
@@ -35,12 +30,14 @@ NO!
  - `th_type_str_construct` may be inaccurate in reporting what the actual type is.
 
 ### Things to add (in no particular order):
+ - typechecking implicit types in functions.
+ - proper handling of `=` with types & in normalisation & whatnot.
+ - two different `th_variableT` representations: one with `replacement` field and one without.
  - `const` propagation.
- - structs, unions, enums.
+ - structs, unions.
  - working include stuff with `include` operator.
  - looping constructs.
  - arrays, perhaps as a primitive at the same level as type pairs.
  - support for `for`, `exists` keywords in types.
  - support for `let operator`, `let subtype`, `let private`.
- - function polymorphism.
  - subtype coercion.

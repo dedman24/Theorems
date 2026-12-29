@@ -46,7 +46,10 @@ static bool th_typecheck(
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_typecheckerT tc; th_typechecker_init(&tc, variables);
-  const bool is_well_typed = th_typecheck__ast(node, &tc, path, err) != NULL;
+  th_astT* const result = th_typecheck__ast(node, &tc, path, err);
+  const bool is_well_typed = result != NULL;
+  if(result)
+    th_ast_destroy(result);
   th_typechecker_destroy(&tc);
   return is_well_typed;
 }
