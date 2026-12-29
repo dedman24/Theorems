@@ -2,9 +2,9 @@
  - added initialisation of `type` variable, only thing present at start.
  - started work in debugging `Theorems`.
  - fixed `th_typecheck_colon` not typechecking before normalising type's expression.
+ - fixed ugly memory leak regarding `./th repl 'type : type;`.
 
 ### pending changes.
- - fix ugly memory leak regarding `./th repl 'type : type;`.
  - support in tc, normaliser, tokeniser for `enum` keyword (explicit introduction rules).
  - support for multiple universes, `type: type` not valid or at least universes are properly populated.
  - `const` statements in normaliser.
