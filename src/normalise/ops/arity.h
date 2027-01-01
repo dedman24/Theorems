@@ -80,11 +80,22 @@ static th_normalise_rT th_normalise_binary(
   return th_normalise_funcall__2(fun->internal.canonical, fun->type, s0, s1, variables, path, err);
 }
 
+// `src.ast`, what the enum evaluates to, is just a list of the inhabitants.
+static th_normalise_rT th_normalise_enum(
+  th_normalise_rT src, th_variable_ctxT* const restrict variables,
+  rcT* const restrict path, th_error_ctxT* const restrict err
+){
+  return th_normalise_r_make__noacq(src.ast, src.flags & ~TH_NORM__SELF);
+}
+
 static th_normalise_rT th_normalise_unary(
   th_astT* const restrict node, th_variable_ctxT* const restrict variables,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
   th_normalise_rT src = th_normalise__backend(node->data._unary.src, variables, path, err);
+  if(node->op == TH_TOK__ENUM)
+    th_normalise_enum(src, variables, path, err);
+
   th_variableT* const restrict fun = th_ast_ubst_search(
     variables->u_ops[th_variable_ctx_u_ops_idx(node->op)],
     node->data._unary.src->cached_type

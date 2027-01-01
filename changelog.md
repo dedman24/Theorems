@@ -1,11 +1,9 @@
-### Changelog 2026/12/29.
- - added initialisation of `type` variable, only thing present at start.
- - started work in debugging `Theorems`.
- - fixed `th_typecheck_colon` not typechecking before normalising type's expression.
- - fixed ugly memory leak regarding `./th repl 'type : type;`.
+### Changelog 2027/1/1
+ - started work on enums, unsure on how they should work.
+ - added typechecking, normalisation of `if` statements.
+ - deprecated `dispatch.h`.
 
 ### pending changes.
- - support in tc, normaliser, tokeniser for `enum` keyword (explicit introduction rules).
  - support for multiple universes, `type: type` not valid or at least universes are properly populated.
  - `const` statements in normaliser.
  - actually using the fast internal representation.
@@ -16,9 +14,14 @@
 
 > `BEGIN snca;`
 
-we can't really test the code without basic definitions built in.\
-at least, it becomes much harder.\
-we NEED low-level support for the `enum` keyword at least.
+it's 2027!\
+when I was a kid I thought I'd be king of the world by this point.
+
+I feel that this year will bring lot of good good time :DDD.
+
+how do we typecheck `if` statements without relying on booleans?\
+can we generalise `if` to all types?\
+no, but we can have its _implicit truth checking function_ (ykwim) be overloadable.
 
 > `END snca;`
 
@@ -30,6 +33,7 @@ we NEED low-level support for the `enum` keyword at least.
  - `th_type_str_construct` may be inaccurate in reporting what the actual type is.
 
 ### Things to add (in no particular order):
+ - `th_typecheck_compatible__ast`. some day.
  - typechecking implicit types in functions.
  - proper handling of `=` with types & in normalisation & whatnot.
  - two different `th_variableT` representations: one with `replacement` field and one without.

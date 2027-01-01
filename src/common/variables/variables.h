@@ -10,7 +10,6 @@
 #include "../linking/vfastarr.h"                  // vfastarr functions.
 #include "../../tokeniser/tokeniser/scope/ctx.h"  // tokeniser scope.
 
-
 static th_nameT th_variable_name(th_variable_ctxT* restrict ctx, th_tokeniser_scopeT* const restrict scope);
 
 // stdlib includes.
@@ -44,11 +43,7 @@ static void th_variable_destroy(th_variableT* const restrict real){
 }
 
 static void th_variable_destroy__rht(vfastrht_objT* const restrict var){
-  th_variableT* const restrict real = (th_variableT*)var;
-  if(real->state & TH_VARSTATE__FREENAME) free((void*)real->name);
-  th_variable_internal_destroy(real->internal);
-  th_ast_destroy(real->type);
-  free(real);
+  th_variable_destroy((th_variableT*)var);
 }
 
 static void th_variable_ctx_destroy(th_variable_ctxT* const restrict ctx, const bool freectx){
@@ -58,6 +53,7 @@ static void th_variable_ctx_destroy(th_variable_ctxT* const restrict ctx, const 
     th_ast_bbst_destroy(ctx->b_ops[i]);
   for(size_t i = 0; i < sizeof(ctx->u_ops)/sizeof(*ctx->u_ops); i++)
     th_ast_ubst_destroy(ctx->u_ops[i]);
+  th_ast_ubst_destroy(ctx->_if);
 
   if(freectx) free(ctx);
 }
@@ -92,6 +88,7 @@ static th_variable_ctxT* th_variable_ctx_init(th_variable_ctxT* restrict ctx, th
   th_variable_ctx_init__type(ctx, scope);
   memset(ctx->b_ops, 0, sizeof ctx->b_ops);
   memset(ctx->u_ops, 0, sizeof ctx->u_ops);
+  ctx->_if = NULL;
 
   return ctx;
 }

@@ -44,6 +44,7 @@ typedef struct{
   vfastrhtT* correspondences;
   th_ast_bbstT* b_ops[TH_TOK__BINARY_OPS_CNT];
   th_ast_ubstT* u_ops[TH_TOK__UNARY_OPS_CNT];
+  th_ast_ubstT* _if;
   th_nameT id_name;
 } th_variable_ctxT;
 

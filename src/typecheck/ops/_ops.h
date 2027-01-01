@@ -3,7 +3,8 @@
 
 #include "_include.h"
 
-#include "arity.h"        // unary, binary ops.
+#include "if.h"           // if statements.
 #include "decl.h"         // declarations.
+#include "arity.h"        // unary, binary ops.
 
 #endif

@@ -9,7 +9,6 @@
 // binary/unary operators: that both sides are well-typed and that the two types of the equation have an operator defined between them.
 // let statements:
 
-#include "dispatch.h"                       // dispatch handling.
 #include "ops/_ctx.h"
 #include "ops/_ops.h"                       // various operations.
 #include "ops/_include.h"                   // important includes.
@@ -34,6 +33,7 @@ static th_astT* th_typecheck__ast(
       break;
     case TH_AST__BINARY: result = th_typecheck_binary(node, tc, path, err); break;
     case TH_AST__UNARY: result = th_typecheck_unary(node, tc, path, err); break;
+    case TH_AST__IF: result = th_typecheck_if(node, tc, path, err); break;
     case TH_AST__ID: result = th_ast_acquire(th_variable_search(tc->variables, node->data.id)->type); break;
   }
 

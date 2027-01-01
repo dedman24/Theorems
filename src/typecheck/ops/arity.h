@@ -32,7 +32,7 @@ static th_astT* th_typecheck_funcall(
   th_ast_clone__funcall(fun, arg, tc->variables);
   th_astT* const expected = th_typecheck__ast(fun, tc, path, err);
 
-  if(!th_typecheck_compatible__ast(expected, fun->data._binary.s1, tc))
+  if(!th_typecheck_compatible__ast(expected, fun->data._binary.s1, tc->variables))
     th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, "funcall", arg, expected->data._binary.s1);
 
   th_astT* const t_return = th_ast_acquire(expected->data._binary.s0);
@@ -59,7 +59,7 @@ static th_astT* th_typecheck_funcall__2(
   th_ast_clone__funcall(fun->data._binary.s1, arg1, tc->variables);
   th_astT* const expected = th_typecheck__ast(fun, tc, path, err);
 
-  if(!th_typecheck_compatible__ast(expected, fun->data._binary.s1, tc))
+  if(!th_typecheck_compatible__ast(expected, fun->data._binary.s1, tc->variables))
     th_error_report__str_type_3(TH_ERROR__TYPE_FUNCALL_EXPECTED, TH_ERROR__COMPILER, path, fun->line, fun->offset, err, tc->variables, "funcall", arg0, arg1, expected->data._binary.s1);
 
   th_astT* const t_return = th_ast_acquire(expected->data._binary.s0);
@@ -89,7 +89,7 @@ static th_astT* th_typecheck_colon(
   th_ast_destroy(t_expected);
   th_astT* const expected = th_normalise(node->data._binary.s0, tc->variables, path, err);
 
-  if(!th_typecheck_compatible__ast(actual, expected, tc))
+  if(!th_typecheck_compatible__ast(actual, expected, tc->variables))
     th_error_report__str_type_2(TH_ERROR__TYPE_BINARY_EXPECTED, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], actual, expected);
   
   th_ast_destroy(actual);
@@ -121,14 +121,22 @@ static th_astT* th_typecheck_binary(
   return th_typecheck_funcall__2(result->type, s0, s1, tc, path, err);
 }
 
+// `enum` always returns `type` as its type.
+static th_astT* th_typecheck_enum(
+  th_astT* const restrict node, th_typecheckerT* const restrict tc,
+  rcT* const restrict path, th_error_ctxT* const restrict err
+){
+  return th_ast_acquire(th_type__var->internal.canonical);
+}
+
 // returns type of expression.
 static th_astT* th_typecheck_unary(
   th_astT* const restrict node, th_typecheckerT* const restrict tc,
   rcT* const restrict path, th_error_ctxT* const restrict err
 ){
+  if(node->op == TH_TOK__ENUM)
+    return th_typecheck_enum(node, tc, path, err);
   th_astT* const restrict src = th_typecheck__ast(node->data._unary.src, tc, path, err);
-  if(!src) return NULL;
-
   th_variableT* const result = th_ast_ubst_search(tc->variables->u_ops[th_variable_ctx_u_ops_idx(node->op)], src);
   if(!result)       // TODO: fix this edge case.
     th_error_report__str_type(TH_ERROR__TYPE_UNARY, TH_ERROR__COMPILER, path, node->line, node->offset, err, tc->variables, th_tok_strings[node->op], src);

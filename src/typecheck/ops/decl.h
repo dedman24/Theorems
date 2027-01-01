@@ -25,7 +25,7 @@ static th_astT* th_typecheck_declaration(
     return NULL;
   }
   else if(!type) type = expr;
-  else if(expr && !th_typecheck_compatible__ast(type, expr, tc)){
+  else if(expr && !th_typecheck_compatible__ast(type, expr, tc->variables)){
     th_error_report(TH_ERROR__EXPECTED_IDENTIFIER, TH_ERROR__COMPILER, path, node->line, node->offset, err);
     th_ast_destroy(type);
     th_ast_destroy(expr);

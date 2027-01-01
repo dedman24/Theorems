@@ -81,6 +81,7 @@ typedef enum{
   TH_ERROR__VALUE_FORMAT_UNIMPLEMENTED,
   TH_ERROR__VALUE_UNKNOWN_ESCAPE_SEQUENCE,
 
+  TH_ERROR__TYPE_IF,
   TH_ERROR__TYPE_FUNCALL,
   TH_ERROR__TYPE_UNARY,
   TH_ERROR__TYPE_BINARY,
@@ -144,6 +145,7 @@ const char* const restrict th_error_strings[] = {
   [TH_ERROR__INDENTATION_DEPTH_NEGATIVE]     = "scope depth is negative, due to extra '}'.\n",
   [TH_ERROR__INDENTATION_DEPTH_TOO_HIGH]     = "at end of tokenisation, indentation depth is not 0.\n",
 
+  [TH_ERROR__TYPE_IF]                        = "in '%s', types '%s' and '%s' aren't compatible with each other, and the statement cannot be determined to be well-typed.\n",
   [TH_ERROR__TYPE_FUNCALL]                   = "function call on non-function type.\n",
   [TH_ERROR__TYPE_UNARY]                     = "unary operator '%s' is undefined on type '%s'.\n",
   [TH_ERROR__TYPE_BINARY]                    = "binary operator '%s' is undefined on types '%s', '%s'.\n",

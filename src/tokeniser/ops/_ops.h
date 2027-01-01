@@ -5,6 +5,7 @@
 
 #include "if.h"
 #include "let.h"
+#include "enum.h"
 #include "misc.h"
 #include "arity.h"
 #include "names.h"
@@ -47,6 +48,7 @@ static const char* th_tokeniser_dispatch(
     case TH_TOK__STRING: th_tokeniser_op__string(tokeniser, code, len, path, err); break;
     case TH_TOK__VALUE: th_tokeniser_op__value(tokeniser, code, len, path, err); break;
     case TH_TOK__CHAR: th_tokeniser_op__char(tokeniser, code, len, path, err); break;
+    case TH_TOK__ENUM: return th_tokeniser_op__enum(tokeniser, code + len, path, err);
     case TH_TOK__NAME: return th_tokeniser_op__name(tokeniser, code, len, path, err);
     case TH_TOK__CONST:
     case TH_TOK__LET:

@@ -14,7 +14,7 @@ static th_normalise_rT th_normalise__backend(
   th_normalise_rT result;
   switch(node->type){
     case TH_AST__ID: result = th_normalise_id(node, variables, path, err); break;
-    case TH_AST__IF:
+    case TH_AST__IF: result = th_normalise_if(node, variables, path, err); break;
     case TH_AST__FOR:
     case TH_AST__UNARY: result = th_normalise_unary(node, variables, path, err); break;
     case TH_AST__BINARY: result = th_normalise_binary(node, variables, path, err); break;
